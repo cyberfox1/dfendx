@@ -148,6 +148,43 @@ Type TConfOptH=class(TBasePrgSetup)
     property ScummVMRenderer : String index 83 read GetString write SetString;
     property ScummVMAntialiasing : String index 84 read GetString write SetString;
     property ScummVMOplDriver : String index 85 read GetString write SetString;
+    property ScaleRust : String index 137 read GetString write SetString;
+    property ShaderRust : String index 138 read GetString write SetString;
+    property VideoRust : String index 139 read GetString write SetString;
+    property MemoryRust : String index 140 read GetString write SetString;
+    property CoreRust : String index 141 read GetString write SetString;
+    property CPUTypeRust : String index 142 read GetString write SetString;
+    property SblasterRust : String index 143 read GetString write SetString;
+    property SBBaseRust : String index 144 read GetString write SetString;
+    property IRQRust : String index 145 read GetString write SetString;
+    property DMARust : String index 146 read GetString write SetString;
+    property HDMARust : String index 147 read GetString write SetString;
+    property OplmodeRust : String index 148 read GetString write SetString;
+    property AWE32MemSizeRust : String index 149 read GetString write SetString;
+    property GUSBaseRust : String index 150 read GetString write SetString;
+    property GUSIRQRust : String index 151 read GetString write SetString;
+    property GUSDMARust : String index 152 read GetString write SetString;
+    property MIDIDeviceRust : String index 153 read GetString write SetString;
+    property SoundCanvasModelRust : String index 154 read GetString write SetString;
+    property LptDacRust : String index 155 read GetString write SetString;
+    property SBFilterRust : String index 156 read GetString write SetString;
+    property BlocksizeRust : String index 157 read GetString write SetString;
+    property ReverbRust : String index 158 read GetString write SetString;
+    property ChorusRust : String index 159 read GetString write SetString;
+    property JoysticksRust : String index 160 read GetString write SetString;
+    property NE2000BaseRust : String index 161 read GetString write SetString;
+    property NE2000IRQRust : String index 162 read GetString write SetString;
+    property GlideVoodooCardRust : String index 163 read GetString write SetString;
+    property GlideVoodooScaleRust : String index 164 read GetString write SetString;
+    property GlideVoodooGammaRust : String index 165 read GetString write SetString;
+    property Prebuffer : String index 167 read GetString write SetString;
+    property PrebufferRust : String index 166 read GetString write SetString;
+    property PrinterOutputFormat : String index 168 read GetString write SetString;
+    property PrinterOutputFormatRust : String index 169 read GetString write SetString;
+    property PresentationModeRust : String index 170 read GetString write SetString;
+    property DosRateRust : String index 171 read GetString write SetString;
+    property CrossfeedRust : String index 172 read GetString write SetString;
+    property ResolutionWindowRust : String index 173 read GetString write SetString;
 end;
 
 const NR_Name=1;
@@ -1159,6 +1196,43 @@ begin
   AddStringRec(83,'ScummVMRenderer','value',DefaultValuesScummVMRenderer);
   AddStringRec(84,'ScummVMAntialiasing','value',DefaultValuesScummVMAntialiasing);
   AddStringRec(85,'ScummVMOplDriver','value',DefaultValuesScummVMOplDriver);
+  AddStringRec(137,'scaleRust','value',DefaultValueScaleRust);
+  AddStringRec(138,'shaderRust','value',DefaultValueShaderRust);
+  AddStringRec(139,'videoRust','value',DefaultValuesVideoRust);
+  AddStringRec(140,'memoryRust','value',DefaultValuesMemoryRust);
+  AddStringRec(141,'coreRust','value',DefaultValuesCoreRust);
+  AddStringRec(142,'CPUTypeRust','value',DefaultValuesCPUTypeRust);
+  AddStringRec(143,'sblasterRust','value',DefaultValuesSBlasterRust);
+  AddStringRec(144,'SBBaseRust','value',DefaultValuesSBBaseRust);
+  AddStringRec(145,'IRQRust','value',DefaultValuesIRQRust);
+  AddStringRec(146,'DMARust','value',DefaultValuesDMARust);
+  AddStringRec(147,'HDMARust','value',DefaultValuesHDMARust);
+  AddStringRec(148,'oplmodeRust','value',DefaultValuesOPLModesRust);
+  AddStringRec(149,'AWE32MemSizeRust','value',DefaultValuesAWE32MemSizeRust);
+  AddStringRec(150,'GUSBaseRust','value',DefaultValuesGUSBaseRust);
+  AddStringRec(151,'GUSIRQRust','value',DefaultValuesGUSIRQRust);
+  AddStringRec(152,'GUSDMARust','value',DefaultValuesGUSDMARust);
+  AddStringRec(153,'MIDIDeviceRust','value',DefaultValuesMIDIDeviceRust);
+  AddStringRec(154,'SoundCanvasModelRust','value',DefaultValuesSoundCanvasModelRust);
+  AddStringRec(155,'LptDacRust','value',DefaultValuesLptDacRust);
+  AddStringRec(156,'SBFilterRust','value',DefaultValuesSBFilterRust);
+  AddStringRec(157,'BlocksizeRust','value',DefaultValuesBlocksizeRust);
+  AddStringRec(158,'ReverbRust','value',DefaultValuesReverbRust);
+  AddStringRec(159,'ChorusRust','value',DefaultValuesChorusRust);
+  AddStringRec(160,'joysticksRust','value',DefaultValuesJoysticksRust);
+  AddStringRec(161,'NE2000BaseRust','value',DefaultValuesNE2000BaseRust);
+  AddStringRec(162,'NE2000IRQRust','value',DefaultValuesNE2000IRQRust);
+  AddStringRec(163,'GlideVoodooCardRust','value',DefaultValuesGlideVoodooCardRust);
+  AddStringRec(164,'GlideVoodooScaleRust','value',DefaultValuesGlideVoodooScaleRust);
+  AddStringRec(165,'GlideVoodooGammaRust','value',DefaultValuesGlideVoodooGammaRust);
+  AddStringRec(167,'Prebuffer','value',DefaultValuesPrebuffer);
+  AddStringRec(166,'PrebufferRust','value',DefaultValuesPrebufferRust);
+  AddStringRec(168,'PrinterOutputFormat','value',DefaultValuesPrinterOutputFormat);
+  AddStringRec(169,'PrinterOutputFormatRust','value',DefaultValuesPrinterOutputFormatRust);
+  AddStringRec(170,'presentationModeRust','value',DefaultValuePresentationModeRust);
+  AddStringRec(171,'dosRateRust','value',DefaultValueDosRateRust);
+  AddStringRec(172,'CrossfeedRust','value',DefaultValuesCrossfeedRust);
+  AddStringRec(173,'resolutionWindowRust','value',DefaultValuesResolutionWindowRust);
 
   CacheAllStrings;
 end;
@@ -1178,7 +1252,7 @@ begin
   InitData;
   LoadCache;
   // trigger computation for default value via the SetString hook
-  SetString(NR_CustomDOSBoxDir, GetString(NR_CustomDOSBoxDir));
+  SetDosBoxKind(GetString(NR_CustomDOSBoxDir), GetString(NR_CustomDOSBoxDir));
 end;
 
 Constructor TGameH.CreateDelayed(const ASetupFile : String; const ATimeStampCheck : Boolean);
@@ -1194,7 +1268,7 @@ begin
   InitData;
   LoadCache;
   // trigger computation for default value via the SetString hook
-  SetString(NR_CustomDOSBoxDir, GetString(NR_CustomDOSBoxDir));
+  SetDosBoxKind(GetString(NR_CustomDOSBoxDir), GetString(NR_CustomDOSBoxDir));
 end;
 
 destructor TGameH.Destroy;
@@ -1225,7 +1299,7 @@ begin
   AddStringRec(NR_SetupParameters,'Extra','SetupParameters','');
   AddBooleanRec(NR_LoadFix,'Extra','Loadhigh',False);
   AddIntegerRec(NR_LoadFixMemory,'Extra','LoadFixVal',64);
-  AddStringRec(NR_CaptureFolder,'dosbox','captures',IncludeTrailingPathDelimiter(PrgSetup.CaptureDir));
+  AddStringRec(NR_CaptureFolder,'dosbox','captures','');
   AddStringRec(NR_ExtraDirs,'Extra','ExtraDirs','');
   AddStringRec(NR_ExtraFiles,'Extra','ExtraFiles','');
   AddStringRec(NR_LastModification,'Extra','LastModification','');

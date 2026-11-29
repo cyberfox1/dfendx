@@ -108,20 +108,28 @@ begin
   S4:='NE2000 ';
 
   AddString(P1+LanguageSetup.GameCore,GameDB.ConfOpt.Core);
+  AddString(P1+LanguageSetup.GameCore+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.CoreRust);
   AddString(P1+LanguageSetup.GameCPUType,GameDB.ConfOpt.CPUType);
   AddString(P1+LanguageSetup.GameCPUType+' ('+DosBoxKindDisplayStaging+')',GameDB.ConfOpt.CPUTypeStaging);
   AddString(P1+LanguageSetup.GameCPUType+' ('+DosBoxKindDisplayX+')',GameDB.ConfOpt.CPUTypeX);
   AddString(P1+LanguageSetup.GameCPUType+' ('+DosBoxKindDisplayPure+')',GameDB.ConfOpt.CPUTypePure);
+  AddString(P1+LanguageSetup.GameCPUType+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.CPUTypeRust);
   AddString(P1+LanguageSetup.GameCycles,GameDB.ConfOpt.Cycles);
   AddString(P1+LanguageSetup.GameCyclesDown,GameDB.ConfOpt.CyclesDown);
   AddString(P1+LanguageSetup.GameCyclesUp,GameDB.ConfOpt.CyclesUp);
 
   AddString(P1+LanguageSetup.GameVideo,GameDB.ConfOpt.Video);
+  AddString(P1+LanguageSetup.GameVideo+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.VideoRust);
   AddString(P1+LanguageSetup.GameMemory,GameDB.ConfOpt.Memory);
+  AddString(P1+LanguageSetup.GameMemory+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.MemoryRust);
   AddString(P1+LanguageSetup.GameFrameskip,GameDB.ConfOpt.Frameskip);
   AddString(P1+LanguageSetup.GameWindowResolution,GameDB.ConfOpt.ResolutionWindow);
+  AddString(P1+LanguageSetup.GameWindowResolutionScale+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.ResolutionWindowRust);
   AddString(P1+LanguageSetup.GameFullscreenResolution,GameDB.ConfOpt.ResolutionFullscreen);
   AddString(P1+LanguageSetup.GameScale,GameDB.ConfOpt.Scale);
+  AddString(P1+LanguageSetup.GameScale+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.ScaleRust);
+  AddString(P1+LanguageSetup.GamePresentationMode+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.PresentationModeRust);
+  AddString(P1+LanguageSetup.GameHostRate+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.DosRateRust);
   AddString(P1+LanguageSetup.GameRender,GameDB.ConfOpt.Render);
   AddString(P1+LanguageSetup.GameVGAChipset,GameDB.ConfOpt.VGAChipsets);
   AddString(P1+LanguageSetup.GameVideoRam,GameDB.ConfOpt.VGAVideoRAM);
@@ -137,42 +145,61 @@ begin
 
   AddString(P1+LanguageSetup.ProfileEditorSoundSampleRate,GameDB.ConfOpt.Rate);
   AddString(P1+LanguageSetup.ProfileEditorSoundBlockSize,GameDB.ConfOpt.Blocksize);
+  AddString(P1+LanguageSetup.ProfileEditorSoundBlockSize+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.BlocksizeRust);
+  AddString(P1+LanguageSetup.ProfileEditorSoundPrebuffer,GameDB.ConfOpt.Prebuffer);
+  AddString(P1+LanguageSetup.ProfileEditorSoundPrebuffer+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.PrebufferRust);
 
   AddString(P1+LanguageSetup.GameSblaster,GameDB.ConfOpt.Sblaster);
   AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBAddress,GameDB.ConfOpt.SBBase);
+  AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBAddress+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.SBBaseRust);
   AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBIRQ,GameDB.ConfOpt.IRQ);
+  AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBIRQ+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.IRQRust);
   AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBDMA,GameDB.ConfOpt.Dma);
+  AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBDMA+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.DMARust);
   AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBHDMA,GameDB.ConfOpt.HDMA);
+  AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBHDMA+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.HDMARust);
   AddString(P1+LanguageSetup.GameOplmode,GameDB.ConfOpt.Oplmode);
   AddString(P1+LanguageSetup.GameOplemu,GameDB.ConfOpt.OplEmu);
   AddString(P1+LanguageSetup.GameSblaster+' ('+DosBoxKindDisplayStaging+')',GameDB.ConfOpt.SblasterStaging);
   AddString(P1+LanguageSetup.GameSblaster+' ('+DosBoxKindDisplayX+')',GameDB.ConfOpt.SblasterX);
+  AddString(P1+LanguageSetup.GameSblaster+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.SblasterRust);
   AddString(P1+LanguageSetup.GameOplmode+' ('+DosBoxKindDisplayStaging+')',GameDB.ConfOpt.OplmodeStaging);
   AddString(P1+LanguageSetup.GameOplmode+' ('+DosBoxKindDisplayX+')',GameDB.ConfOpt.OplmodeX);
+  AddString(P1+LanguageSetup.GameOplmode+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.OplmodeRust);
   AddString(P1+LanguageSetup.GameOplemu+' ('+DosBoxKindDisplayX+')',GameDB.ConfOpt.OplEmuX);
   AddString(P1+LanguageSetup.GameOplemu+' ('+DosBoxKindDisplayPure+')',GameDB.ConfOpt.OplEmuPure);
   AddString(P1+LanguageSetup.ProfileEditorSoundMiscPCSpeakerMode+' ('+DosBoxKindDisplayStaging+')',GameDB.ConfOpt.PCSpeakerStaging);
   AddString(P1+LanguageSetup.ProfileEditorSoundMiscLptDac+' ('+DosBoxKindDisplayStaging+')',GameDB.ConfOpt.LptDacStaging);
+  AddString(P1+LanguageSetup.ProfileEditorSoundMiscLptDac+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.LptDacRust);
   AddString(P1+LanguageSetup.ProfileEditorSoundSBFilter+' ('+DosBoxKindDisplayStaging+')',GameDB.ConfOpt.SBFilterStaging);
+  AddString(P1+LanguageSetup.ProfileEditorSoundSBFilter+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.SBFilterRust);
   AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBAWE32MemSize,GameDB.ConfOpt.AWE32MemSize);
+  AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBAWE32MemSize+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.AWE32MemSizeRust);
   AddString(P1+LanguageSetup.ProfileEditorSoundSBOplRate,GameDB.ConfOpt.OPLRate);
 
   AddString(P1+S2+LanguageSetup.ProfileEditorSoundGUSAddress,GameDB.ConfOpt.GUSBase);
+  AddString(P1+S2+LanguageSetup.ProfileEditorSoundGUSAddress+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.GUSBaseRust);
   AddString(P1+S2+LanguageSetup.ProfileEditorSoundGUSRate,GameDB.ConfOpt.GUSRate);
   AddString(P1+S2+LanguageSetup.ProfileEditorSoundGUSIRQ,GameDB.ConfOpt.GUSIRQ);
+  AddString(P1+S2+LanguageSetup.ProfileEditorSoundGUSIRQ+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.GUSIRQRust);
   AddString(P1+S2+LanguageSetup.ProfileEditorSoundGUSDMA,GameDB.ConfOpt.GUSDma);
+  AddString(P1+S2+LanguageSetup.ProfileEditorSoundGUSDMA+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.GUSDMARust);
   AddString(P1+S2+LanguageSetup.ProfileEditorSoundGUSFilter+' ('+DosBoxKindDisplayStaging+')',GameDB.ConfOpt.GUSFilterStaging);
   AddString(P1+S2+LanguageSetup.ProfileEditorSoundGUSMemSize+' ('+DosBoxKindDisplayX+')',GameDB.ConfOpt.GUSMemSizeX);
   AddString(P1+S2+LanguageSetup.ProfileEditorSoundGUSType+' ('+DosBoxKindDisplayX+')',GameDB.ConfOpt.GUSTypeX);
   AddString(P1+S2+LanguageSetup.ProfileEditorSoundGUSMasterVolume+' ('+DosBoxKindDisplayX+')',GameDB.ConfOpt.GUSMasterVolumeX);
   AddString(P1+LanguageSetup.ProfileEditorSoundMixerCrossfeed+' ('+DosBoxKindDisplayStaging+')',GameDB.ConfOpt.CrossfeedStaging);
+  AddString(P1+LanguageSetup.ProfileEditorSoundMixerCrossfeed+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.CrossfeedRust);
   AddString(P1+LanguageSetup.ProfileEditorSoundMixerReverb+' ('+DosBoxKindDisplayStaging+')',GameDB.ConfOpt.ReverbStaging);
+  AddString(P1+LanguageSetup.ProfileEditorSoundMixerReverb+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.ReverbRust);
   AddString(P1+LanguageSetup.ProfileEditorSoundMixerChorus+' ('+DosBoxKindDisplayStaging+')',GameDB.ConfOpt.ChorusStaging);
+  AddString(P1+LanguageSetup.ProfileEditorSoundMixerChorus+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.ChorusRust);
   AddString(P1+LanguageSetup.ProfileEditorSoundMiscPCSpeakerFilter+' ('+DosBoxKindDisplayStaging+')',GameDB.ConfOpt.PCSpeakerFilterStaging);
   AddString(P1+LanguageSetup.ProfileEditorSoundMiscLptDacFilter+' ('+DosBoxKindDisplayStaging+')',GameDB.ConfOpt.LptDacFilterStaging);
   AddString(P1+LanguageSetup.ProfileEditorSoundMiscPS1Audio+' ('+DosBoxKindDisplayX+')',GameDB.ConfOpt.PS1AudioX);
 
   AddString(P1+LanguageSetup.ProfileEditorSoundMIDIDevice,GameDB.ConfOpt.MIDIDevice);
+  AddString(P1+LanguageSetup.ProfileEditorSoundMIDIDevice+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.MIDIDeviceRust);
   AddString(P1+S3+LanguageSetup.ProfileEditorSoundMIDIType,GameDB.ConfOpt.MPU401);
   AddString(P1+S3+LanguageSetup.ProfileEditorSoundMIDIMT32+' '+LanguageSetup.ProfileEditorSoundMIDIMT32Mode,GameDB.ConfOpt.MT32ReverbMode);
   AddString(P1+S3+LanguageSetup.ProfileEditorSoundMIDIMT32+' '+LanguageSetup.ProfileEditorSoundMIDIMT32Time,GameDB.ConfOpt.MT32ReverbTime);
@@ -197,9 +224,14 @@ begin
   AddString(P1+LanguageSetup.ProfileEditorSoundMiscPCSpeakerRate,GameDB.ConfOpt.PCRate);
   AddString(P1+LanguageSetup.ProfileEditorSoundMiscTandyRate,GameDB.ConfOpt.TandyRate);
   AddString(P1+LanguageSetup.GameJoysticks,GameDB.ConfOpt.Joysticks);
+  AddString(P1+LanguageSetup.GameJoysticks+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.JoysticksRust);
 
   AddString(P1+S4+LanguageSetup.GameNE2000BaseAddress,GameDB.ConfOpt.NE2000EmulationBaseAddress);
+  AddString(P1+S4+LanguageSetup.GameNE2000BaseAddress+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.NE2000BaseRust);
   AddString(P1+S4+LanguageSetup.GameNE2000Interrupt,GameDB.ConfOpt.NE2000EmulationInterrupt);
+  AddString(P1+S4+LanguageSetup.GameNE2000Interrupt+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.NE2000IRQRust);
+  AddString(P1+LanguageSetup.GamePrinterOutputFormat,GameDB.ConfOpt.PrinterOutputFormat);
+  AddString(P1+LanguageSetup.GamePrinterOutputFormat+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.PrinterOutputFormatRust);
 
   AddString(P2+LanguageSetup.ProfileEditorScummVMPlatform,GameDB.ConfOpt.ScummVMPlatform);
   AddString(P2+LanguageSetup.ProfileEditorScummVMLanguageLong,GameDB.ConfOpt.ScummVMLanguages);
@@ -249,20 +281,28 @@ begin
 
   I:=0;
   GameDB.ConfOpt.Core:=GetString;
+  GameDB.ConfOpt.CoreRust:=GetString;
   GameDB.ConfOpt.CPUType:=GetString;
   GameDB.ConfOpt.CPUTypeStaging:=GetString;
   GameDB.ConfOpt.CPUTypeX:=GetString;
   GameDB.ConfOpt.CPUTypePure:=GetString;
+  GameDB.ConfOpt.CPUTypeRust:=GetString;
   GameDB.ConfOpt.Cycles:=GetString;
   GameDB.ConfOpt.CyclesDown:=GetString;
   GameDB.ConfOpt.CyclesUp:=GetString;
 
   GameDB.ConfOpt.Video:=GetString;
+  GameDB.ConfOpt.VideoRust:=GetString;
   GameDB.ConfOpt.Memory:=GetString;
+  GameDB.ConfOpt.MemoryRust:=GetString;
   GameDB.ConfOpt.Frameskip:=GetString;
   GameDB.ConfOpt.ResolutionWindow:=GetString;
+  GameDB.ConfOpt.ResolutionWindowRust:=GetString;
   GameDB.ConfOpt.ResolutionFullscreen:=GetString;
   GameDB.ConfOpt.Scale:=GetString;
+  GameDB.ConfOpt.ScaleRust:=GetString;
+  GameDB.ConfOpt.PresentationModeRust:=GetString;
+  GameDB.ConfOpt.DosRateRust:=GetString;
   GameDB.ConfOpt.Render:=GetString;
   GameDB.ConfOpt.VGAChipsets:=GetString;
   GameDB.ConfOpt.VGAVideoRAM:=GetString;
@@ -278,42 +318,61 @@ begin
 
   GameDB.ConfOpt.Rate:=GetString;
   GameDB.ConfOpt.Blocksize:=GetString;
+  GameDB.ConfOpt.BlocksizeRust:=GetString;
+  GameDB.ConfOpt.Prebuffer:=GetString;
+  GameDB.ConfOpt.PrebufferRust:=GetString;
 
   GameDB.ConfOpt.Sblaster:=GetString;
   GameDB.ConfOpt.SBBase:=GetString;
+  GameDB.ConfOpt.SBBaseRust:=GetString;
   GameDB.ConfOpt.IRQ:=GetString;
+  GameDB.ConfOpt.IRQRust:=GetString;
   GameDB.ConfOpt.Dma:=GetString;
+  GameDB.ConfOpt.DMARust:=GetString;
   GameDB.ConfOpt.HDMA:=GetString;
+  GameDB.ConfOpt.HDMARust:=GetString;
   GameDB.ConfOpt.Oplmode:=GetString;
   GameDB.ConfOpt.OplEmu:=GetString;
   GameDB.ConfOpt.SblasterStaging:=GetString;
   GameDB.ConfOpt.SblasterX:=GetString;
+  GameDB.ConfOpt.SblasterRust:=GetString;
   GameDB.ConfOpt.OplmodeStaging:=GetString;
   GameDB.ConfOpt.OplmodeX:=GetString;
+  GameDB.ConfOpt.OplmodeRust:=GetString;
   GameDB.ConfOpt.OplEmuX:=GetString;
   GameDB.ConfOpt.OplEmuPure:=GetString;
   GameDB.ConfOpt.PCSpeakerStaging:=GetString;
   GameDB.ConfOpt.LptDacStaging:=GetString;
+  GameDB.ConfOpt.LptDacRust:=GetString;
   GameDB.ConfOpt.SBFilterStaging:=GetString;
+  GameDB.ConfOpt.SBFilterRust:=GetString;
   GameDB.ConfOpt.AWE32MemSize:=GetString;
+  GameDB.ConfOpt.AWE32MemSizeRust:=GetString;
   GameDB.ConfOpt.OPLRate:=GetString;
 
   GameDB.ConfOpt.GUSBase:=GetString;
+  GameDB.ConfOpt.GUSBaseRust:=GetString;
   GameDB.ConfOpt.GUSRate:=GetString;
   GameDB.ConfOpt.GUSIRQ:=GetString;
+  GameDB.ConfOpt.GUSIRQRust:=GetString;
   GameDB.ConfOpt.GUSDma:=GetString;
+  GameDB.ConfOpt.GUSDMARust:=GetString;
   GameDB.ConfOpt.GUSFilterStaging:=GetString;
   GameDB.ConfOpt.GUSMemSizeX:=GetString;
   GameDB.ConfOpt.GUSTypeX:=GetString;
   GameDB.ConfOpt.GUSMasterVolumeX:=GetString;
   GameDB.ConfOpt.CrossfeedStaging:=GetString;
+  GameDB.ConfOpt.CrossfeedRust:=GetString;
   GameDB.ConfOpt.ReverbStaging:=GetString;
+  GameDB.ConfOpt.ReverbRust:=GetString;
   GameDB.ConfOpt.ChorusStaging:=GetString;
+  GameDB.ConfOpt.ChorusRust:=GetString;
   GameDB.ConfOpt.PCSpeakerFilterStaging:=GetString;
   GameDB.ConfOpt.LptDacFilterStaging:=GetString;
   GameDB.ConfOpt.PS1AudioX:=GetString;
 
   GameDB.ConfOpt.MIDIDevice:=GetString;
+  GameDB.ConfOpt.MIDIDeviceRust:=GetString;
   GameDB.ConfOpt.MPU401:=GetString;
   GameDB.ConfOpt.MT32ReverbMode:=GetString;
   GameDB.ConfOpt.MT32ReverbTime:=GetString;
@@ -338,9 +397,14 @@ begin
   GameDB.ConfOpt.PCRate:=GetString;
   GameDB.ConfOpt.TandyRate:=GetString;
   GameDB.ConfOpt.Joysticks:=GetString;
+  GameDB.ConfOpt.JoysticksRust:=GetString;
 
   GameDB.ConfOpt.NE2000EmulationBaseAddress:=GetString;
+  GameDB.ConfOpt.NE2000BaseRust:=GetString;
   GameDB.ConfOpt.NE2000EmulationInterrupt:=GetString;
+  GameDB.ConfOpt.NE2000IRQRust:=GetString;
+  GameDB.ConfOpt.PrinterOutputFormat:=GetString;
+  GameDB.ConfOpt.PrinterOutputFormatRust:=GetString;
 
   GameDB.ConfOpt.ScummVMPlatform:=GetString;
   GameDB.ConfOpt.ScummVMLanguages:=GetString;
@@ -406,20 +470,28 @@ begin
   I:=LastIndex; LastIndex:=-1; J:=0;
 
   Work(DefaultValuesCore);
+  Work(DefaultValuesCoreRust);
   Work(DefaultValuesCPUType);
   Work(DefaultValuesCPUTypeStaging);
   Work(DefaultValuesCPUTypeX);
   Work(DefaultValuesCPUTypePure);
+  Work(DefaultValuesCPUTypeRust);
   Work(DefaultValueCycles);
   Work(DefaultValuesCyclesDown);
   Work(DefaultValuesCyclesUp);
 
   Work(DefaultValuesVideo);
+  Work(DefaultValuesVideoRust);
   Work(DefaultValuesMemory);
+  Work(DefaultValuesMemoryRust);
   Work(DefaultValuesFrameSkip);
   Work(DefaultValuesResolutionWindow);
+  Work(DefaultValuesResolutionWindowRust);
   Work(DefaultValuesResolutionFullscreen);
   Work(DefaultValuesScale);
+  Work(DefaultValueScaleRust);
+  Work(DefaultValuePresentationModeRust);
+  Work(DefaultValueDosRateRust);
   Work(DefaultValueRender);
   Work(DefaultValuesVGAChipsets);
   Work(DefaultValuesVGAVideoRAM);
@@ -435,42 +507,61 @@ begin
 
   Work(DefaultValuesRate);
   Work(DefaultValuesBlocksize);
+  Work(DefaultValuesBlocksizeRust);
+  Work(DefaultValuesPrebuffer);
+  Work(DefaultValuesPrebufferRust);
 
   Work(DefaultValuesSBlaster);
   Work(DefaultValuesSBBase);
+  Work(DefaultValuesSBBaseRust);
   Work(DefaultValuesIRQ);
+  Work(DefaultValuesIRQRust);
   Work(DefaultValuesDMA);
+  Work(DefaultValuesDMARust);
   Work(DefaultValuesHDMA);
+  Work(DefaultValuesHDMARust);
   Work(DefaultValuesOPLModes);
   Work(DefaultValuesOplEmu);
   Work(DefaultValuesSBlasterStaging);
   Work(DefaultValuesSBlasterX);
+  Work(DefaultValuesSBlasterRust);
   Work(DefaultValuesOPLModesStaging);
   Work(DefaultValuesOPLModesX);
+  Work(DefaultValuesOPLModesRust);
   Work(DefaultValuesOplEmuX);
   Work(DefaultValuesOplEmuPure);
   Work(DefaultValuesPCSpeakerStaging);
   Work(DefaultValuesLptDacStaging);
+  Work(DefaultValuesLptDacRust);
   Work(DefaultValuesSBFilterStaging);
+  Work(DefaultValuesSBFilterRust);
   Work(DefaultValuesAWE32MemSize);
+  Work(DefaultValuesAWE32MemSizeRust);
   Work(DefaultValuesOPLRate);
 
   Work(DefaultValuesGUSBase);
+  Work(DefaultValuesGUSBaseRust);
   Work(DefaultValuesGUSRate);
   Work(DefaultValuesIRQ1);
+  Work(DefaultValuesGUSIRQRust);
   Work(DefaultValuesDMA1);
+  Work(DefaultValuesGUSDMARust);
   Work(DefaultValuesGUSFilterStaging);
   Work(DefaultValuesGUSMemSizeX);
   Work(DefaultValuesGUSTypeX);
   Work(DefaultValuesGUSMasterVolumeX);
   Work(DefaultValuesCrossfeedStaging);
+  Work(DefaultValuesCrossfeedRust);
   Work(DefaultValuesReverbStaging);
+  Work(DefaultValuesReverbRust);
   Work(DefaultValuesChorusStaging);
+  Work(DefaultValuesChorusRust);
   Work(DefaultValuesPCSpeakerFilterStaging);
   Work(DefaultValuesLptDacFilterStaging);
   Work(DefaultValuesPS1AudioX);
 
   Work(DefaultValuesMIDIDevice);
+  Work(DefaultValuesMIDIDeviceRust);
   Work(DefaultValuesMPU401);
   Work(DefaultValuesMT32ReverbMode);
   Work(DefaultValuesMT32ReverbTime);
@@ -495,9 +586,14 @@ begin
   Work(DefaultValuesPCRate);
   Work(DefaultValuesTandyRate);
   Work(DefaultValuesJoysticks);
+  Work(DefaultValuesJoysticksRust);
 
   Work(DefaultValuesNE2000EmulationBaseAddress);
+  Work(DefaultValuesNE2000BaseRust);
   Work(DefaultValuesNE2000EmulationInterrupt);
+  Work(DefaultValuesNE2000IRQRust);
+  Work(DefaultValuesPrinterOutputFormat);
+  Work(DefaultValuesPrinterOutputFormatRust);
 
   Work(DefaultValuesScummVMPlatform);
   Work(DefaultValuesScummVMLanguages);

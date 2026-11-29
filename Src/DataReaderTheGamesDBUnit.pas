@@ -2,8 +2,7 @@ unit DataReaderTheGamesDBUnit;
 
 { TheGamesDB REST API client (https://api.thegamesdb.net/).
   Legacy thegamesdb.net/api/*.php XML endpoints are not used.
-  Requires PrgSetup.TheGamesDBAPIKey (ProgramSets/TheGamesDBAPIKey in INI).
-  Cover download is not implemented yet (GetGameCover returns False). }
+  Requires PrgSetup.TheGamesDBAPIKey (ProgramSets/TheGamesDBAPIKey in INI). }
 
 interface
 
@@ -15,7 +14,9 @@ type
     FGenreNames: TStringList;      { id -> name }
     FDeveloperNames: TStringList;
     FPublisherNames: TStringList;
+    FCoverURLs: TStringList;
     function APIKey: String;
+    procedure ParseBoxart(const Root: TJSONObject; const Id: String);
     function APIGet(const PathAndQuery: String; out Body: String): Boolean;
     function LoadIdNameMap(const Path: String; const DataKey: String; Map: TStringList): Boolean;
     procedure EnsureIdsLoaded(const ByIdPath, DataKey: String; const Arr: TJSONArray; Map: TStringList);
@@ -71,6 +72,8 @@ begin
   FGenreNames := TStringList.Create;
   FDeveloperNames := TStringList.Create;
   FPublisherNames := TStringList.Create;
+  FCoverURLs := TStringList.Create;
+  FCoverURLs.NameValueSeparator := '=';
   FGenreNames.NameValueSeparator := '=';
   FDeveloperNames.NameValueSeparator := '=';
   FPublisherNames.NameValueSeparator := '=';
@@ -81,12 +84,86 @@ begin
   FGenreNames.Free;
   FDeveloperNames.Free;
   FPublisherNames.Free;
+  FCoverURLs.Free;
   inherited Destroy;
 end;
 
 function TTheGamesDBDataReader.APIKey: String;
 begin
   Result := Trim(PrgSetup.TheGamesDBAPIKey);
+end;
+
+procedure TTheGamesDBDataReader.ParseBoxart(const Root: TJSONObject; const Id: String);
+const
+  BaseSizes: array[0..3] of String = ('original', 'large', 'medium', 'thumb');
+var
+  BoxartObj, BaseObj, DataObj, Item: TJSONObject;
+  Items: TJSONArray;
+  V: TJSONValue;
+  BaseURL, FileName, URLs: String;
+  Front, Other: TStringList;
+  I: Integer;
+begin
+  FCoverURLs.Values[Id] := '';
+  V := Root.Values['include'];
+  if not (V is TJSONObject) then Exit;
+  V := TJSONObject(V).Values['boxart'];
+  if not (V is TJSONObject) then Exit;
+  BoxartObj := TJSONObject(V);
+
+  V := BoxartObj.Values['base_url'];
+  if not (V is TJSONObject) then Exit;
+  BaseObj := TJSONObject(V);
+  BaseURL := '';
+  for I := Low(BaseSizes) to High(BaseSizes) do begin
+    V := BaseObj.Values[BaseSizes[I]];
+    if (V <> nil) and (V.Value <> '') then begin
+      BaseURL := V.Value;
+      Break;
+    end;
+  end;
+  if BaseURL = '' then begin
+    LogInfo('TGDB.ParseBoxart: no base_url id=' + Id);
+    Exit;
+  end;
+
+  V := BoxartObj.Values['data'];
+  if not (V is TJSONObject) then Exit;
+  DataObj := TJSONObject(V);
+  V := DataObj.Values[Id];
+  if not (V is TJSONArray) then Exit;
+  Items := TJSONArray(V);
+
+  Front := TStringList.Create;
+  Other := TStringList.Create;
+  try
+    for I := 0 to Items.Count - 1 do begin
+      if not (Items.Items[I] is TJSONObject) then Continue;
+      Item := TJSONObject(Items.Items[I]);
+      V := Item.Values['type'];
+      if (V <> nil) and (V.Value <> 'boxart') then Continue;
+      V := Item.Values['filename'];
+      if V = nil then Continue;
+      FileName := V.Value;
+      if FileName = '' then Continue;
+      V := Item.Values['side'];
+      if (V <> nil) and (V.Value = 'front') then
+        Front.Add(BaseURL + FileName)
+      else
+        Other.Add(BaseURL + FileName);
+    end;
+    Front.AddStrings(Other);
+    URLs := '';
+    for I := 0 to Front.Count - 1 do begin
+      if URLs <> '' then URLs := URLs + '$';
+      URLs := URLs + Front[I];
+    end;
+    FCoverURLs.Values[Id] := URLs;
+    LogInfo('TGDB.ParseBoxart: id=' + Id + ' covers=' + IntToStr(Front.Count));
+  finally
+    Front.Free;
+    Other.Free;
+  end;
 end;
 
 function TTheGamesDBDataReader.APIGet(const PathAndQuery: String; out Body: String): Boolean;
@@ -288,7 +365,7 @@ var
   Id, Path, Body: String;
   Root, DataObj, GameObj: TJSONObject;
   Games: TJSONArray;
-  Genre, Developer, Publisher, Year, Notes: String;
+  Genre, Developer, Publisher, Year, Notes, CoverId: String;
   V: TJSONValue;
 begin
   Result := False;
@@ -307,7 +384,7 @@ begin
   WaitTGDBRateLimit;
 
   Path := '/v1/Games/ByGameID?id=' + EncodeName(Id) +
-    '&fields=overview,genres,developers,publishers,platform';
+    '&fields=overview,genres,developers,publishers,platform&include=boxart';
   if not APIGet(Path, Body) then Exit;
 
   Root := TJSONObject.ParseJSONValue(Body) as TJSONObject;
@@ -345,7 +422,9 @@ begin
     end;
 
     { ImagePageURL empty until cover phase. }
-    Meta := TGameMetadata.Create(Genre, Developer, Publisher, Year, Notes, '');
+    ParseBoxart(Root, Id);
+    if FCoverURLs.Values[Id] <> '' then CoverId := Id else CoverId := '';
+    Meta := TGameMetadata.Create(Genre, Developer, Publisher, Year, Notes, CoverId);
     Result := True;
   finally
     Root.Free;
@@ -353,10 +432,31 @@ begin
 end;
 
 function TTheGamesDBDataReader.GetGameCover(const CoverPageURL: String; var ImageURL: String; const MaxImages: Integer): Boolean;
+var
+  S, URL: String;
+  I, Count: Integer;
 begin
-  { Cover download deferred — metadata-only TGDB API path. }
   ImageURL := '';
   Result := False;
+  if Trim(CoverPageURL) = '' then Exit;
+  S := FCoverURLs.Values[Trim(CoverPageURL)];
+  Count := 0;
+  while (S <> '') and (Count < MaxImages) do begin
+    I := Pos('$', S);
+    if I > 0 then begin
+      URL := Copy(S, 1, I - 1);
+      S := Copy(S, I + 1, MaxInt);
+    end else begin
+      URL := S;
+      S := '';
+    end;
+    if URL = '' then Continue;
+    if ImageURL <> '' then ImageURL := ImageURL + '$';
+    ImageURL := ImageURL + URL;
+    Inc(Count);
+  end;
+  LogInfo('TGDB.GetGameCover: id="' + CoverPageURL + '" max=' + IntToStr(MaxImages) + ' returned=' + IntToStr(Count));
+  Result := ImageURL <> '';
 end;
 
 end.

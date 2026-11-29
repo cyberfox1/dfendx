@@ -114,10 +114,10 @@ end;
 
 procedure TModernProfileEditorImageQualityFrame.ApplyKindEnable;
 var
-  OnNew, DBX: Boolean;
+  OnNew, AllowComposite: Boolean;
 begin
   OnNew := IsNewStaging;
-  DBX := GetSelectedDosBoxKind = dbkX;
+  AllowComposite := GetSelectedDosBoxKind in [dbkX, dbkRust];
   DeinterlacingLabel.Enabled := OnNew;
   DeinterlacingComboBox.Enabled := OnNew;
   DeditheringLabel.Enabled := OnNew;
@@ -129,8 +129,8 @@ begin
   IntegerScalingLabel.Enabled := OnNew;
   IntegerScalingComboBox.Enabled := OnNew;
   ImageAdjustmentsCheckBox.Enabled := OnNew;
-  CompositeLabel.Enabled := DBX;
-  CompositeComboBox.Enabled := DBX;
+  CompositeLabel.Enabled := AllowComposite;
+  CompositeComboBox.Enabled := AllowComposite;
   if not OnNew then begin
     SetComboNoSelect(DeinterlacingComboBox);
     SetComboNoSelect(DeditheringComboBox);
@@ -150,7 +150,7 @@ begin
     if IntegerScalingComboBox.ItemIndex < 0 then
       SelectQualityCombo(IntegerScalingComboBox, FTempGame.IntegerScaling);
   end;
-  if not DBX then
+  if not AllowComposite then
     SetComboNoSelect(CompositeComboBox)
   else if (FTempGame <> nil) and (CompositeComboBox.ItemIndex < 0) then
     SelectQualityCombo(CompositeComboBox, FTempGame.VideoComposite);
@@ -262,7 +262,7 @@ begin
   Game.ImageSaturation := Min(50, Max(-50, SaturationEdit.Value));
   if ColorTemperatureComboBox.ItemIndex >= 0 then
     Game.ImageColorTemperature := Trim(ColorTemperatureComboBox.Text);
-  if (GetSelectedDosBoxKind = dbkX) and (CompositeComboBox.ItemIndex >= 0) then
+  if (GetSelectedDosBoxKind in [dbkX, dbkRust]) and (CompositeComboBox.ItemIndex >= 0) then
     Game.VideoComposite := Trim(CompositeComboBox.Text);
 end;
 

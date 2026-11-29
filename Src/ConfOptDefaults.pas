@@ -185,6 +185,48 @@ Const DefaultValuesResolutionFullscreen='original,320x200,320x240,640x400,640x43
       DefaultValuesMT32ReverbMode='0,1,2,3,auto';
       DefaultValuesMT32ReverbTime='0,1,2,3,4,5,6,7';
       DefaultValuesMT32ReverbLevel='0,1,2,3,4,5,6,7';
+      DefaultValueScaleRust='sharp,hard,linear';
+      DefaultValueShaderRust='none,scanlines,aperture,crt,xbrz';
+      DefaultValuesVideoRust='hercules (Hercules Graphics Card),cga (Color Graphics Adapter),tandy (Tandy),pcjr (IBM PCjr),'+
+                             'ega (Enhanced Graphics Adapter),svga_s3 (VESA 2.0 compatible S3 SuperVGA card),'+
+                             'svga_et4000 (Tseng ET4000 SuperVGA card),vga (Video Graphics Array),svga (VESA 2.0 SuperVGA card),'+
+                             'svga_s3virge (S3 ViRGE 3D),svga_s3virgevx (S3 ViRGE/VX 3D),svga_verite (Rendition Verite V1000),'+
+                             'svga_voodoo3 (3dfx Voodoo3),svga_banshee (3dfx Voodoo Banshee),svga_ati_3drage (ATI 3D Rage),'+
+                             'svga_ati_3drage2 (ATI 3D Rage II),svga_toadforce (ToadForce 3D)';
+      DefaultValuesMemoryRust='2,4,8,16,32,64,128,256,512';
+      DefaultValuesCoreRust='auto,normal,dynamic';
+      DefaultValuesCPUTypeRust='auto,386,486,pentium,pentium_mmx,k6_2,pentium_pro,pentium_ii,pentium_iii';
+      DefaultValuesSBlasterRust='sb16,sb16vibra,awe32,sbpro2,sbpro1,sb2,gb,none';
+      DefaultValuesSBBaseRust='210,220,230,240,250,260,270,280';
+      DefaultValuesIRQRust='2,3,5,7,9,10,11,12,15';
+      DefaultValuesDMARust='0,1,3';
+      DefaultValuesHDMARust='5,6,7';
+      DefaultValuesOPLModesRust='auto,opl3,opl2,dualopl2,opl3gold';
+      DefaultValuesAWE32MemSizeRust='0,512,1024,2048,4096,8192,12288,16384,28672';
+      DefaultValuesGUSBaseRust='210,220,240,250,260';
+      DefaultValuesGUSIRQRust='2,3,5,7,11,12,15';
+      DefaultValuesGUSDMARust='1,3,5,6,7';
+      DefaultValuesMIDIDeviceRust='auto,soundfont,gus,mt32,sc55,host,none';
+      DefaultValuesSoundCanvasModelRust='auto,mk2,st,mk1,cm300,scb55,rlp3237,sc155,sc155mk2';
+      DefaultValuesLptDacRust='none,disney,covox';
+      DefaultValuesSBFilterRust='auto,off';
+      DefaultValuesBlocksizeRust='128,256,512,1024,2048';
+      DefaultValuesPrebuffer='1,5,10,15,20,25,30';
+      DefaultValuesPrebufferRust='5,10,15,20,25,30,40,50';
+      DefaultValuesReverbRust='off,tiny,small,medium,large,huge';
+      DefaultValuesChorusRust='off,light,normal,strong';
+      DefaultValuesJoysticksRust='auto,4axis,2axis,mouse,none';
+      DefaultValuesNE2000BaseRust='240,260,280,2A0,2C0,300,320,340,360';
+      DefaultValuesNE2000IRQRust='3,4,5,7,9,10,11,15';
+      DefaultValuesGlideVoodooCardRust='auto,software,opengl';
+      DefaultValuesGlideVoodooScaleRust='1,2,3,4';
+      DefaultValuesGlideVoodooGammaRust='off,0.5,0.8,1.0,1.2,1.5,2.0';
+      DefaultValuesPrinterOutputFormat='png,ps,bmp,printer';
+      DefaultValuesPrinterOutputFormatRust='pdf,png,printer,file';
+      DefaultValuePresentationModeRust='default,vrr';
+      DefaultValueDosRateRust='auto,off,30,50,60,70,72,75,90,100,120,144,165,240';
+      DefaultValuesCrossfeedRust='off,light,normal,strong';
+      DefaultValuesResolutionWindowRust='1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16';
 
 implementation
 end.

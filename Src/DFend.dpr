@@ -20,6 +20,7 @@ uses
   IconManagerFormUnit in 'IconManagerFormUnit.pas' {IconManagerForm},
   ProfileMountEditorFormUnit in 'ProfileMountEditorFormUnit.pas' {ProfileMountEditorForm},
   DosBoxConfUnit in 'DosBoxConfUnit.pas',
+  RustDosConfUnit in 'RustDosConfUnit.pas',
   DosBoxUnit in 'DosBoxUnit.pas',
   HistoryFormUnit in 'HistoryFormUnit.pas' {HistoryForm},
   TemplateFormUnit in 'TemplateFormUnit.pas' {TemplateForm},

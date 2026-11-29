@@ -23,6 +23,7 @@ function IsDBX(const Info: TExeInfoFields; out Version: String): Boolean;
 function IsDBStaging(const Info: TExeInfoFields; out Version: String): Boolean;
 function IsDBPure(const Info: TExeInfoFields; out Version: String): Boolean;
 function IsDBStandard(const Info: TExeInfoFields; const ExeName: String; out Version: String): Boolean;
+function IsRustDOS(const Info: TExeInfoFields; const ExeName: String; out Version: String): Boolean;
 function DetermineDosBoxKind(const Path: String; out Version: String): TDOSBoxKind;
 function DOSBoxKindToDisplay(Kind: TDOSBoxKind): String;
 function DOSBoxKindToIconFileName(Kind: TDOSBoxKind): String;
@@ -339,6 +340,26 @@ begin
   Result := ValidPEVersion(Info.ProductVersion, Version);
 end;
 
+function IsRustDOS(const Info: TExeInfoFields; const ExeName: String; out Version: String): Boolean;
+var
+  UpperDesc, UpperProd: String;
+begin
+  Result := False;
+  Version := '';
+  if not SameText(ExeName, RustDosFileName) then
+    Exit;
+  UpperDesc := ExtUpperCase(Info.FileDescription);
+  UpperProd := ExtUpperCase(Info.ProductName);
+  if (Pos('RUST-DOS', UpperDesc) = 0) and (Pos('RUST-DOS', UpperProd) = 0) then
+    Exit;
+  if ValidPEVersion(Info.ProductVersion, Version) then
+    Result := True
+  else
+    Result := ValidPEVersion(Info.BinaryProductVersion, Version);
+  if not Result then
+    Version := '';
+end;
+
 function DetermineDosBoxKind(const Path: String; out Version: String): TDOSBoxKind;
 var
   AbsDir, ExePath: String;
@@ -353,7 +374,7 @@ begin
   AbsDir := IncludeTrailingPathDelimiter(Path);
   if not DirectoryExists(AbsDir) then Exit;
 
-  if FindFirst(AbsDir + 'dosbox*.exe', faAnyFile, SR) <> 0 then Exit;
+  if FindFirst(AbsDir + 'dosbox*.exe', faAnyFile, SR) = 0 then
   try
     repeat
       if (SR.Attr and faDirectory) <> 0 then
@@ -386,6 +407,18 @@ begin
   finally
     SysUtils.FindClose(SR);
   end;
+
+  ExePath := AbsDir + RustDosFileName;
+  if FileExists(ExePath) then
+  begin
+    Info := GetExeInfoFields(ExePath);
+    if IsRustDOS(Info, RustDosFileName, Version) then
+    begin
+      Result := dbkRust;
+      Exit;
+    end;
+  end;
+
   Version := '';
   Result := dbkUnknown;
 end;
@@ -397,6 +430,7 @@ begin
     dbkX:        Result := DosBoxKindDisplayX;
     dbkStaging:  Result := DosBoxKindDisplayStaging;
     dbkPure:     Result := DosBoxKindDisplayPure;
+    dbkRust:     Result := DosBoxKindDisplayRust;
     dbkUnknown:  Result := DosBoxKindDisplayUnknown;
   else
     Result := '';
@@ -410,6 +444,7 @@ begin
     dbkX:        Result := 'dosbox-x.ico';
     dbkStaging:  Result := 'dosbox-staging.ico';
     dbkPure:     Result := 'dosbox-pure.ico';
+    dbkRust:     Result := 'dosbox-rust.ico';
   else
     { dbkNone, dbkUnknown }
     Result := 'dosbox-unknown.ico';
@@ -423,6 +458,7 @@ begin
     dbkX:        Result := 'dosbox-x.png';
     dbkStaging:  Result := 'dosbox-staging.png';
     dbkPure:     Result := 'dosbox-pure.png';
+    dbkRust:     Result := 'dosbox-rust.png';
   else
     Result := 'dosbox-unknown.png';
   end;
@@ -463,7 +499,7 @@ begin
     Prio := 0
   else if Words.IndexOf('cover') >= 0 then
     Prio := 1
-  else if (Words.IndexOf('box') >= 0) and (Words.IndexOf('front') >= 0) then
+  else if ((Words.IndexOf('box') >= 0) or (Words.IndexOf('boxart') >= 0)) and (Words.IndexOf('front') >= 0) then
     Prio := 2
   else if Words.IndexOf('poster') >= 0 then
     Prio := 3;
@@ -524,7 +560,7 @@ begin
   Words := TStringList.Create;
   Words.AddStrings(Name.Split([' ', #9, '(', ')', ',', '-'], TStringSplitOptions.ExcludeEmpty));
 
-  HasCoverOrBox := (Words.IndexOf('cover') >= 0) or (Words.IndexOf('box') >= 0);
+  HasCoverOrBox := (Words.IndexOf('cover') >= 0) or (Words.IndexOf('box') >= 0) or (Words.IndexOf('boxart') >= 0);
   HasFront := Words.IndexOf('front') >= 0;
   HasRearOrBack := (Words.IndexOf('rear') >= 0) or (Words.IndexOf('back') >= 0);
 

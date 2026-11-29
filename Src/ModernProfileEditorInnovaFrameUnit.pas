@@ -86,7 +86,16 @@ begin
 end;
 
 procedure TModernProfileEditorInnovaFrame.ShowFrame(Sender: TObject);
+Var Supported : Boolean;
 begin
+  Supported:=not FTempGame.IsRustDOS;
+  EnableInnovaCheckBox.Enabled:=Supported;
+  InnovaSampleRateLabel.Enabled:=Supported;
+  InnovaSampleRateComboBox.Enabled:=Supported;
+  InnovaBaseLabel.Enabled:=Supported;
+  InnovaBaseComboBox.Enabled:=Supported;
+  InnovaQualityLabel.Enabled:=Supported;
+  InnovaQualityComboBox.Enabled:=Supported;
   cbInnovationEntertainer.Enabled:=FTempGame.IsNewStaging;
 end;
 

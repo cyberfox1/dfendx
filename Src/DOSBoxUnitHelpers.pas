@@ -43,6 +43,8 @@ function StagingMapPCSpeaker(const Enabled: Boolean): string;
 function CtmouseShouldRun(const Force2Button, SwapButtons, Ps2Enabled, CtmouseEnabled: Boolean; const Kind: TDOSBoxKind): Boolean;
 function BuildCtmouseAutoexecLine(const Force2Button, SwapButtons, Ps2Enabled: Boolean; const Ps2Model: String): String;
 function TextModeAutoexecLine(const Kind: TDOSBoxKind; const Lines: Integer): String;
+function BuildEmulatorCommandLine(const Kind: TDOSBoxKind; const DOSBoxVersion, ConfFile: String; const ShowConsole: Integer; const HideDosBoxConsole, WebserverEnabled: Boolean; const InstallParams, ExtraParams: String): String;
+function FormatRustDosDriveLine(const MountType, DriveKey: String; const Paths: TStrings; const DriveLabel, ExtraOpt: String): String;
 
 implementation
 
@@ -375,6 +377,101 @@ begin
       else
         Result := 'mode 80x25';
       end;
+    dbkRust:
+      case Lines of
+        25: Result := 'mode co80,25';
+        43: Result := 'mode co80,43';
+        50: Result := 'mode co80,50';
+      end;
+  end;
+end;
+
+function BuildEmulatorCommandLine(const Kind: TDOSBoxKind; const DOSBoxVersion, ConfFile: String; const ShowConsole: Integer; const HideDosBoxConsole, WebserverEnabled: Boolean; const InstallParams, ExtraParams: String): String;
+var
+  Add, TrimInstall, TrimExtra: String;
+  WantConsole, HasDebugServer: Boolean;
+begin
+  TrimInstall := Trim(InstallParams);
+  TrimExtra := Trim(ExtraParams);
+  Add := '';
+  if Kind = dbkRust then begin
+    if WebserverEnabled then begin
+      HasDebugServer := (Pos('--DEBUG-SERVER', ExtUpperCase(TrimInstall)) > 0) or
+        (Pos('--DEBUG-SERVER', ExtUpperCase(TrimExtra)) > 0);
+      if not HasDebugServer then
+        Add := Add + ' --debug-server';
+    end;
+    if TrimInstall <> '' then
+      Add := Add + ' ' + TrimInstall;
+    if ExtraParams <> '' then
+      Add := Add + ' ' + ExtraParams;
+    Result := '-c "' + ConfFile + '"' + Add;
+    Exit;
+  end;
+
+  WantConsole := False;
+  case ShowConsole of
+    0: begin
+      Add := ' -NOCONSOLE';
+      WantConsole := False;
+    end;
+    2: WantConsole := True;
+  else
+    WantConsole := not HideDosBoxConsole;
+    if not WantConsole then
+      Add := ' -NOCONSOLE';
+  end;
+  if WantConsole and (Kind = dbkX) then
+    Add := Add + ' -console';
+  if (Kind = dbkX) and (CompareDOSBoxVersion(DOSBoxVersion, '0.83.13') >= 0) then
+    Add := Add + ' -nopromptfolder';
+  if TrimInstall <> '' then
+    Add := Add + ' ' + TrimInstall;
+  if ExtraParams <> '' then
+    Add := Add + ' ' + ExtraParams;
+  Result := '-CONF "' + ConfFile + '"' + Add;
+end;
+
+function FormatRustDosDriveLine(const MountType, DriveKey: String; const Paths: TStrings; const DriveLabel, ExtraOpt: String): String;
+var
+  T, Key, S: String;
+  I: Integer;
+begin
+  Result := '';
+  if (Paths = nil) or (Paths.Count = 0) then Exit;
+  T := Trim(ExtUpperCase(MountType));
+  Key := Trim(ExtUpperCase(DriveKey));
+  if Key = '' then Exit;
+
+  if T = 'DRIVE' then begin
+    Result := Key + '="' + Paths[0] + '"';
+    if ExtraOpt <> '' then Result := Result + ' -freesize ' + ExtraOpt;
+  end else if T = 'FLOPPY' then begin
+    Result := Key + '="' + Paths[0] + '" -t floppy';
+  end else if T = 'CDROM' then begin
+    Result := Key + '="' + Paths[0] + '" -t cdrom';
+    if DriveLabel <> '' then Result := Result + ' -label ' + DriveLabel;
+  end else if T = 'FLOPPYIMAGE' then begin
+    S := '"' + Paths[0] + '"';
+    for I := 1 to Paths.Count - 1 do S := S + ' "' + Paths[I] + '"';
+    Result := Key + '=' + S + ' -t floppy';
+  end else if T = 'CDROMIMAGE' then begin
+    S := '"' + Paths[0] + '"';
+    for I := 1 to Paths.Count - 1 do S := S + ' "' + Paths[I] + '"';
+    Result := Key + '=' + S + ' -t cdrom';
+  end else if T = 'IMAGE' then begin
+    Result := Key + '="' + Paths[0] + '" -t hdd';
+    if Trim(ExtraOpt) <> '' then Result := Result + ' -size ' + Trim(ExtraOpt);
+  end else if T = 'PHYSFS' then begin
+    if Paths.Count = 2 then begin
+      Result := Key + '="' + Paths[1] + '" -overlay "' + Paths[0] + '"';
+      if ExtraOpt <> '' then Result := Result + ' -freesize ' + ExtraOpt;
+    end;
+  end else if T = 'ZIP' then begin
+    if Paths.Count = 2 then begin
+      Result := Key + '="' + Paths[0] + '"';
+      if ExtraOpt <> '' then Result := Result + ' -freesize ' + ExtraOpt;
+    end;
   end;
 end;
 

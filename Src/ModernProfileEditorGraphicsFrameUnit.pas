@@ -57,7 +57,13 @@ type
     FShaderInstallKey : String;
     FScaleConfOpt : String;
     FScalePureConfOpt : String;
+    FScaleRustConfOpt : String;
+    FResolutionWindowConfOpt : String;
+    FResolutionWindowRustConfOpt : String;
     FShaderPureConfOpt : String;
+    FShaderRustConfOpt : String;
+    FVideoConfOpt : String;
+    FVideoRustConfOpt : String;
     FRenderConfOpt : String;
     FRenderStagingConfOpt : String;
     FRenderXConfOpt : String;
@@ -67,6 +73,8 @@ type
     FVSyncPureConfOpt : String;
     FPresentationModeStagingConfOpt : String;
     FDosRateStagingConfOpt : String;
+    FPresentationModeRustConfOpt : String;
+    FDosRateRustConfOpt : String;
     FAllPixelShaders : TStringList;
     FAllPresets : TStringList;
     FBackendMaps : TDOSBoxShaderBackendMaps; { owns OpenGL + Direct3D maps }
@@ -81,7 +89,7 @@ type
     Procedure FreeBackendMaps;
     Procedure ReloadPixelShaderList;
     Procedure DiscoverAndApplyShaders;
-    Procedure ApplyPureShaders;
+    Procedure ApplyConfOptShaders(const ConfOptList : String);
     Procedure SelectComboValue(const Combo: TComboBox; const Value: String);
     Function GetScaleIndexForValue(const Value: String): Integer;
     Procedure FillShaderListFromActiveMap;
@@ -105,6 +113,7 @@ type
     Function ShaderMapIndexOfDisplay(const Display : String) : Integer;
     Procedure ShowFrame(Sender : TObject);
     Procedure Invalidate(Sender : TObject);
+    Procedure ClearDisabledControls;
     Procedure RenderComboBoxChange(Sender : TObject);
   public
     { Public-Deklarationen }
@@ -162,7 +171,7 @@ end;
 function TModernProfileEditorGraphicsFrame.ActiveShaderMap: TStringList;
 begin
   { Combo text is the conf output value (e.g. opengl, openglnb, direct3d). }
-  if (not RenderSupportsShaders) and (GetSelectedDosBoxKind<>dbkPure) then
+  if (not RenderSupportsShaders) and not (GetSelectedDosBoxKind in [dbkPure,dbkRust]) then
     Result:=nil
   else if SameText(Trim(RenderComboBox.Text),'direct3d') then
     Result:=FBackendMaps.Direct3D
@@ -172,13 +181,14 @@ end;
 
 procedure TModernProfileEditorGraphicsFrame.ApplyShaderControlsEnabled;
 begin
-  if (not RenderSupportsShaders) and (GetSelectedDosBoxKind<>dbkPure) then begin
+  if (not RenderSupportsShaders) and not (GetSelectedDosBoxKind in [dbkPure,dbkRust]) then begin
     PixelShaderComboBox.Enabled:=False;
     ShaderPresetComboBox.Enabled:=False;
   end else begin
     PixelShaderComboBox.Enabled:=FAllPixelShaders.Count>0;
     { Preset enable left to RefreshPresetComboForCurrentShader. }
   end;
+  ClearDisabledControls;
 end;
 
 function TModernProfileEditorGraphicsFrame.MapKeyToDisplay(const Key : String) : String;
@@ -232,8 +242,9 @@ begin
 
   WindowResolutionLabel.Caption:=LanguageSetup.GameWindowResolution;
   FullscreenResolutionLabel.Caption:=LanguageSetup.GameFullscreenResolution;
-  St:=ValueToList(InitData.GameDB.ConfOpt.ResolutionWindow,';,');
-  try WindowResolutionComboBox.Items.AddStrings(St); finally St.Free; end;
+  FResolutionWindowConfOpt:=InitData.GameDB.ConfOpt.ResolutionWindow;
+  FResolutionWindowRustConfOpt:=InitData.GameDB.ConfOpt.ResolutionWindowRust;
+  RebuildComboFromConfOpt(WindowResolutionComboBox,FResolutionWindowConfOpt,'');
   St:=ValueToList(InitData.GameDB.ConfOpt.ResolutionFullscreen,';,');
   try FullscreenResolutionComboBox.Items.AddStrings(St); finally St.Free; end;
   ResolutionInfoLabel.Caption:=LanguageSetup.GameResolutionInfo;
@@ -252,11 +263,17 @@ begin
   FVSyncPureConfOpt:=InitData.GameDB.ConfOpt.VSyncPure;
   FPresentationModeStagingConfOpt:=InitData.GameDB.ConfOpt.PresentationModeStaging;
   FDosRateStagingConfOpt:=InitData.GameDB.ConfOpt.DosRateStaging;
+  FPresentationModeRustConfOpt:=InitData.GameDB.ConfOpt.PresentationModeRust;
+  FDosRateRustConfOpt:=InitData.GameDB.ConfOpt.DosRateRust;
   FScalePureConfOpt:=InitData.GameDB.ConfOpt.ScalePure;
+  FScaleRustConfOpt:=InitData.GameDB.ConfOpt.ScaleRust;
   FShaderPureConfOpt:=InitData.GameDB.ConfOpt.ShaderPure;
+  FShaderRustConfOpt:=InitData.GameDB.ConfOpt.ShaderRust;
+  FVideoConfOpt:=InitData.GameDB.ConfOpt.Video;
+  FVideoRustConfOpt:=InitData.GameDB.ConfOpt.VideoRust;
   RenderComboBox.OnChange:=RenderComboBoxChange;
   VideoCardLabel.Caption:=LanguageSetup.GameVideoCard;
-  St:=ValueToList(InitData.GameDB.ConfOpt.Video,';,'); try VideoCardComboBox.Items.AddStrings(St); finally St.Free; end;
+  St:=ValueToList(FVideoConfOpt,';,'); try VideoCardComboBox.Items.AddStrings(St); finally St.Free; end;
   VGASettingsGroupBox.Caption:=LanguageSetup.GameVGASettings;
   VGAChipsetLabel.Caption:=LanguageSetup.GameVGAChipset;
   VGAChipsetLabel.Enabled:=False;
@@ -439,15 +456,13 @@ end;
 
 procedure TModernProfileEditorGraphicsFrame.ApplyInactiveControls;
 Var Kind: TDOSBoxKind;
-    ShowCtrl, Active: Boolean;
+    Active: Boolean;
 begin
   Kind:=GetSelectedDosBoxKind;
   { Staging/X: normal. Pure: visible but disabled. Classic/other: hidden. }
-  ShowCtrl:=Kind in [dbkStaging,dbkX,dbkPure];
   Active:=Kind in [dbkStaging,dbkX];
-  rgScreenInactive.Visible:=ShowCtrl;
+  rgScreenInactive.Visible:=True;
   rgScreenInactive.Enabled:=Active;
-  if not ShowCtrl then Exit;
   if not Active then begin
     rgScreenInactive.ItemIndex:=-1;
     rgScreenInactive.Font.Color:=clGrayText;
@@ -479,7 +494,11 @@ begin
   S:='';
   if ScaleComboBox.ItemIndex>=0 then
     S:=Trim(ScaleComboBox.Items[ScaleComboBox.ItemIndex]);
-  if Kind=dbkPure then ListSrc:=FScalePureConfOpt else ListSrc:=FScaleConfOpt;
+  case Kind of
+    dbkPure: ListSrc:=FScalePureConfOpt;
+    dbkRust: ListSrc:=FScaleRustConfOpt;
+    else     ListSrc:=FScaleConfOpt;
+  end;
   OldChange:=ScaleComboBox.OnChange;
   ScaleComboBox.OnChange:=nil;
   ScaleComboBox.Items.BeginUpdate;
@@ -501,11 +520,11 @@ begin
 end;
 
 procedure TModernProfileEditorGraphicsFrame.ApplyFrameSkipControls;
-Var Staging: Boolean;
+Var DisableFrameSkip: Boolean;
 begin
-  Staging:=GetSelectedDosBoxKind=dbkStaging;
-  FrameSkipEdit.Enabled:=not Staging;
-  FrameSkipLabel.Enabled:=not Staging;
+  DisableFrameSkip:=GetSelectedDosBoxKind in [dbkStaging,dbkRust];
+  FrameSkipEdit.Enabled:=not DisableFrameSkip;
+  FrameSkipLabel.Enabled:=not DisableFrameSkip;
 end;
 
 procedure TModernProfileEditorGraphicsFrame.ApplyRenderList(const PreferredValue : String = '');
@@ -516,7 +535,7 @@ Var St: TStringList;
     OldChange: TNotifyEvent;
 begin
   Kind:=GetSelectedDosBoxKind;
-  if Kind=dbkPure then begin
+  if Kind in [dbkPure,dbkRust] then begin
     RenderComboBox.Items.Clear;
     RenderComboBox.ItemIndex:=-1;
     RenderComboBox.Enabled:=False;
@@ -587,8 +606,9 @@ end;
 
 procedure TModernProfileEditorGraphicsFrame.ApplyXMachineTypesToVideoList(const PreferredValue : String = '');
 Var Kind: TDOSBoxKind;
-    SelTok, Want, T: String;
+    SelTok, Want, T, ListSrc: String;
     I, J: Integer;
+    St: TStringList;
 begin
   Kind:=GetSelectedDosBoxKind;
   If Trim(PreferredValue)<>'' then
@@ -598,12 +618,27 @@ begin
     If Pos('(',Want)>0 then Want:=Trim(Copy(Want,1,Pos('(',Want)-1));
   end;
   SelTok:=Trim(ExtUpperCase(Want));
+  if Kind=dbkRust then ListSrc:=FVideoRustConfOpt else ListSrc:=FVideoConfOpt;
+  St:=ValueToList(ListSrc,';,');
+  try
+    VideoCardComboBox.Items.BeginUpdate;
+    try
+      VideoCardComboBox.Items.Clear;
+      VideoCardComboBox.Items.AddStrings(St);
+    finally
+      VideoCardComboBox.Items.EndUpdate;
+    end;
+  finally
+    St.Free;
+  end;
   { X-only machine tokens (also in DefaultValuesVideo). Strip then re-append so
     order is always classic list, then PC98, DOS/V, olivetti, pc3270. }
-  RemoveVideoListMachineToken(VideoCardComboBox.Items,'PC98');
-  RemoveVideoListMachineToken(VideoCardComboBox.Items,'DOS/V');
-  RemoveVideoListMachineToken(VideoCardComboBox.Items,'olivetti');
-  RemoveVideoListMachineToken(VideoCardComboBox.Items,'pc3270');
+  if Kind<>dbkRust then begin
+    RemoveVideoListMachineToken(VideoCardComboBox.Items,'PC98');
+    RemoveVideoListMachineToken(VideoCardComboBox.Items,'DOS/V');
+    RemoveVideoListMachineToken(VideoCardComboBox.Items,'olivetti');
+    RemoveVideoListMachineToken(VideoCardComboBox.Items,'pc3270');
+  end;
   If Kind=dbkX then begin
     J:=VideoCardComboBox.Items.Count;
     For I:=0 to VideoCardComboBox.Items.Count-1 do begin
@@ -671,10 +706,11 @@ begin
   end;
 end;
 
-procedure TModernProfileEditorGraphicsFrame.ApplyPureShaders;
+procedure TModernProfileEditorGraphicsFrame.ApplyConfOptShaders(const ConfOptList : String);
 Var St: TStringList;
 begin
-  St:=ValueToList(FShaderPureConfOpt,';,');
+  St:=ValueToList(ConfOptList,';,');
+  FFilteringPixelShaders:=True;
   try
     FAllPixelShaders.Clear;
     FAllPixelShaders.AddStrings(St);
@@ -685,10 +721,11 @@ begin
     finally
       PixelShaderComboBox.Items.EndUpdate;
     end;
+    ApplyShaderControlsEnabled;
   finally
+    FFilteringPixelShaders:=False;
     St.Free;
   end;
-  ApplyShaderControlsEnabled;
 end;
 
 procedure TModernProfileEditorGraphicsFrame.SelectComboValue(const Combo: TComboBox; const Value: String);
@@ -863,14 +900,14 @@ begin
     ShaderPresetComboBox.Text:='';
 
     Kind:=GetSelectedDosBoxKind;
-    if Kind=dbkPure then begin
+    if Kind in [dbkPure,dbkRust] then begin
       ShaderPresetComboBox.Enabled:=False;
       ShaderPresetLabel.Enabled:=False;
       Exit;
     end;
     ShaderPresetLabel.Enabled:=True;
 
-    if (not RenderSupportsShaders) and (Kind<>dbkPure) then begin
+    if (not RenderSupportsShaders) and not (Kind in [dbkPure,dbkRust]) then begin
       ShaderPresetComboBox.Enabled:=False;
       Exit;
     end;
@@ -917,11 +954,7 @@ Var I : Integer;
     S,T : String;
 begin
   FGame:=Game;
-  S:=Trim(ExtUpperCase(Game.WindowResolution));
-  WindowResolutionComboBox.ItemIndex:=0;
-  For I:=0 to WindowResolutionComboBox.Items.Count-1 do If Trim(ExtUpperCase(WindowResolutionComboBox.Items[I]))=S then begin
-    WindowResolutionComboBox.ItemIndex:=I; break;
-  end;
+  WindowResolutionComboBox.ItemIndex:=-1;
 
   S:=Trim(ExtUpperCase(Game.FullscreenResolution));
   FullscreenResolutionComboBox.ItemIndex:=0;
@@ -983,6 +1016,7 @@ end;
 
 procedure TModernProfileEditorGraphicsFrame.Invalidate(Sender : TObject);
 begin
+  WindowResolutionComboBox.ItemIndex:=-1;
   rgScreenInactive.ItemIndex:=-1;
   VSyncComboBox.ItemIndex:=-1;
   cbPresMode.ItemIndex:=-1;
@@ -995,8 +1029,41 @@ begin
   ShaderPresetComboBox.Text:='';
 end;
 
+procedure TModernProfileEditorGraphicsFrame.ClearDisabledControls;
+begin
+  If not FullscreenResolutionComboBox.Enabled then FullscreenResolutionComboBox.ItemIndex:=-1;
+  If not DoublebufferingCheckBox.Enabled then DoublebufferingCheckBox.Checked:=False;
+  If not RenderComboBox.Enabled then RenderComboBox.ItemIndex:=-1;
+  If not VSyncComboBox.Enabled then VSyncComboBox.ItemIndex:=-1;
+  If not cbPresMode.Enabled then cbPresMode.ItemIndex:=-1;
+  If not cbHostRate.Enabled then cbHostRate.ItemIndex:=-1;
+  If not rgScreenInactive.Enabled then rgScreenInactive.ItemIndex:=-1;
+  If not VGAChipsetComboBox.Enabled then VGAChipsetComboBox.ItemIndex:=-1;
+  If not VideoRamComboBox.Enabled then VideoRamComboBox.ItemIndex:=-1;
+  If not TextModeLinesRadioGroup.Enabled then TextModeLinesRadioGroup.ItemIndex:=-1;
+  If not PixelShaderComboBox.Enabled then begin
+    FFilteringPixelShaders:=True;
+    try
+      PixelShaderComboBox.ItemIndex:=-1;
+      PixelShaderComboBox.Text:='';
+    finally
+      FFilteringPixelShaders:=False;
+    end;
+  end;
+  If not ShaderPresetComboBox.Enabled then begin
+    FFilteringPresets:=True;
+    try
+      ShaderPresetComboBox.ItemIndex:=-1;
+      ShaderPresetComboBox.Text:='';
+    finally
+      FFilteringPresets:=False;
+    end;
+  end;
+end;
+
 procedure TModernProfileEditorGraphicsFrame.ShowFrame(Sender : TObject);
 Var S, WantRender, WantShader: String;
+    ShowRateControls, AllowNonRustControls, WasDoubleBufferDisabled: Boolean;
 begin
   { Always visible (setup AllowPixelShader checkbox is forced on + disabled). }
   PixelShaderLabel.Visible:=True;
@@ -1016,7 +1083,7 @@ begin
   { 1) Finalize render (and other kind UI) before any shader/preset work. }
   WantRender:=Trim(RenderComboBox.Text);
   ApplyRenderList(WantRender);
-  if GetSelectedDosBoxKind<>dbkPure then begin
+  if not (GetSelectedDosBoxKind in [dbkPure,dbkRust]) then begin
     if (RenderComboBox.ItemIndex<0) or (Trim(RenderComboBox.Text)='') then begin
       if Assigned(FGame) then
         ApplyRenderList(Trim(FGame.Render));
@@ -1036,30 +1103,68 @@ begin
   ApplyScalerControls;
   ApplyFrameSkipControls;
 
-  cbPresMode.Visible:=(FTempGame<>nil) and FTempGame.IsNewStaging;
-  lblPresMode.Visible:=cbPresMode.Visible;
-  cbPresMode.Enabled:=cbPresMode.Visible;
-  if cbPresMode.Visible then begin
+  WasDoubleBufferDisabled:=not DoublebufferingCheckBox.Enabled;
+  AllowNonRustControls:=(FTempGame=nil) or (not FTempGame.IsRustDOS);
+  FullscreenResolutionLabel.Enabled:=AllowNonRustControls;
+  FullscreenResolutionComboBox.Enabled:=AllowNonRustControls;
+  DoublebufferingCheckBox.Enabled:=AllowNonRustControls;
+  VideoRamLabel.Enabled:=AllowNonRustControls;
+  VideoRamComboBox.Enabled:=AllowNonRustControls;
+  EnableRadioGroupItem(TextModeLinesRadioGroup,1,AllowNonRustControls);
+  if (not AllowNonRustControls) and (TextModeLinesRadioGroup.ItemIndex=1) then
+    TextModeLinesRadioGroup.ItemIndex:=0;
+  if AllowNonRustControls and Assigned(FGame) then begin
+    if FullscreenResolutionComboBox.ItemIndex<0 then
+      SelectComboValue(FullscreenResolutionComboBox,FGame.FullscreenResolution);
+    if WasDoubleBufferDisabled then
+      DoublebufferingCheckBox.Checked:=FGame.UseDoublebuffering;
+    if VideoRamComboBox.ItemIndex<0 then
+      SelectComboValue(VideoRamComboBox,IntToStr(FGame.VideoRam));
+  end;
+
+  S:='';
+  if Assigned(FGame) then S:=FGame.WindowResolution;
+  if (FTempGame<>nil) and FTempGame.IsRustDOS then begin
+    WindowResolutionLabel.Caption:=LanguageSetup.GameWindowResolutionScale;
+    ReloadComboFromConfOpt(WindowResolutionComboBox,FResolutionWindowRustConfOpt,True,S);
+  end else begin
+    WindowResolutionLabel.Caption:=LanguageSetup.GameWindowResolution;
+    ReloadComboFromConfOpt(WindowResolutionComboBox,FResolutionWindowConfOpt,True,S);
+  end;
+
+  ShowRateControls:=(FTempGame<>nil) and (FTempGame.IsNewStaging or FTempGame.IsRustDOS);
+  cbPresMode.Visible:=ShowRateControls;
+  lblPresMode.Visible:=ShowRateControls;
+  cbPresMode.Enabled:=ShowRateControls;
+  if ShowRateControls then begin
     S:='';
     if Assigned(FGame) then S:=FGame.PresentationMode;
-    ReloadComboFromConfOpt(cbPresMode,FPresentationModeStagingConfOpt,True,S);
+    if FTempGame.IsRustDOS then
+      ReloadComboFromConfOpt(cbPresMode,FPresentationModeRustConfOpt,True,S)
+    else
+      ReloadComboFromConfOpt(cbPresMode,FPresentationModeStagingConfOpt,True,S);
   end else
     SetComboNoSelect(cbPresMode);
 
-  cbHostRate.Visible:=(FTempGame<>nil) and FTempGame.IsNewStaging;
-  lblHostRate.Visible:=cbHostRate.Visible;
-  cbHostRate.Enabled:=cbHostRate.Visible;
-  if cbHostRate.Visible then begin
+  cbHostRate.Visible:=ShowRateControls;
+  lblHostRate.Visible:=ShowRateControls;
+  cbHostRate.Enabled:=ShowRateControls;
+  if ShowRateControls then begin
     S:='';
     if Assigned(FGame) then S:=FGame.DosRefreshRate;
-    ReloadComboFromConfOpt(cbHostRate,FDosRateStagingConfOpt,True,S);
+    if FTempGame.IsRustDOS then
+      ReloadComboFromConfOpt(cbHostRate,FDosRateRustConfOpt,True,S)
+    else
+      ReloadComboFromConfOpt(cbHostRate,FDosRateStagingConfOpt,True,S);
   end else
     SetComboNoSelect(cbHostRate);
 
   { 2) Shader inventory, then restore live combo text against whatever list was loaded. }
   WantShader:=Trim(PixelShaderComboBox.Text);
   if GetSelectedDosBoxKind=dbkPure then
-    ApplyPureShaders
+    ApplyConfOptShaders(FShaderPureConfOpt)
+  else if GetSelectedDosBoxKind=dbkRust then
+    ApplyConfOptShaders(FShaderRustConfOpt)
   else
     DiscoverAndApplyShaders;
   SelectComboValue(PixelShaderComboBox,WantShader);
@@ -1086,16 +1191,21 @@ begin
        and (Trim(PixelShaderComboBox.Text)<>'') then
       SelectComboValue(ShaderPresetComboBox,FGame.ShaderPreset);
   end;
+
+  ClearDisabledControls;
 end;
 
 procedure TModernProfileEditorGraphicsFrame.GetGame(const Game: TGame);
 Var S : String;
 begin
-  Game.WindowResolution:=WindowResolutionComboBox.Text;
-  Game.FullscreenResolution:=FullscreenResolutionComboBox.Text;
+  If WindowResolutionComboBox.ItemIndex>=0 then
+    Game.WindowResolution:=WindowResolutionComboBox.Text;
+  If FullscreenResolutionComboBox.Enabled and (FullscreenResolutionComboBox.ItemIndex>=0) then
+    Game.FullscreenResolution:=FullscreenResolutionComboBox.Text;
 
   Game.StartFullscreen:=StartFullscreenCheckBox.Checked;
-  Game.UseDoublebuffering:=DoublebufferingCheckBox.Checked;
+  If DoublebufferingCheckBox.Enabled then
+    Game.UseDoublebuffering:=DoublebufferingCheckBox.Checked;
   Game.AspectCorrection:=KeepAspectRatioCheckBox.Checked;
   If VSyncComboBox.Visible and (VSyncComboBox.ItemIndex>=0) then
     Game.VSync:=Trim(VSyncComboBox.Items[VSyncComboBox.ItemIndex]);
@@ -1105,7 +1215,7 @@ begin
     Game.DosRefreshRate:=Trim(cbHostRate.Items[cbHostRate.ItemIndex]);
   If rgScreenInactive.Enabled and (rgScreenInactive.ItemIndex>=0) then
     Game.OnScreenInactive:=rgScreenInactive.ItemIndex;
-  If RenderComboBox.ItemIndex>=0 then
+  If RenderComboBox.Enabled and (RenderComboBox.ItemIndex>=0) then
     Game.Render:=RenderComboBox.Text;
   S:=Trim(VideoCardComboBox.Text);
   If Pos('(',S)<>0 then S:=Trim(Copy(S,1,Pos('(',S)-1));
@@ -1116,7 +1226,7 @@ begin
   if not SameText(Trim(Game.CustomDOSBoxDir),FShaderInstallKey) then begin
     Game.PixelShader:='';
     Game.ShaderPreset:='';
-  end else begin
+  end else if PixelShaderComboBox.Enabled then begin
     S:=Trim(PixelShaderComboBox.Text);
     if (S='') or SameText(S,'none') then
       Game.PixelShader:=''
@@ -1128,7 +1238,7 @@ begin
     { Preset only when a valid non-empty shader was saved. }
     if Game.PixelShader='' then
       Game.ShaderPreset:=''
-    else begin
+    else if ShaderPresetComboBox.Enabled then begin
       S:=Trim(ShaderPresetComboBox.Text);
       if S='' then
         Game.ShaderPreset:=''
@@ -1139,7 +1249,7 @@ begin
     end;
   end;
 
-  If PrgSetup.AllowVGAChipsetSettings then begin
+  If PrgSetup.AllowVGAChipsetSettings and VideoRamComboBox.Enabled and (VideoRamComboBox.ItemIndex>=0) then begin
     try Game.VideoRam:=StrToInt(VideoRamComboBox.Text); except Game.VideoRam:=2048; end;
   end;  
 
@@ -1158,7 +1268,7 @@ begin
   If FrameSkipEdit.Enabled then
     Game.FrameSkip:=Min(100,Max(0,FrameSkipEdit.Value));
 
-  If PrgSetup.AllowTextModeLineChange then Case TextModeLinesRadioGroup.ItemIndex of
+  If PrgSetup.AllowTextModeLineChange and TextModeLinesRadioGroup.Enabled then Case TextModeLinesRadioGroup.ItemIndex of
     0 : Game.TextModeLines:=25;
     1 : Game.TextModeLines:=28;
     2 : Game.TextModeLines:=50;

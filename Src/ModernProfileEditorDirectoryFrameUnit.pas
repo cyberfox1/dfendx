@@ -123,9 +123,7 @@ procedure TModernProfileEditorDirectoryFrame.SetGame(const Game: TGame; const Lo
 Var St : TStringList;
     I : Integer;
 begin
-  If Trim(Game.CaptureFolder)<>''
-    then ScreenshotFolderEdit.Text:=Game.CaptureFolder
-    else ScreenshotFolderEdit.Text:=IncludeTrailingPathDelimiter(PrgSetup.CaptureDir);
+  ScreenshotFolderEdit.Text:=Trim(Game.CaptureFolder);
   If LoadFromTemplate and PrgSetup.AlwaysSetScreenshotFolderAutomatically then Timer.Enabled:=True;
 
   FLastCurrentProfileName:=FCurrentProfileName^;
@@ -184,7 +182,7 @@ begin
   DefaultFolder:=Trim(ExtUpperCase(MakeRelPath(IncludeTrailingPathDelimiter(PrgSetup.CaptureDir),PrgSetup.BaseDir)));
   OldFolder:=Trim(ExtUpperCase(MakeRelPath(IncludeTrailingPathDelimiter(PrgSetup.CaptureDir)+MakeFileSysOKFolderName(FLastCurrentProfileName)+'\',PrgSetup.BaseDir)));
 
-  If (S=DefaultFolder) or (S=OldFolder) then begin
+  If ((S='') or (S=DefaultFolder) or (S=OldFolder)) and (Trim(FCurrentProfileName^)<>'') then begin
     ScreenshotFolderEdit.Text:=MakeRelPath(IncludeTrailingPathDelimiter(PrgSetup.CaptureDir)+MakeFileSysOKFolderName(FCurrentProfileName^)+'\',PrgSetup.BaseDir);
     FLastCurrentProfileName:=FCurrentProfileName^;
   end else begin

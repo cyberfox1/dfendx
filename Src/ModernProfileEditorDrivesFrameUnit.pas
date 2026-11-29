@@ -306,24 +306,25 @@ end;
 
 procedure TModernProfileEditorDrivesFrame.ApplyKindEnable;
 var
-  OnNew: Boolean;
+  AllowDiskOptions: Boolean;
   CapColor: TColor;
 begin
-  OnNew:=IsNewStaging;
-  if OnNew then CapColor:=clWindowText else CapColor:=clGrayText;
-  HardDiskOptionsGroupBox.Enabled:=OnNew;
+  AllowDiskOptions:=IsNewStaging or ((FTempGame<>nil) and FTempGame.IsRustDOS);
+  SecureModeCheckBox.Enabled:=(FTempGame=nil) or (not FTempGame.IsRustDOS);
+  if AllowDiskOptions then CapColor:=clWindowText else CapColor:=clGrayText;
+  HardDiskOptionsGroupBox.Enabled:=AllowDiskOptions;
   HardDiskOptionsGroupBox.Font.Color:=CapColor;
-  FloppyOptionsGroupBox.Enabled:=OnNew;
+  FloppyOptionsGroupBox.Enabled:=AllowDiskOptions;
   FloppyOptionsGroupBox.Font.Color:=CapColor;
-  HardDiskSpeedLabel.Enabled:=OnNew;
-  HardDiskSpeedComboBox.Enabled:=OnNew;
-  FloppyDiskSpeedLabel.Enabled:=OnNew;
-  FloppyDiskSpeedComboBox.Enabled:=OnNew;
-  HardDiskNoiseLabel.Enabled:=OnNew;
-  HardDiskNoiseComboBox.Enabled:=OnNew;
-  FloppyDiskNoiseLabel.Enabled:=OnNew;
-  FloppyDiskNoiseComboBox.Enabled:=OnNew;
-  if not OnNew then begin
+  HardDiskSpeedLabel.Enabled:=AllowDiskOptions;
+  HardDiskSpeedComboBox.Enabled:=AllowDiskOptions;
+  FloppyDiskSpeedLabel.Enabled:=AllowDiskOptions;
+  FloppyDiskSpeedComboBox.Enabled:=AllowDiskOptions;
+  HardDiskNoiseLabel.Enabled:=AllowDiskOptions;
+  HardDiskNoiseComboBox.Enabled:=AllowDiskOptions;
+  FloppyDiskNoiseLabel.Enabled:=AllowDiskOptions;
+  FloppyDiskNoiseComboBox.Enabled:=AllowDiskOptions;
+  if not AllowDiskOptions then begin
     SetComboNoSelect(HardDiskSpeedComboBox);
     SetComboNoSelect(FloppyDiskSpeedComboBox);
     SetComboNoSelect(HardDiskNoiseComboBox);

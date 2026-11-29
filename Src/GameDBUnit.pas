@@ -26,6 +26,7 @@ Type TGameDB=class;
     function GetIsStaging: Boolean;
     function GetIsPure: Boolean;
     function GetIsDBX: Boolean;
+    function GetIsRustDOS: Boolean;
     function GetIsOldStaging: Boolean;
     function GetIsNewStaging: Boolean;
   public
@@ -45,6 +46,7 @@ Type TGameDB=class;
     property IsStaging: Boolean read GetIsStaging;
     property IsPure: Boolean read GetIsPure;
     property IsDBX: Boolean read GetIsDBX;
+    property IsRustDOS: Boolean read GetIsRustDOS;
     property IsOldStaging: Boolean read GetIsOldStaging;
     property IsNewStaging: Boolean read GetIsNewStaging;
 end;
@@ -58,6 +60,7 @@ end;
   public
     Constructor Create(const ADir : String; const ADBType : TGameDBType; const ATimeStampCheck : Boolean = True);
     Function Add(const AName : String) : Integer; overload;
+    Procedure EnsureCaptureFolder(const Game : TGame);
     Function Delete(const Index : Integer) : Boolean; overload;
     Function Delete(const AGame : TGame) : Boolean; overload;
     property Game[I : Integer] : TGame read GetGame; default;
@@ -150,6 +153,8 @@ begin
       List := GameDB.ConfOpt.MIDIDeviceX;
     dbkPure:
       List := GameDB.ConfOpt.MIDIDevicePure;
+    dbkRust:
+      List := GameDB.ConfOpt.MIDIDeviceRust;
   else
     List := GameDB.ConfOpt.MIDIDevice;
   end;
@@ -202,6 +207,11 @@ end;
 function TGame.GetIsDBX: Boolean;
 begin
   Result := DosBoxKind = dbkX;
+end;
+
+function TGame.GetIsRustDOS: Boolean;
+begin
+  Result := DosBoxKind = dbkRust;
 end;
 
 function TGame.GetIsOldStaging: Boolean;
@@ -460,6 +470,18 @@ begin
   result:=TGame(inherited GetGame(I));
 end;
 
+Procedure TGameDB.EnsureCaptureFolder(const Game : TGame);
+Var AbsCapDir : String;
+begin
+  If (FDBType=gbtUserDB) and (Trim(Game.Name)<>'') and (Trim(PrgSetup.CaptureDir)<>'') then begin
+    If Trim(Game.CaptureFolder)='' then begin
+      Game.CaptureFolder:=MakeRelPath(IncludeTrailingPathDelimiter(PrgSetup.CaptureDir)+MakeFileSysOKFolderName(Game.Name)+PathDelim,PrgSetup.BaseDir);
+      AbsCapDir:=MakeAbsPath(Game.CaptureFolder,PrgSetup.BaseDir);
+      If (AbsCapDir<>'') and not DirectoryExists(AbsCapDir) then ForceDirectories(AbsCapDir);
+    end;
+  end;
+end;
+
 Procedure TGameDB.LoadGameFromFile(const FileName: String; const DOSFileDate : Integer);
 Var Game : TGame;
 begin
@@ -481,6 +503,8 @@ begin
   end else begin
     Game:=TGame.Create(FileName);
   end;
+
+  EnsureCaptureFolder(Game);
 
   Game.OnChanged:=GameChanged;
   Game.GameDB:=self;

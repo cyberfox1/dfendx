@@ -185,7 +185,7 @@ end;
 
 procedure TDataReaderForm.DownloadCoverCheckBoxClick(Sender: TObject);
 begin
-  DownloadCoverAllCheckBox.Enabled:=DownloadCoverCheckBox.Checked and DownloadCoverCheckBox.Enabled;
+  DownloadCoverAllCheckBox.Enabled:=DownloadCoverCheckBox.Checked and DownloadCoverCheckBox.Enabled and (ListBox.ItemIndex>=0) and (Pos('$',CoverSt[ListBox.ItemIndex])>0);
 end;
 
 procedure TDataReaderForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -293,11 +293,6 @@ begin
   btnSetDataReaderAPIKey.Enabled:=not (DataReader is TExoDOSDataReader);
   { Name default on only for eXoDOS. }
   NameCheckBox.Checked:=(DataReader is TExoDOSDataReader);
-  { TGDB API metadata path does not download covers yet. }
-  if DataReader is TTheGamesDBDataReader then begin
-    DownloadCoverCheckBox.Checked:=False;
-    DownloadCoverAllCheckBox.Checked:=False;
-  end;
 end;
 
 procedure TDataReaderForm.btnSetDataReaderAPIKeyClick(Sender: TObject);
@@ -341,7 +336,7 @@ begin
     Enabled:=False;
     try
       If ShowCompleted then O:=self else O:=Owner;
-      DataReaderGameDataThread:=ShowDataReaderInternetDataWaitDialog(O,DataReader,Nr,False,LanguageSetup.DataReaderDownloadCaption,LanguageSetup.DataReaderDownloadInfo,LanguageSetup.DataReaderDownloadError);
+      DataReaderGameDataThread:=ShowDataReaderInternetDataWaitDialog(O,DataReader,Nr,DataReader is TTheGamesDBDataReader,LanguageSetup.DataReaderDownloadCaption,LanguageSetup.DataReaderDownloadInfo,LanguageSetup.DataReaderDownloadError);
     finally
       Enabled:=True;
     end;
@@ -374,8 +369,9 @@ begin
   PublisherLabel.Caption:=PublisherSt[Nr];
   YearCheckBox.Enabled:=(Trim(YearSt[Nr])<>'');
   YearLabel.Caption:=YearSt[Nr];
-  DownloadCoverCheckBox.Enabled:=(Trim(CoverSt[Nr])<>'');
-  DownloadCoverAllCheckBox.Enabled:=DownloadCoverCheckBox.Enabled and (Pos('$',CoverSt[Nr])>0);
+  DownloadCoverCheckBox.Enabled:=(Trim(CoverSt[Nr])<>'') and (Trim(CaptureDir)<>'');
+  If not DownloadCoverCheckBox.Enabled then DownloadCoverCheckBox.Checked:=False;
+  DownloadCoverAllCheckBox.Enabled:=DownloadCoverCheckBox.Enabled and DownloadCoverCheckBox.Checked and (Pos('$',CoverSt[Nr])>0);
   DescriptionCheckBox.Enabled:=(Trim(NotesSt[Nr])<>'');
   DescriptionCheckBox.Hint:=BuildHint(NotesSt[Nr]);
 
@@ -407,12 +403,17 @@ begin
     ForceDirectories(CaptureDir);
     If DownloadCoverAllCheckBox.Checked then begin
       {Get URLs of all images}
-      DataReaderGameDataThread:=ShowDataReaderInternetDataWaitDialog(self,DataReader,ListBox.ItemIndex,True,LanguageSetup.DataReaderDownloadCaption,LanguageSetup.DataReaderDownloadInfo,LanguageSetup.DataReaderDownloadError);
-      If DataReaderGameDataThread<>nil then try
-        if DataReaderGameDataThread.Meta<>nil then
-          S:=DataReaderGameDataThread.Meta.ImagePageURL;
-      finally
-        DataReaderGameDataThread.Free;
+      if DataReader is TTheGamesDBDataReader then begin
+        S:=CoverSt[ListBox.ItemIndex];
+      end else begin
+        S:='';
+        DataReaderGameDataThread:=ShowDataReaderInternetDataWaitDialog(self,DataReader,ListBox.ItemIndex,True,LanguageSetup.DataReaderDownloadCaption,LanguageSetup.DataReaderDownloadInfo,LanguageSetup.DataReaderDownloadError);
+        If DataReaderGameDataThread<>nil then try
+          if DataReaderGameDataThread.Meta<>nil then
+            S:=DataReaderGameDataThread.Meta.ImagePageURL;
+        finally
+          DataReaderGameDataThread.Free;
+        end;
       end;
       {Download all}
       St:=TStringList.Create;
@@ -420,11 +421,11 @@ begin
         I:=Pos('$',S); While I>0 do begin
           T:=Trim(Copy(S,1,I-1));
           S:=Trim(Copy(S,I+1,MaxInt));
-          St.Add(T);
+          if T<>'' then St.Add(T);
           If not DownloadCoverAllCheckBox.Checked then break;
           I:=Pos('$',S);
         end;
-        St.Add(S);
+        if S<>'' then St.Add(S);
         If St.Count>0 then ShowDataReaderInternetCoverWaitDialog(self,DataReader,St,CaptureDir,LanguageSetup.DataReaderDownloadCaption,LanguageSetup.DataReaderDownloadInfo,LanguageSetup.DataReaderDownloadError);
       finally
         St.Free;

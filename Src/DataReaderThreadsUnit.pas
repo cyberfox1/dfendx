@@ -10,9 +10,11 @@ Type TDataReaderThread=class(TThread)
   protected
     FDataReader : TDataReader;
     FSuccess : Boolean;
+    FErrorMessage : String;
   public
     Constructor Create(const ADataReader : TDataReader);
     property Success : Boolean read FSuccess;
+    property ErrorMessage : String read FErrorMessage;
 end;
 
 Type TDataReaderLoadConfigThread=class(TDataReaderThread)
@@ -58,6 +60,8 @@ Type TDataReaderGameCoverThread=class(TDataReaderThread)
     Destructor Destroy; override;
 end;
 
+Function CoverFileNameFromURL(const URL : String) : String;
+
 implementation
 
 uses Windows, SysUtils, ActiveX, CommonTools, DataReaderToolsUnit,
@@ -69,6 +73,7 @@ constructor TDataReaderThread.Create(const ADataReader: TDataReader);
 begin
   FDataReader:=ADataReader;
   FSuccess:=False;
+  FErrorMessage:='';
   inherited Create(False);
 end;
 
@@ -174,26 +179,73 @@ begin
   inherited Destroy;
 end;
 
+Function CoverFileNameFromURL(const URL : String) : String;
+Var S, Rest : String;
+    I : Integer;
+begin
+  S:=Trim(URL);
+  I:=Pos('?',S); If I>0 then S:=Copy(S,1,I-1);
+  I:=Pos('#',S); If I>0 then S:=Copy(S,1,I-1);
+
+  Result:='';
+  I:=Pos('/images/',LowerCase(S));
+  If I>0 then begin
+    Rest:=Copy(S,I+Length('/images/'),MaxInt);
+    I:=Pos('/',Rest);
+    If I>0 then begin
+      Rest:=Copy(Rest,I+1,MaxInt);
+      If (Pos('/',Rest)>0) and (Rest[Length(Rest)]<>'/') then
+        Result:=StringReplace(Rest,'/','_',[rfReplaceAll]);
+    end;
+  end;
+
+  If Result='' then begin
+    Result:=S;
+    I:=Pos('/',Result);
+    While I>0 do begin
+      Result:=Copy(Result,I+1,MaxInt);
+      I:=Pos('/',Result);
+    end;
+  end;
+
+  For I:=1 to Length(Result) do
+    If Result[I] in ['\',':','*','?','"','<','>','|'] then Result[I]:='_';
+end;
+
 procedure TDataReaderGameCoverThread.Execute;
 Var FileName,Path,S : String;
     I,J : Integer;
+    SaveErr : Boolean;
 begin
   FSuccess:=True;
+  FErrorMessage:='';
 
   For J:=0 to FDownloadURLs.Count-1 do begin
-    FileName:=FDownloadURLs[J];
-
-    I:=Pos('/',FileName); While I>0 do begin FileName:=Copy(FileName,I+1,MaxInt); I:=Pos('/',FileName); end;
+    FileName:=CoverFileNameFromURL(FDownloadURLs[J]);
+    If FileName='' then begin FSuccess:=False; continue; end;
+    If Trim(FDestFolder)='' then begin
+      FSuccess:=False;
+      If FErrorMessage='' then FErrorMessage:='Failed to save '+ExtractFileName(FileName)+' to Capture Dir';
+      continue;
+    end;
     Path:=IncludeTrailingPathDelimiter(FDestFolder);
     If FileExists(Path+FileName) then continue;
 
     I:=Pos('/covers/small/',FDownloadURLs[J]);
     if (I<>0) then begin
       S:=Copy(FDownloadURLs[J],1,I-1)+'/covers/large/'+copy(FDownloadURLs[J],I+length('/covers/small/'),MaxInt);
-      If DownloadFileToDisk(S,Path+FileName) then continue;
+      If DownloadFileToDisk(S,Path+FileName,SaveErr) then continue;
+      If SaveErr then begin
+        FSuccess:=False;
+        If FErrorMessage='' then FErrorMessage:='Failed to save '+ExtractFileName(FileName)+' to Capture Dir';
+        continue;
+      end;
     end;
 
-    If not DownloadFileToDisk(FDownloadURLs[J],Path+FileName) then FSuccess:=False;
+    If not DownloadFileToDisk(FDownloadURLs[J],Path+FileName,SaveErr) then begin
+      FSuccess:=False;
+      If SaveErr and (FErrorMessage='') then FErrorMessage:='Failed to save '+ExtractFileName(FileName)+' to Capture Dir';
+    end;
   end;
 end;
 

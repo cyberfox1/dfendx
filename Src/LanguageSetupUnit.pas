@@ -1555,6 +1555,7 @@ const NR_Author=1;
       NR_ProfileNameFull=60028;
       NR_GameTitleFull=60029;
       NR_GameWindowResolution=61001;
+      NR_GameWindowResolutionScale=61059;
       NR_GameFullscreenResolution=61002;
       NR_GameResolutionInfo=61003;
       NR_GameJoysticks=61004;
@@ -3902,6 +3903,7 @@ Type TLanguageSetup=class(TBasePrgSetup)
     property ProfileNameFull : String index NR_ProfileNameFull read GetString write SetString;
     property GameTitleFull : String index NR_GameTitleFull read GetString write SetString;
     property GameWindowResolution : String index NR_GameWindowResolution read GetString write SetString;
+    property GameWindowResolutionScale : String index NR_GameWindowResolutionScale read GetString write SetString;
     property GameFullscreenResolution : String index NR_GameFullscreenResolution read GetString write SetString;
     property GameResolutionInfo : String index NR_GameResolutionInfo read GetString write SetString;
     property GameJoysticks : String index NR_GameJoysticks read GetString write SetString;
@@ -6369,6 +6371,7 @@ begin
   AddStringRec(NR_ProfileNameFull,'GameSetup','ProfileNameFull','Profile Name');
   AddStringRec(NR_GameTitleFull,'GameSetup','GameTitleFull','Game Title');
   AddStringRec(NR_GameWindowResolution,'GameSetup','Resolution.Window','Window resolution');
+  AddStringRec(NR_GameWindowResolutionScale,'GameSetup','Resolution.WindowScale','Window Resolution Scale');
   AddStringRec(NR_GameFullscreenResolution,'GameSetup','Resolution.Fullscreen','Fullscreen resolution');
   AddStringRec(NR_GameResolutionInfo,'GameSetup','Resolution.Info','The resolution "original" means using the resolution chosen by the game. The fullscreen resolution "0x0" means using the native screen resolution and scaling the game output.');
   AddStringRec(NR_GameJoysticks,'GameSetup','Joysticks','Joystick');

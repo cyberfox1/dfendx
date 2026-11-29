@@ -17,8 +17,14 @@ type
     WrapInfoLabel: TLabel;
   private
     { Private-Deklarationen }
+    FTempGame : TGame;
+    FJoysticksConfOpt, FJoysticksRustConfOpt : String;
+    FLoadedJoystickType : String;
+    Procedure ShowFrame(Sender : TObject);
+    Procedure Invalidate(Sender : TObject);
   public
     { Public-Deklarationen }
+    Constructor Create(AOwner : TComponent); override;
     Procedure InitGUI(var InitData : TModernProfileEditorInitData);
     Procedure SetGame(const Game : TGame; const LoadFromTemplate : Boolean);
     Procedure GetGame(const Game : TGame);
@@ -32,8 +38,33 @@ uses VistaToolsUnit, LanguageSetupUnit, CommonHelpers, HelpConsts;
 
 { TModernProfileEditorJoystickFrame }
 
+constructor TModernProfileEditorJoystickFrame.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  FTempGame:=TModernProfileEditorForm(AOwner).TempGame;
+end;
+
+procedure TModernProfileEditorJoystickFrame.ShowFrame(Sender: TObject);
+Var AllowLegacyOptions : Boolean;
+begin
+  If FTempGame.IsRustDOS then
+    ReloadComboFromConfOpt(TypeComboBox,FJoysticksRustConfOpt,True,FLoadedJoystickType)
+  else
+    ReloadComboFromConfOpt(TypeComboBox,FJoysticksConfOpt,True,FLoadedJoystickType);
+  AllowLegacyOptions:=not FTempGame.IsRustDOS;
+  TimedCheckBox.Enabled:=AllowLegacyOptions;
+  AutofireCheckBox.Enabled:=AllowLegacyOptions;
+  Swap34CheckBox.Enabled:=AllowLegacyOptions;
+  WrapCheckBox.Enabled:=AllowLegacyOptions;
+  WrapInfoLabel.Enabled:=AllowLegacyOptions;
+end;
+
+procedure TModernProfileEditorJoystickFrame.Invalidate(Sender: TObject);
+begin
+  TypeComboBox.ItemIndex:=-1;
+end;
+
 procedure TModernProfileEditorJoystickFrame.InitGUI(var InitData : TModernProfileEditorInitData);
-Var St : TStringList;
 begin
   NoFlicker(TypeComboBox);
   NoFlicker(TimedCheckBox);
@@ -41,8 +72,13 @@ begin
   NoFlicker(Swap34CheckBox);
   NoFlicker(WrapCheckBox);
 
+  FJoysticksConfOpt:=InitData.GameDB.ConfOpt.Joysticks;
+  FJoysticksRustConfOpt:=InitData.GameDB.ConfOpt.JoysticksRust;
+  InitData.OnShowFrame:=ShowFrame;
+  InitData.OnInvalidate:=Invalidate;
+
   TypeLabel.Caption:=LanguageSetup.ProfileEditorSoundJoystickType;
-  St:=ValueToList(InitData.GameDB.ConfOpt.Joysticks,';,'); try TypeComboBox.Items.AddStrings(St); finally St.Free; end;
+  RebuildComboFromConfOpt(TypeComboBox,FJoysticksConfOpt,'');
   TimedCheckBox.Caption:=LanguageSetup.ProfileEditorSoundJoystickTimed;
   AutofireCheckBox.Caption:=LanguageSetup.ProfileEditorSoundJoystickAutoFire;
   Swap34CheckBox.Caption:=LanguageSetup.ProfileEditorSoundJoystickSwap34;
@@ -54,35 +90,20 @@ begin
   HelpContext:=ID_ProfileEditJoystick;
 end;
 
-Procedure SetComboBox(const ComboBox : TComboBox; const Value : String; const Default : Integer); overload;
-Var S : String;
-    I : Integer;
-begin
-  ComboBox.ItemIndex:=Default;
-  S:=Trim(ExtUpperCase(Value));
-  For I:=0 to ComboBox.Items.Count-1 do If Trim(ExtUpperCase(ComboBox.Items[I]))=S then begin
-    ComboBox.ItemIndex:=I; break;
-  end;
-end;
-
-Procedure SetComboBox(const ComboBox : TComboBox; const Value : String; const Default : String); overload;
-begin
-  SetComboBox(ComboBox,Default,0);
-  SetComboBox(ComboBox,Value,ComboBox.ItemIndex);
-end;
-
 procedure TModernProfileEditorJoystickFrame.SetGame(const Game: TGame; const LoadFromTemplate: Boolean);
 begin
-  SetComboBox(TypeComboBox,Game.JoystickType,'none');
+  FLoadedJoystickType:=Trim(Game.JoystickType);
   TimedCheckBox.Checked:=Game.JoystickTimed;
   AutofireCheckBox.Checked:=Game.JoystickAutoFire;
   Swap34CheckBox.Checked:=Game.JoystickSwap34;
   WrapCheckBox.Checked:=Game.JoystickButtonwrap;
+  ShowFrame(nil);
 end;
 
 procedure TModernProfileEditorJoystickFrame.GetGame(const Game: TGame);
 begin
-  Game.JoystickType:=TypeComboBox.Text;
+  If TypeComboBox.ItemIndex>=0 then
+    Game.JoystickType:=TypeComboBox.Text;
   Game.JoystickTimed:=TimedCheckBox.Checked;
   Game.JoystickAutoFire:=AutofireCheckBox.Checked;
   Game.JoystickSwap34:=Swap34CheckBox.Checked;

@@ -29,7 +29,7 @@ uses Winapi.Windows, SysUtils, ShellAPI, Forms, Dialogs, ShlObj, Math, System.IO
      SelectCDDriveToMountFormUnit, SelectCDDriveToMountByDataFormUnit, System.UITypes,
      FileNameConvertor, DOSBoxTempUnit, WindowsFileWarningFormUnit, MIDITools,
      HistoryUnit, DOSBoxUnitHelpers, DosBoxHelpers, BassMedia, ExoDOSHelpers,
-     DOSBoxShadersHelpers, LoggingUnit, DosBoxConfUnit;
+     DOSBoxShadersHelpers, LoggingUnit, DosBoxConfUnit, RustDosConfUnit;
 
 Procedure AppendCustomSettingsToConf(const Dest: TStrings; const Custom: String); forward;
 Procedure AppendPureCustomSettingsToCfg(const Cfg: TStrings; const Custom: String); forward;
@@ -446,6 +446,118 @@ begin
   end;
 end;
 
+Function BuildRustDosDriveLine(const ProfString : String; var FreeDriveLetters : String; const ProfileName : String; const SelectCD : Boolean; var OK : Boolean; var SpecialMountedCDDrives : String; const BuildForArchivePackage : Boolean; out MountedC : Boolean) : String;
+Procedure MarkDriveUsed(S : String);
+begin
+  S:=Trim(ExtUpperCase(S)); If length(S)<>1 then exit;
+  If (S[1]<'A') or (S[1]>'Z') then exit;
+  FreeDriveLetters[Ord(S[1])-Ord('A')+1]:='-';
+end;
+Var St,St2 : TStringList;
+    S,T,U,V,DriveKey : String;
+    I : Integer;
+begin
+  result:=''; OK:=True; MountedC:=False;
+
+  St:=ValueToList(ProfString);
+  St2:=TStringList.Create;
+  try
+    If St.Count<3 then exit;
+
+    S:=Trim(St[0]);
+    T:=Trim(ExtUpperCase(St[1]));
+    DriveKey:=Trim(ExtUpperCase(St[2]));
+    I:=Pos('$',S);
+    While I>0 do begin St2.Add(Trim(Copy(S,1,I-1))); S:=Trim(Copy(S,I+1,MaxInt)); I:=Pos('$',S); end;
+    St2.Add(S);
+    For I:=0 to St2.Count-1 do begin
+      S:=Trim(ExtUpperCase(St2[I]));
+      If (T='CDROM') and ((S='ASK') or (Copy(S,1,7)='NUMBER:') or (Copy(S,1,6)='LABEL:') or (Copy(S,1,5)='FILE:') or (Copy(S,1,7)='FOLDER:')) then continue;
+      St2[I]:=MakeAbsPath(St2[I],PrgSetup.BaseDir);
+    end;
+    S:=St2[0];
+
+    If St.Count=3 then St.Add('false');
+    If St.Count=4 then St.Add('');
+    If St.Count=5 then St.Add('');
+
+    If DriveKey='C' then MountedC:=True;
+
+    If T='DRIVE' then begin
+      MarkDriveUsed(DriveKey);
+      U:=UnmapDrive(ShortFolderName(S),ptMount);
+      if BuildForArchivePackage then U:=MakeRelPath(U,PrgDataDir);
+      St2[0]:=U;
+      result:=FormatRustDosDriveLine(T,DriveKey,St2,St[4],St[5]);
+    end;
+
+    If T='FLOPPY' then begin
+      MarkDriveUsed(DriveKey);
+      U:=UnmapDrive(ShortFolderName(S),ptMount);
+      if BuildForArchivePackage then U:=MakeRelPath(U,PrgDataDir);
+      St2[0]:=U;
+      result:=FormatRustDosDriveLine(T,DriveKey,St2,St[4],St[5]);
+    end;
+
+    If T='CDROM' then begin
+      if not SpecialCDDriveMounting(S,DriveKey,ProfileName,SelectCD,SpecialMountedCDDrives) then begin OK:=False; exit; end;
+      MarkDriveUsed(DriveKey);
+      U:=UnmapDrive(ShortFolderName(S),ptMount);
+      if BuildForArchivePackage then U:=MakeRelPath(U,PrgDataDir);
+      St2[0]:=U;
+      result:=FormatRustDosDriveLine(T,DriveKey,St2,St[4],St[5]);
+    end;
+
+    If T='FLOPPYIMAGE' then begin
+      MarkDriveUsed(DriveKey);
+      For I:=0 to St2.Count-1 do St2[I]:=UnmapDrive(ShortFolderName(St2[I]),ptMount);
+      result:=FormatRustDosDriveLine(T,DriveKey,St2,St[4],St[5]);
+    end;
+
+    If T='CDROMIMAGE' then begin
+      MarkDriveUsed(DriveKey);
+      For I:=0 to St2.Count-1 do St2[I]:=UnmapDrive(ShortFolderName(St2[I]),ptMount);
+      result:=FormatRustDosDriveLine(T,DriveKey,St2,St[4],St[5]);
+    end;
+
+    If T='IMAGE' then begin
+      If St.Count>=6 then begin
+        MarkDriveUsed(DriveKey);
+        St2[0]:=UnmapDrive(ShortFolderName(S),ptMount);
+        result:=FormatRustDosDriveLine(T,DriveKey,St2,St[4],St[5]);
+      end;
+    end;
+
+    If T='PHYSFS' then begin
+      If St2.Count=2 then begin
+        MarkDriveUsed(DriveKey);
+        CreateDir(MakeAbsPath(St2[0],PrgSetup.BaseDir));
+        U:=UnmapDrive(ShortFolderName(St2[0]),ptMount);
+        V:=UnmapDrive(ShortFolderName(St2[1]),ptMount);
+        if BuildForArchivePackage then U:=MakeRelPath(U,PrgDataDir);
+        if BuildForArchivePackage then V:=MakeRelPath(V,PrgDataDir);
+        St2[0]:=U;
+        St2[1]:=V;
+        result:=FormatRustDosDriveLine(T,DriveKey,St2,St[4],St[5]);
+      end;
+    end;
+
+    If T='ZIP' then begin
+      If St2.Count=2 then begin
+        MarkDriveUsed(DriveKey);
+        U:=UnmapDrive(ShortFolderName(St2[0]),ptMount);
+        if BuildForArchivePackage then U:=MakeRelPath(U,PrgDataDir);
+        St2[0]:=U;
+        result:=FormatRustDosDriveLine(T,DriveKey,St2,St[4],St[5]);
+      end;
+    end;
+
+  finally
+    St.Free;
+    St2.Free;
+  end;
+end;
+
 Procedure TempMountFreeDOSDir(const Game : TGame; FreeDriveLetters : String; var UseDir, Mount, UnMount : String);
 Var FreeDOSPath : String;
     I : Integer;
@@ -715,7 +827,7 @@ begin
     end;
   end;
 
-  If UseLoadFix then Prefix:='loadfix -'+IntToStr(LoadFixMemory)+' ' else Prefix:='';
+  If UseLoadFix and (not Game.IsRustDOS) then Prefix:='loadfix -'+IntToStr(LoadFixMemory)+' ' else Prefix:='';
 
   SpeedTestInfo('Run via user interpreter check');
   I:=RunViaUserInterpreter(ProgramFile);
@@ -752,7 +864,7 @@ begin
     end else begin
       {Just run in DOSBox}
       SpeedTestInfo('Build run command');
-      If (not UseLoadFix) and (not Use4DOS) and (not UseDOS32A) and (Trim(ExtUpperCase(ExtractFileExt(ProgramFile)))='.BAT') then Prefix:='call ';
+      If (not (UseLoadFix and (not Game.IsRustDOS))) and (not Use4DOS) and (not UseDOS32A) and (Trim(ExtUpperCase(ExtractFileExt(ProgramFile)))='.BAT') then Prefix:='call ';
 
       If (T<>'') and (Trim(ProgramParameters)<>'') then T:=' '+ProgramParameters else T:='';
       If Copy(Trim(ExtUpperCase(ProgramFile)),1,7)='DOSBOX:' then begin
@@ -781,7 +893,7 @@ begin
     end;
   end;
 
-  If Game.SecureMode then St.Add('Z:\config.com -securemode > nul');
+  If Game.SecureMode and (not Game.IsRustDOS) then St.Add('Z:\config.com -securemode > nul');
 
   St.Add(Prefix+T);
 end;
@@ -825,13 +937,13 @@ begin
   end;
 end;
 
-Procedure AutoMountCDs(const St : TStringList; const Game : TGame; const DOSBoxVersion : Double; var FreeDriveLetters, SpecialMountedCDDrives : String; const BuildForArchivePackage : Boolean);
+Procedure AutoMountCDs(const St : TStringList; const Game : TGame; const DOSBoxVersion : Double; var FreeDriveLetters, SpecialMountedCDDrives : String; const BuildForArchivePackage : Boolean; const IsRust : Boolean = False);
 Var AlreadyMounted,S,T : String;
     I : Integer;
     C,D : Char;
     St2 : TStringList;
     lpSectorsPerCluster,lpBytesPerSector,lpNumberOfFreeClusters,lpTotalNumberOfClusters : Cardinal;
-    OK : Boolean;
+    OK, MountedC : Boolean;
 begin
   {SpecialMountedCDDrives <- mounted by ASK, NUMBER, LABEL, FOLDER or FILE (not detectable my scanning the mount list)}
   AlreadyMounted:=SpecialMountedCDDrives;
@@ -867,7 +979,11 @@ begin
       If S='' then For D:='A' to Chr(ord(C)-1) do If Pos(D,FreeDriveLetters)>0 then begin S:=D; break; end;
     end;
     S:=C+':\;CDROM;'+S+';TRUE;;';
-    St.Add(BuildMountData(S,DOSBoxVersion,FreeDriveLetters,'',True,OK,T,BuildForArchivePackage)); {"''", "OK" and "T" can be ignored; only for user interactive mounting}
+    If IsRust then begin
+      S:=BuildRustDosDriveLine(S,FreeDriveLetters,'',True,OK,T,BuildForArchivePackage,MountedC);
+      If S<>'' then St.Add(S);
+    end else
+      St.Add(BuildMountData(S,DOSBoxVersion,FreeDriveLetters,'',True,OK,T,BuildForArchivePackage)); {"''", "OK" and "T" can be ignored; only for user interactive mounting}
   end;
 end;
 
@@ -875,17 +991,18 @@ Function BuildAutoexec(const Game : TGame; const RunSetup : Boolean; const St : 
   Procedure SetVolume(const Channel : String; const Left,Right : Integer);
   begin If (Left<>100) or (Right<>100) then St.Add('mixer '+Channel+' '+IntToStr(Left)+':'+IntToStr(Right)+' /NOSHOW'); end;
 Var S,T,U,NumCommands,MouseCommands,UsePath,Mount,UnMount : String;
-    NeedCtmouse : Boolean;
+    NeedCtmouse, HasMountC, LineMountedC : Boolean;
     I : Integer;
     B : Boolean;
     FreeDriveLetters : String;
-    St2 : TStringList;
+    St2, RustDrives : TStringList;
     DOSBoxNr : Integer;
     OK : Boolean;
     SpecialMountedCDDrives : String;
     DOSBoxVersion : Double;
 begin
   result:=True;
+  HasMountC:=False;
 
   DOSBoxNr:=GetDOSBoxNr(Game);
   If DOSBoxNr<0 then DOSBoxNr:=0; { settings still from primary install when path is bare }
@@ -895,9 +1012,41 @@ begin
     then DOSBoxVersion:=MinSupportedDOSBoxVersion
     else try DOSBoxVersion:=StrToFloatEx(S); except DOSBoxVersion:=MinSupportedDOSBoxVersion; end;
 
+  { A–C and Z already reserved. Also skip letters commonly pre-mounted by forks
+    (e.g. Staging resources/drives/y) so free-letter mounts do not collide. }
+  FreeDriveLetters:='---DEFGHIJKLMNOPQRSTUVWX--';
+  If Game.IsRustDOS and Game.GUS then
+    FreeDriveLetters[Ord('X')-Ord('A')+1]:='-';
+  SpecialMountedCDDrives:=''; {CD drives mounted by ASK, NUMBER, LABEL, FOLDER or FILE -> for AutoMountCDs to avoid double mounting}
+
+  If Game.IsRustDOS and (not Game.AutoexecOverrideMount) then begin
+    RustDrives:=TStringList.Create;
+    try
+      For I:=0 to 9 do begin
+        If Game.NrOfMounts>=I+1 then begin
+          S:=BuildRustDosDriveLine(Game.Mount[I],FreeDriveLetters,Game.CacheName,SelectCD,OK,SpecialMountedCDDrives,BuildForArchivePackage,LineMountedC);
+          If not OK then begin result:=False; exit; end;
+          If LineMountedC then HasMountC:=True;
+          If S<>'' then RustDrives.Add(S);
+        end else begin
+          break;
+        end;
+      end;
+      If Game.AutoMountCDs then AutoMountCDs(RustDrives,Game,DOSBoxVersion,FreeDriveLetters,SpecialMountedCDDrives,BuildForArchivePackage,True);
+      If RustDrives.Count>0 then begin
+        St.Add('');
+        St.Add('[drives]');
+        St.AddStrings(RustDrives);
+      end;
+    finally
+      RustDrives.Free;
+    end;
+  end;
+
   St.Add('');
   St.Add('[autoexec]');
   St.Add('@echo off');
+  If Game.IsRustDOS and (not HasMountC) then St.Add('subst C: /D');
 
   { Environment variables }
 
@@ -913,11 +1062,13 @@ begin
 
   { Keyboard layout }
 
-  SpeedTestInfo('Adding keyboard settings to [autoexec] section of DOSBox conf file');
-  GenerateAutoExecKeyboardConf(Game,St,DOSBoxNr);
-  SpeedTestInfo('Adding reported DOS version settings to [autoexec] section of DOSBox conf file');
-  GenerateAutoExecDOSVerConf(Game,St);
-  GenerateAutoExecPs2Conf(Game,St);
+  If not Game.IsRustDOS then begin
+    SpeedTestInfo('Adding keyboard settings to [autoexec] section of DOSBox conf file');
+    GenerateAutoExecKeyboardConf(Game,St,DOSBoxNr);
+    SpeedTestInfo('Adding reported DOS version settings to [autoexec] section of DOSBox conf file');
+    GenerateAutoExecDOSVerConf(Game,St);
+    GenerateAutoExecPs2Conf(Game,St);
+  end;
 
   { Text mode lines }
 
@@ -930,21 +1081,19 @@ begin
 
   { IPX connect }
 
-  SpeedTestInfo('Adding IPX init to [autoexec] section of DOSBox conf file');
+  If not Game.IsRustDOS then begin
+    SpeedTestInfo('Adding IPX init to [autoexec] section of DOSBox conf file');
 
-  S:=Trim(ExtUpperCase(Game.IPXType));
-  If S='CLIENT' then St.Add('IPXNET CONNECT '+Game.IPXAddress+' '+Game.IPXPort);
-  If S='SERVER' then St.Add('IPXNET STARTSERVER '+Game.IPXPort);
+    S:=Trim(ExtUpperCase(Game.IPXType));
+    If S='CLIENT' then St.Add('IPXNET CONNECT '+Game.IPXAddress+' '+Game.IPXPort);
+    If S='SERVER' then St.Add('IPXNET STARTSERVER '+Game.IPXPort);
+  end;
 
   { Mounting }
 
   SpeedTestInfo('Adding mount commands to [autoexec] section of DOSBox conf file');
 
-  { A–C and Z already reserved. Also skip letters commonly pre-mounted by forks
-    (e.g. Staging resources/drives/y) so free-letter mounts do not collide. }
-  FreeDriveLetters:='---DEFGHIJKLMNOPQRSTUVWX--';
-  SpecialMountedCDDrives:=''; {CD drives mounted by ASK, NUMBER, LABEL, FOLDER or FILE -> for AutoMountCDs to avoid double mounting}
-  if not Game.AutoexecOverrideMount then begin
+  if (not Game.IsRustDOS) and (not Game.AutoexecOverrideMount) then begin
     For I:=0 to 9 do begin
       If Game.NrOfMounts>=I+1 then begin
         MultiLineAdd(St,BuildMountData(Game.Mount[I],DOSBoxVersion,FreeDriveLetters,Game.CacheName,SelectCD,OK,SpecialMountedCDDrives,BuildForArchivePackage));
@@ -975,27 +1124,34 @@ begin
 
   SpeedTestInfo('Adding mixer settings to [autoexec] section of DOSBox conf file');
 
-  SetVolume('MASTER',Game.MixerVolumeMasterLeft,Game.MixerVolumeMasterRight);
-  if Game.DosBoxKind<>dbkPure then begin
-    SetVolume('DISNEY',Game.MixerVolumeDisneyLeft,Game.MixerVolumeDisneyRight);
-    If Game.IsNewStaging then begin
-      SetVolume('PCSPEAKER',Game.MixerVolumeSpeakerLeft,Game.MixerVolumeSpeakerRight);
-      SetVolume('OPL',Game.MixerVolumeFMLeft,Game.MixerVolumeFMRight);
-    end else begin
-      SetVolume('SPKR',Game.MixerVolumeSpeakerLeft,Game.MixerVolumeSpeakerRight);
-      SetVolume('FM',Game.MixerVolumeFMLeft,Game.MixerVolumeFMRight);
-    end;
-    SetVolume('GUS',Game.MixerVolumeGUSLeft,Game.MixerVolumeGUSRight);
-    SetVolume('SB',Game.MixerVolumeSBLeft,Game.MixerVolumeSBRight);
-    SetVolume('CDAUDIO',Game.MixerVolumeCDLeft,Game.MixerVolumeCDRight);
-    { Staging: MT-32 level via mixer channel (no [mt32] gain key). }
-    If Game.IsStaging and Game.MIDIDeviceIs('mt32') then begin
-      If Game.GetValidMidiGain(I) then
-        St.Add('mixer MT32 '+IntToStr(I)+' /NOSHOW');
-    end;
-    If Game.IsNewStaging and Game.MIDIDeviceIs('soundcanvas') then begin
-      If Game.GetValidMidiGain(I) then
-        St.Add('mixer SOUNDCANVAS '+IntToStr(I)+' /NOSHOW');
+  If Game.IsRustDOS then begin
+    S:=RustDosSwapStereoAutoexecLine(Game);
+    If S<>'' then St.Add(S);
+    S:=RustDosCrossfeedAutoexecLine(Game.MixerCrossfeed);
+    If S<>'' then St.Add(S);
+  end else begin
+    SetVolume('MASTER',Game.MixerVolumeMasterLeft,Game.MixerVolumeMasterRight);
+    if Game.DosBoxKind<>dbkPure then begin
+      SetVolume('DISNEY',Game.MixerVolumeDisneyLeft,Game.MixerVolumeDisneyRight);
+      If Game.IsNewStaging then begin
+        SetVolume('PCSPEAKER',Game.MixerVolumeSpeakerLeft,Game.MixerVolumeSpeakerRight);
+        SetVolume('OPL',Game.MixerVolumeFMLeft,Game.MixerVolumeFMRight);
+      end else begin
+        SetVolume('SPKR',Game.MixerVolumeSpeakerLeft,Game.MixerVolumeSpeakerRight);
+        SetVolume('FM',Game.MixerVolumeFMLeft,Game.MixerVolumeFMRight);
+      end;
+      SetVolume('GUS',Game.MixerVolumeGUSLeft,Game.MixerVolumeGUSRight);
+      SetVolume('SB',Game.MixerVolumeSBLeft,Game.MixerVolumeSBRight);
+      SetVolume('CDAUDIO',Game.MixerVolumeCDLeft,Game.MixerVolumeCDRight);
+      { Staging: MT-32 level via mixer channel (no [mt32] gain key). }
+      If Game.IsStaging and Game.MIDIDeviceIs('mt32') then begin
+        If Game.GetValidMidiGain(I) then
+          St.Add('mixer MT32 '+IntToStr(I)+' /NOSHOW');
+      end;
+      If Game.IsNewStaging and Game.MIDIDeviceIs('soundcanvas') then begin
+        If Game.GetValidMidiGain(I) then
+          St.Add('mixer SOUNDCANVAS '+IntToStr(I)+' /NOSHOW');
+      end;
     end;
   end;
 
@@ -1060,7 +1216,7 @@ begin
     SpeedTestInfoOnly('Command: '+St[St.Count-1]);
   end else begin
     If Game.AutoexecOverrideGamestart then begin
-      If Game.SecureMode then St.Add('Z:\config.com -securemode > nul');
+      If Game.SecureMode and (not Game.IsRustDOS) then St.Add('Z:\config.com -securemode > nul');
     end else begin
       SpeedTestInfo('Selecting file to run');
       If RunExtraFile>=0 then begin
@@ -1123,6 +1279,14 @@ begin
 
   SpeedTestInfo('Build [sdl] section of DOSBox conf file');
   result:=TStringList.Create;
+
+  If Game.IsRustDOS then begin
+    GenerateRustDosConf(Game,result,DOSBoxNr,BuildForArchivePackage);
+    if not BuildAutoexec(Game,RunSetup,result,WarnIfNotReachable,RunExtraFile,True,True,BuildForArchivePackage) then begin result.Free; result:=nil; exit; end;
+    AppendCustomSettingsToConf(result,PrgSetup.DOSBoxSettings[DOSBoxNr].CustomSettings);
+    AppendCustomSettingsToConf(result,Game.CustomSettings);
+    exit;
+  end;
 
   IsStaging:=Game.IsStaging;
   IsPure:=Game.IsPure;
@@ -1250,43 +1414,27 @@ begin
 end;
 
 Function GetDOSBoxCommandLine(const DOSBoxNr : Integer; const ConfFile : String; const ShowConsole : Integer; const DosBoxCommandLine : String ='') : String;
-Var Add : String;
-    SettingsNr : Integer;
-    WantConsole : Boolean;
+Var SettingsNr : Integer;
     Kind : TDOSBoxKind;
-    DOSBoxVersion : String;
+    DOSBoxVersion, InstallParams : String;
+    HideConsole, WebserverOn : Boolean;
 begin
   SettingsNr:=DOSBoxNr;
-  If SettingsNr<0 then SettingsNr:=0; { bare path: borrow primary install settings }
-  Add:='';
-  WantConsole:=False;
-  Case ShowConsole of
-    0 : begin
-          Add:=' -NOCONSOLE';
-          WantConsole:=False;
-        end;
-    2 : WantConsole:=True; {always show console}
-    else {1 :} begin
-      WantConsole:=not PrgSetup.DOSBoxSettings[SettingsNr].HideDosBoxConsole;
-      if not WantConsole then Add:=' -NOCONSOLE';
-    end;
-  End;
-  { DOSBox-X is a Win32 GUI app: it does not open a log console unless -console
-    is passed (sdlmain.cpp). Staging uses the opposite model (-NOCONSOLE to hide). }
-  if SettingsNr<PrgSetup.DOSBoxSettingsCount then
-    Kind:=PrgSetup.DOSBoxSettings[SettingsNr].DosBoxKind
-  else
-    Kind:=dbkStandard;
-  if WantConsole and (Kind=dbkX) then Add:=Add+' -console';
-  if Kind=dbkX then begin
+  If SettingsNr<0 then SettingsNr:=0;
+  if SettingsNr<PrgSetup.DOSBoxSettingsCount then begin
+    Kind:=PrgSetup.DOSBoxSettings[SettingsNr].DosBoxKind;
     DOSBoxVersion:=PrgSetup.DOSBoxSettings[SettingsNr].DosBoxVersion;
-    if CompareDOSBoxVersion(DOSBoxVersion,'0.83.13')>=0 then
-      Add:=Add+' -nopromptfolder';
+    HideConsole:=PrgSetup.DOSBoxSettings[SettingsNr].HideDosBoxConsole;
+    WebserverOn:=PrgSetup.DOSBoxSettings[SettingsNr].WebserverEnabled;
+    InstallParams:=PrgSetup.DOSBoxSettings[SettingsNr].CommandLineParameters;
+  end else begin
+    Kind:=dbkStandard;
+    DOSBoxVersion:='';
+    HideConsole:=False;
+    WebserverOn:=False;
+    InstallParams:='';
   end;
-  If Trim(PrgSetup.DOSBoxSettings[SettingsNr].CommandLineParameters)<>'' then
-    Add:=Add+' '+Trim(PrgSetup.DOSBoxSettings[SettingsNr].CommandLineParameters);
-  If DosBoxCommandLine<>'' then Add:=Add+' '+DosBoxCommandLine;
-  result:='-CONF "'+ConfFile+'"'+Add;
+  result:=BuildEmulatorCommandLine(Kind,DOSBoxVersion,ConfFile,ShowConsole,HideConsole,WebserverOn,InstallParams,DosBoxCommandLine);
 end;
 
 Function BuildDOSBoxXSaveDirArg(const Game : TGame) : String;
@@ -1361,7 +1509,7 @@ begin
 end;
 
 Function RunDosBox(const DOSBoxPath : String; const DOSBoxNr : Integer; const ConfFile : String; const FullScreen : Boolean; const ShowConsole : Integer; const asAdmin : Boolean; const DosBoxCommandLine : String ='') : THandle;
-Var PrgFile, Params, Env, S : String;
+Var PrgFile, ExeName, Params, Env, S : String;
     Size : Integer;
     EnvSrc : PChar;
     EnvBlock : Pointer;
@@ -1369,11 +1517,21 @@ Var PrgFile, Params, Env, S : String;
     Waited : Boolean;
     CreationFlags : DWORD;
     ProcessId : DWORD;
+    Kind : TDOSBoxKind;
 begin
   SpeedTestInfo('Building DOSBox command line');
   Params:=GetDOSBoxCommandLine(DOSBoxNr,ConfFile,ShowConsole,DosBoxCommandLine);
   LogInfo('DOSBox conf arg: '+ConfFile);
   LogInfo('DOSBox cmdline params: '+Params);
+
+  If (DOSBoxNr>=0) and (DOSBoxNr<PrgSetup.DOSBoxSettingsCount) then
+    Kind:=PrgSetup.DOSBoxSettings[DOSBoxNr].DosBoxKind
+  else
+    Kind:=dbkStandard;
+  If Kind=dbkRust then
+    ExeName:=RustDosFileName
+  else
+    ExeName:=DosBoxFileName;
 
   SpeedTestInfo('Searching DOSBox program file');
   { Callers should pass ResolveDOSBoxDir (abs dir). Empty/DEFAULT: last-resort settings dir. }
@@ -1381,12 +1539,12 @@ begin
   If (PrgFile='') or (ExtUpperCase(PrgFile)='DEFAULT') then begin
     If (DOSBoxNr>=0) and (DOSBoxNr<PrgSetup.DOSBoxSettingsCount) and
        (Trim(PrgSetup.DOSBoxSettings[DOSBoxNr].DosBoxDir)<>'') then
-      PrgFile:=IncludeTrailingPathDelimiter(MakeAbsPath(PrgSetup.DOSBoxSettings[DOSBoxNr].DosBoxDir,PrgSetup.BaseDir))+DosBoxFileName
+      PrgFile:=IncludeTrailingPathDelimiter(MakeAbsPath(PrgSetup.DOSBoxSettings[DOSBoxNr].DosBoxDir,PrgSetup.BaseDir))+ExeName
     else
       PrgFile:='';
   end else If ExtUpperCase(ExtractFileExt(PrgFile))<>'.EXE' then
-    PrgFile:=IncludeTrailingPathDelimiter(MakeAbsPath(PrgFile,PrgSetup.BaseDir))+DosBoxFileName;
-  If not FileExists(PrgFile) then FindAlternativeDOSBoxFile(PrgFile);
+    PrgFile:=IncludeTrailingPathDelimiter(MakeAbsPath(PrgFile,PrgSetup.BaseDir))+ExeName;
+  If (Kind<>dbkRust) and (not FileExists(PrgFile)) then FindAlternativeDOSBoxFile(PrgFile);
   if not FileExists(PrgFile) then begin
     LogInfo('DOSBox exe not found: '+PrgFile);
     Application.Restore;
@@ -1407,13 +1565,15 @@ begin
   If FullScreen then ShowFullscreenInfoDialog(Application.MainForm);
 
   if asAdmin then begin
-    S:=Trim(ExtUpperCase(PrgSetup.DOSBoxSettings[DOSBoxNr].SDLVideodriver));
     Env:='';
-    If S='WINDIB' then Env:='windib';
-    { DirectX env only for standard DOSBox on XP or earlier (Win32 major < 6). }
-    If (S='DIRECTX') and (Win32MajorVersion<6) and
-       not (PrgSetup.DOSBoxSettings[DOSBoxNr].DosBoxKind in [dbkX,dbkStaging]) then
-      Env:='directx';
+    If Kind<>dbkRust then begin
+      S:=Trim(ExtUpperCase(PrgSetup.DOSBoxSettings[DOSBoxNr].SDLVideodriver));
+      If S='WINDIB' then Env:='windib';
+      { DirectX env only for standard DOSBox on XP or earlier (Win32 major < 6). }
+      If (S='DIRECTX') and (Win32MajorVersion<6) and
+         not (Kind in [dbkX,dbkStaging]) then
+        Env:='directx';
+    end;
     result:=INVALID_HANDLE_VALUE;
     S:=IncludeTrailingPathDelimiter((ExtractFilePath(PrgFile)));
     LogInfo('DOSBox launch via AdminLauncher: /driver='+Env+' /dir='+S+
@@ -1429,13 +1589,15 @@ begin
     exit;
   end;
 
-  S:=Trim(ExtUpperCase(PrgSetup.DOSBoxSettings[DOSBoxNr].SDLVideodriver));
   Env:='';
-  If S='WINDIB' then Env:='windib';
-  { DirectX env only for standard DOSBox on XP or earlier (Win32 major < 6). }
-  If (S='DIRECTX') and (Win32MajorVersion<6) and
-     not (PrgSetup.DOSBoxSettings[DOSBoxNr].DosBoxKind in [dbkX,dbkStaging]) then
-    Env:='directx';
+  If Kind<>dbkRust then begin
+    S:=Trim(ExtUpperCase(PrgSetup.DOSBoxSettings[DOSBoxNr].SDLVideodriver));
+    If S='WINDIB' then Env:='windib';
+    { DirectX env only for standard DOSBox on XP or earlier (Win32 major < 6). }
+    If (S='DIRECTX') and (Win32MajorVersion<6) and
+       not (Kind in [dbkX,dbkStaging]) then
+      Env:='directx';
+  end;
   CreationFlags:=0;
   EnvBlock:=nil;
   If Env<>'' then begin
@@ -1467,7 +1629,7 @@ begin
   { Post-launch Win32 center: standard DOSBox only. Staging/X use conf
     window_position / windowposition instead. }
   If PrgSetup.DOSBoxSettings[DOSBoxNr].CenterDOSBoxWindow and (not FullScreen) and
-     not (PrgSetup.DOSBoxSettings[DOSBoxNr].DosBoxKind in [dbkX,dbkStaging]) then begin
+     not (Kind in [dbkX,dbkStaging,dbkRust]) then begin
     SpeedTestInfo('Center DOSBox window');
     Sleep(1000); Waited:=True;
     CenterWindowFromProcessID(ProcessId);
@@ -1819,9 +1981,28 @@ begin
     ScheduleDeletePureWorkDir(result,WorkDir);
 end;
 
+Procedure WriteRustDosConfFile(const Game : TGame; const ConfLines : TStrings; out TempWorkDir, ConfPath : String);
+Var DataDir, StateDir : String;
+begin
+  TempWorkDir:='';
+  DataDir:=Game.ResolveDataDir;
+  if (DataDir<>'') and DirectoryExists(DataDir) then begin
+    StateDir:=IncludeTrailingPathDelimiter(DataDir)+'.rust-dos'+PathDelim;
+    ForceDirectories(StateDir);
+    ConfPath:=StateDir+RustDosConfFileName;
+  end else begin
+    TempWorkDir:=IncludeTrailingPathDelimiter(TPath.GetTempPath)+
+      'DFendX-RustDos-'+IntToStr(GetTickCount64)+PathDelim;
+    ForceDirectories(TempWorkDir);
+    ConfPath:=TempWorkDir+RustDosConfFileName;
+  end;
+  ConfLines.WriteBOM:=False;
+  ConfLines.SaveToFile(ConfPath,TEncoding.UTF8);
+end;
+
 Function RunGameInt(const Game : TGame; const RunSetup : Boolean; const DosBoxCommandLine : String; const DeleteOnExit : TStringList; const RunExtraFile : Integer = -1) : THandle;
 Var St,St2 : TStringList;
-    T, ConfPath, PureWorkDir, ExtraCmd, XSaveArg : String;
+    T, ConfPath, PureWorkDir, RustTempWorkDir, ExtraCmd, XSaveArg : String;
     ZipRecNr : Integer;
     Error : Boolean;
     DOSBoxNr : Integer;
@@ -1834,6 +2015,7 @@ begin
   DOSBoxStartedOk:=False;
   RunAsAdmin:=False;
   PureWorkDir:='';
+  RustTempWorkDir:='';
   ConfPath:='';
   ExtraCmd:=DosBoxCommandLine;
 
@@ -1849,8 +2031,12 @@ begin
   try
     SpeedTestInfo('Capture folder check');
     If Trim(Game.CaptureFolder)='' then begin
-      Game.CaptureFolder:=MakeRelPath(PrgSetup.CaptureDir,PrgSetup.BaseDir);
-      Game.StoreAllValues;
+      If Trim(Game.Name)<>'' then begin
+        Game.CaptureFolder:=MakeRelPath(IncludeTrailingPathDelimiter(PrgSetup.CaptureDir)+MakeFileSysOKFolderName(Game.Name)+PathDelim,PrgSetup.BaseDir);
+        Game.StoreAllValues;
+      end else begin
+        Game.CaptureFolder:=MakeRelPath(PrgSetup.CaptureDir,PrgSetup.BaseDir);
+      end;
     end;
     T:=MakeAbsPath(Game.CaptureFolder,PrgSetup.BaseDir);
     ForceDirectories(T);
@@ -1864,6 +2050,8 @@ begin
         SpeedTestInfo('Storing conf file');
         if Game.DosBoxKind=dbkPure then
           WritePureWorkDirFiles(Game,St,PureWorkDir,ConfPath)
+        else if Game.IsRustDOS then
+          WriteRustDosConfFile(Game,St,RustTempWorkDir,ConfPath)
         else begin
           ConfPath:=TempDir+DosBoxConfFileName;
           St.SaveToFile(ConfPath);
@@ -1912,6 +2100,8 @@ begin
           ExtraCmd:=ExtraCmd+XSaveArg;
         end;
         result:=RunDosBox(T,DOSBoxNr,ConfPath,Game.StartFullscreen,Game.ShowConsoleWindow,RunAsAdmin,ExtraCmd);
+        if (result<>INVALID_HANDLE_VALUE) and (RustTempWorkDir<>'') then
+          ScheduleDeletePureWorkDir(result,RustTempWorkDir);
       end;
       { asAdmin uses ShellExecute and intentionally returns INVALID_HANDLE_VALUE }
       DOSBoxStartedOk:=(result<>INVALID_HANDLE_VALUE) or RunAsAdmin;

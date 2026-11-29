@@ -1000,12 +1000,10 @@ begin
   if CaptureDir<>'' then CaptureDir:=MakeAbsPath(CaptureDir,PrgSetup.BaseDir);
 
   if Pos('\',Candidate)=0 then begin
-    if CaptureDir<>'' then begin
-      Candidate:=IncludeTrailingPathDelimiter(CaptureDir)+Candidate;
-      if not FileExists(Candidate) then
-        Candidate:=MakeAbsPath(Trim(Stored),PrgSetup.BaseDir);
-    end else
-      Candidate:=MakeAbsPath(Candidate,PrgSetup.BaseDir);
+    if (CaptureDir<>'') and DirectoryExists(CaptureDir) then
+      Candidate:=IncludeTrailingPathDelimiter(CaptureDir)+Candidate
+    else
+      exit;
   end else
     Candidate:=MakeAbsPath(Candidate,PrgSetup.BaseDir);
 
@@ -1039,7 +1037,7 @@ begin
   if Game=nil then exit;
   CaptureDir:=Trim(Game.CaptureFolder);
   if CaptureDir<>'' then CaptureDir:=MakeAbsPath(CaptureDir,PrgSetup.BaseDir);
-  if CaptureDir<>'' then
+  if (CaptureDir<>'') and DirectoryExists(CaptureDir) then
     CollectMedia(IncludeTrailingPathDelimiter(CaptureDir), ImageExtensions, Result, 0, 1);
   if CoverPickMediaDB=nil then exit;
   St:=CoverPickMediaDB.GetScreenshotPaths(NormalizeExoMediaKey(Game.ResolveGameTitle));
@@ -1105,7 +1103,7 @@ Var
     if not GetListViewPickImageStat(Path,Sz,OW,OH) then exit;
     IsPortrait:=ImageIsPortrait(OW,OH);
     Prio:=DetermineScreenshotImagePriority(Path,IsPortrait,OW,OH);
-    Keys.Add(BuildScreenshotPaneSortKey(Prio,Sz,Path,OW,OH));
+    Keys.Add(BuildScreenshotPaneSortKey(Prio,Sz,Path,OW,OH,False));
   end;
 
   procedure ConsiderList(const List : TStringList);
@@ -4065,6 +4063,7 @@ begin
     dbkX:        Result := 'DBKIND_X';
     dbkStaging:  Result := 'DBKIND_STAGING';
     dbkPure:     Result := 'DBKIND_PURE';
+    dbkRust:     Result := 'DBKIND_RUST';
   else
     Result := 'DBKIND_UNKNOWN';
   end;

@@ -520,6 +520,7 @@ type
     Procedure QuickStarterCloseNotify(Sender : TObject);
     Procedure DisplayResolutionChange(var Msg : TMessage); message WM_DISPLAYCHANGE;
     Procedure UpdateGamesListByViewFilesFrame(Sender : TObject);
+    Function GetPrimaryDOSBoxExeFile : String;
     Procedure RunDOSBoxWithDefaultConfFile;
     Procedure OpenDOSBoxDefaultConfFile;
     function DragEnter(const dataObj: IDataObject; grfKeyState: Longint; pt: TPoint; var dwEffect: Longint): HResult; stdcall;
@@ -3310,6 +3311,7 @@ begin
                     if TemplateFound then NewGame.AssignFrom(TemplateDB[I]);
 
                     NewGame.Name:=Title;
+                    GameDB.EnsureCaptureFolder(NewGame);
                     NewGame.GameTitle:=Title;
                     NewGame.ProfileMode:='DOSBox';
                     NewGame.NrOfMounts:=1;
@@ -3696,8 +3698,9 @@ begin
              end;
       3003 : RunDOSBoxWithDefaultConfFile;
       3004 : begin
-               If not FileExists(IncludeTrailingPathDelimiter(PrgSetup.DOSBoxSettings[0].DosBoxDir)+DosBoxFileName) then begin
-                 MessageDlg(Format(LanguageSetup.MessageCouldNotFindFile,[IncludeTrailingPathDelimiter(PrgSetup.DOSBoxSettings[0].DosBoxDir)+DosBoxFileName]),mtError,[mbOK],0);
+               S:=GetPrimaryDOSBoxExeFile;
+               If not FileExists(S) then begin
+                 MessageDlg(Format(LanguageSetup.MessageCouldNotFindFile,[S]),mtError,[mbOK],0);
                  exit;
                end;
                DefaultGame:=TGame.Create(PrgSetup);
@@ -3790,6 +3793,7 @@ begin
                    S:=IncludeTrailingPathDelimiter(PrgSetup.CaptureDir)+MakeFileSysOKFolderName(G.Name)+IntToStr(I)+'\';
                  end;
                  G.CaptureFolder:=MakeRelPath(S,PrgSetup.BaseDir);
+                 ForceDirectories(MakeAbsPath(S,PrgSetup.BaseDir));
                end;
                If C then G.DataDir:='';
                G.LoadCache;
@@ -4087,7 +4091,7 @@ begin
       {Help}
       6001 : ShellExecute(Handle,'open',PChar('http:/'+'/www.dosbox.com/wiki/'),nil,nil,SW_SHOW);
       6002 : ShellExecute(Handle,'open',PChar('http:/'+'/www.dosbox.com/wiki/Special_Keys'),nil,nil,SW_SHOW);
-      6003 : If FileExists(IncludeTrailingPathDelimiter(PrgSetup.DOSBoxSettings[0].DosBoxDir)+DosBoxFileName) then begin
+      6003 : If FileExists(GetPrimaryDOSBoxExeFile) then begin
                DefaultGame:=TGame.Create(PrgSetup);
                try
                  RunCommand(DefaultGame,DeleteOnExit,'intro special',True);
@@ -4095,12 +4099,12 @@ begin
                  DefaultGame.Free;
                end;
              end else begin
-               MessageDlg(Format(LanguageSetup.MessageCouldNotFindFile,[IncludeTrailingPathDelimiter(PrgSetup.DOSBoxSettings[0].DosBoxDir)+DosBoxFileName]),mtError,[mbOK],0);
+               MessageDlg(Format(LanguageSetup.MessageCouldNotFindFile,[GetPrimaryDOSBoxExeFile]),mtError,[mbOK],0);
              end;
       6004 : ShellExecute(Handle,'open',PChar('http:/'+'/www.dosbox.com/comp_list.php?letter=a'),nil,nil,SW_SHOW);
       6005 : ShellExecute(Handle,'open',PChar('http:/'+'/pain.scene.org/service_dosbox.php'),nil,nil,SW_SHOW);
       6006 : ShellExecute(Handle,'open',PChar('http:/'+'/www.dosbox.com/wiki/Commands'),nil,nil,SW_SHOW);
-      6007 : If FileExists(IncludeTrailingPathDelimiter(PrgSetup.DOSBoxSettings[0].DosBoxDir)+DosBoxFileName) then begin
+      6007 : If FileExists(GetPrimaryDOSBoxExeFile) then begin
                DefaultGame:=TGame.Create(PrgSetup);
                try
                  RunCommand(DefaultGame,DeleteOnExit,'intro',True);
@@ -4108,7 +4112,7 @@ begin
                  DefaultGame.Free;
                end;
              end else begin
-               MessageDlg(Format(LanguageSetup.MessageCouldNotFindFile,[IncludeTrailingPathDelimiter(PrgSetup.DOSBoxSettings[0].DosBoxDir)+DosBoxFileName]),mtError,[mbOK],0);
+               MessageDlg(Format(LanguageSetup.MessageCouldNotFindFile,[GetPrimaryDOSBoxExeFile]),mtError,[mbOK],0);
              end;
       6030 : ShellExecute(Handle,'open',PChar('https:/'+'/dosbox-x.com/wiki/Home'),nil,nil,SW_SHOW);
       6031 : ShellExecute(Handle,'open',PChar('https:/'+'/www.dosbox-staging.org/0.83/getting-started/introduction/'),nil,nil,SW_SHOW);
@@ -4145,14 +4149,27 @@ begin
   end;
 end;
 
+Function TDFendReloadedMainForm.GetPrimaryDOSBoxExeFile : String;
+begin
+  If PrgSetup.DOSBoxSettings[0].DosBoxKind=dbkRust then
+    result:=IncludeTrailingPathDelimiter(PrgSetup.DOSBoxSettings[0].DosBoxDir)+RustDosFileName
+  else
+    result:=IncludeTrailingPathDelimiter(PrgSetup.DOSBoxSettings[0].DosBoxDir)+DosBoxFileName;
+end;
+
 Procedure TDFendReloadedMainForm.RunDOSBoxWithDefaultConfFile;
 Var D : Double;
     VerString,S,DOSBoxFile : String;
     I : Integer;
 begin
-  DOSBoxFile:=IncludeTrailingPathDelimiter(PrgSetup.DOSBoxSettings[0].DosBoxDir)+DosBoxFileName;
+  DOSBoxFile:=GetPrimaryDOSBoxExeFile;
   If not FileExists(DOSBoxFile) then begin
     MessageDlg(Format(LanguageSetup.MessageCouldNotFindFile,[DOSBoxFile]),mtError,[mbOK],0);
+    exit;
+  end;
+
+  If PrgSetup.DOSBoxSettings[0].DosBoxKind=dbkRust then begin
+    ShellExecute(Handle,'open',PChar(DOSBoxFile),nil,PChar(ExtractFilePath(DOSBoxFile)),SW_SHOW);
     exit;
   end;
 
@@ -4180,6 +4197,13 @@ Var D : Double;
     VerString,S : String;
     I : Integer;
 begin
+  If PrgSetup.DOSBoxSettings[0].DosBoxKind=dbkRust then begin
+    S:=IncludeTrailingPathDelimiter(PrgSetup.DOSBoxSettings[0].DosBoxDir)+RustDosConfFileName;
+    If FileExists(S)
+      then OpenFileInEditor(S)
+      else MessageDlg(Format(LanguageSetup.MessageCouldNotFindFile,[S]),mtError,[mbOK],0);
+    exit;
+  end;
   VerString:=PrgSetup.DOSBoxSettings[0].DosBoxVersion;
   S:=VerString; For I:=1 to length(S) do if (S[I]=',') or (S[I]='.') then S[I]:=FormatSettings.DecimalSeparator;
   If not TryStrToFloat(S,D) then D:=0.72;

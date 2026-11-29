@@ -48,9 +48,12 @@ type
     { Private-Deklarationen }
     FTempGame : TGame;
     FOldSampleRate, FOldBlockSize, FOldPreBuffer, FOldSpeakerRate, FOldTandyRate : Integer;
-    FLptDacStagingConfOpt : String;
-    FCrossfeedStagingConfOpt, FReverbStagingConfOpt, FChorusStagingConfOpt : String;
+    FBlocksizeConfOpt, FBlocksizeRustConfOpt : String;
+    FPrebufferConfOpt, FPrebufferRustConfOpt : String;
+    FLptDacStagingConfOpt, FLptDacRustConfOpt : String;
+    FCrossfeedStagingConfOpt, FCrossfeedRustConfOpt, FReverbStagingConfOpt, FReverbRustConfOpt, FChorusStagingConfOpt, FChorusRustConfOpt : String;
     FLptDacFilterStagingConfOpt, FPS1AudioRateConfOpt : String;
+    FLoadedBlockSize, FLoadedPreBuffer : String;
     FLoadedLptDac : String;
     FLoadedCrossfeed, FLoadedReverb, FLoadedChorus : String;
     FLoadedLptDacFilter, FLoadedPS1AudioRate : String;
@@ -82,39 +85,50 @@ begin
 end;
 
 procedure TModernProfileEditorSoundFrame.ApplyVisibility;
-Var Staging, DBX : Boolean;
+Var Staging, DBX, Rust, ShowRates, ShowLptDac, ShowReverbChorus, ShowSwapStereo, ShowDCBias : Boolean;
 begin
   Staging:=FTempGame.IsStaging;
   DBX:=FTempGame.IsDBX;
+  Rust:=FTempGame.IsRustDOS;
+  ShowRates:=(not Staging) and (not Rust);
+  ShowLptDac:=Staging or Rust;
+  ShowReverbChorus:=Staging or Rust;
+  ShowSwapStereo:=DBX or Rust;
+  ShowDCBias:=DBX or Rust;
+  SampleRateLabel.Enabled:=not Rust;
+  SampleRateComboBox.Enabled:=not Rust;
   ActivatePCSpeakerCheckBox.Visible:=True;
-  PCSpeakerSampleRateLabel.Visible:=not Staging;
-  PCSpeakerSampleRateComboBox.Visible:=not Staging;
-  TandySampleRateLabel.Visible:=not Staging;
-  TandyComboBox.Visible:=not Staging;
-  ActivateDisneyCheckBox.Visible:=not Staging;
-  LptDacLabel.Visible:=Staging;
-  LptDacComboBox.Visible:=Staging;
-  SwapStereoCheckBox.Visible:=DBX;
+  PCSpeakerSampleRateLabel.Visible:=ShowRates;
+  PCSpeakerSampleRateComboBox.Visible:=ShowRates;
+  TandySampleRateLabel.Visible:=ShowRates;
+  TandyComboBox.Visible:=ShowRates;
+  ActivateDisneyCheckBox.Visible:=ShowRates;
+  LptDacLabel.Visible:=ShowLptDac;
+  LptDacComboBox.Visible:=ShowLptDac;
+  SwapStereoCheckBox.Visible:=ShowSwapStereo;
   SampleAccurateCheckBox.Visible:=DBX;
-  DCBiasCheckBox.Visible:=DBX;
+  DCBiasCheckBox.Visible:=ShowDCBias;
   CompressorCheckBox.Visible:=Staging;
-  CrossfeedLabel.Visible:=Staging;
-  CrossfeedComboBox.Visible:=Staging;
-  ReverbLabel.Visible:=Staging;
-  ReverbComboBox.Visible:=Staging;
-  ChorusLabel.Visible:=Staging;
-  ChorusComboBox.Visible:=Staging;
+  CrossfeedLabel.Visible:=ShowReverbChorus;
+  CrossfeedComboBox.Visible:=ShowReverbChorus;
+  ReverbLabel.Visible:=ShowReverbChorus;
+  ReverbComboBox.Visible:=ShowReverbChorus;
+  ChorusLabel.Visible:=ShowReverbChorus;
+  ChorusComboBox.Visible:=ShowReverbChorus;
   LptDacFilterLabel.Visible:=Staging;
   LptDacFilterComboBox.Visible:=Staging;
   ActivatePS1AudioCheckBox.Visible:=DBX;
   PS1AudioRateLabel.Visible:=DBX;
   PS1AudioRateComboBox.Visible:=DBX;
   cbWSSEnable.Visible:=DBX;
-  If not Staging then begin
+  If not ShowLptDac then
     SetComboNoSelect(LptDacComboBox);
+  If not ShowReverbChorus then begin
     SetComboNoSelect(CrossfeedComboBox);
     SetComboNoSelect(ReverbComboBox);
     SetComboNoSelect(ChorusComboBox);
+  end;
+  If not Staging then begin
     SetComboNoSelect(LptDacFilterComboBox);
   end;
   If not DBX then
@@ -153,10 +167,21 @@ end;
 
 procedure TModernProfileEditorSoundFrame.ShowFrame(Sender: TObject);
 begin
-  ReloadComboFromConfOpt(LptDacComboBox,FLptDacStagingConfOpt,True,FLoadedLptDac);
-  ReloadComboFromConfOpt(CrossfeedComboBox,FCrossfeedStagingConfOpt,True,FLoadedCrossfeed);
-  ReloadComboFromConfOpt(ReverbComboBox,FReverbStagingConfOpt,True,FLoadedReverb);
-  ReloadComboFromConfOpt(ChorusComboBox,FChorusStagingConfOpt,True,FLoadedChorus);
+  If FTempGame.IsRustDOS then begin
+    ReloadComboFromConfOpt(BlockSizeComboBox,FBlocksizeRustConfOpt,True,FLoadedBlockSize);
+    ReloadComboFromConfOpt(PreBufferComboBox,FPrebufferRustConfOpt,True,FLoadedPreBuffer);
+    ReloadComboFromConfOpt(LptDacComboBox,FLptDacRustConfOpt,True,FLoadedLptDac);
+    ReloadComboFromConfOpt(CrossfeedComboBox,FCrossfeedRustConfOpt,True,FLoadedCrossfeed);
+    ReloadComboFromConfOpt(ReverbComboBox,FReverbRustConfOpt,True,FLoadedReverb);
+    ReloadComboFromConfOpt(ChorusComboBox,FChorusRustConfOpt,True,FLoadedChorus);
+  end else begin
+    ReloadComboFromConfOpt(BlockSizeComboBox,FBlocksizeConfOpt,True,FLoadedBlockSize);
+    ReloadComboFromConfOpt(PreBufferComboBox,FPrebufferConfOpt,True,FLoadedPreBuffer);
+    ReloadComboFromConfOpt(LptDacComboBox,FLptDacStagingConfOpt,True,FLoadedLptDac);
+    ReloadComboFromConfOpt(CrossfeedComboBox,FCrossfeedStagingConfOpt,True,FLoadedCrossfeed);
+    ReloadComboFromConfOpt(ReverbComboBox,FReverbStagingConfOpt,True,FLoadedReverb);
+    ReloadComboFromConfOpt(ChorusComboBox,FChorusStagingConfOpt,True,FLoadedChorus);
+  end;
   ReloadComboFromConfOpt(LptDacFilterComboBox,FLptDacFilterStagingConfOpt,True,FLoadedLptDacFilter);
   ReloadComboFromConfOpt(PS1AudioRateComboBox,FPS1AudioRateConfOpt,True,FLoadedPS1AudioRate);
   ApplyVisibility;
@@ -164,6 +189,8 @@ end;
 
 procedure TModernProfileEditorSoundFrame.Invalidate(Sender: TObject);
 begin
+  BlockSizeComboBox.ItemIndex:=-1;
+  PreBufferComboBox.ItemIndex:=-1;
   LptDacComboBox.ItemIndex:=-1;
   CrossfeedComboBox.ItemIndex:=-1;
   ReverbComboBox.ItemIndex:=-1;
@@ -200,10 +227,18 @@ begin
   NoFlicker(PS1AudioRateComboBox);
   NoFlicker(cbWSSEnable);
 
+  FBlocksizeConfOpt:=InitData.GameDB.ConfOpt.Blocksize;
+  FBlocksizeRustConfOpt:=InitData.GameDB.ConfOpt.BlocksizeRust;
+  FPrebufferConfOpt:=InitData.GameDB.ConfOpt.Prebuffer;
+  FPrebufferRustConfOpt:=InitData.GameDB.ConfOpt.PrebufferRust;
   FLptDacStagingConfOpt:=InitData.GameDB.ConfOpt.LptDacStaging;
+  FLptDacRustConfOpt:=InitData.GameDB.ConfOpt.LptDacRust;
   FCrossfeedStagingConfOpt:=InitData.GameDB.ConfOpt.CrossfeedStaging;
+  FCrossfeedRustConfOpt:=InitData.GameDB.ConfOpt.CrossfeedRust;
   FReverbStagingConfOpt:=InitData.GameDB.ConfOpt.ReverbStaging;
+  FReverbRustConfOpt:=InitData.GameDB.ConfOpt.ReverbRust;
   FChorusStagingConfOpt:=InitData.GameDB.ConfOpt.ChorusStaging;
+  FChorusRustConfOpt:=InitData.GameDB.ConfOpt.ChorusRust;
   FLptDacFilterStagingConfOpt:=InitData.GameDB.ConfOpt.LptDacFilterStaging;
   FPS1AudioRateConfOpt:=InitData.GameDB.ConfOpt.Rate;
 
@@ -212,14 +247,9 @@ begin
   SampleRateLabel.Caption:=LanguageSetup.ProfileEditorSoundSampleRate;
   St:=ValueToList(InitData.GameDB.ConfOpt.Rate,';,'); try SampleRateComboBox.Items.AddStrings(St); finally St.Free; end;
   BlockSizeLabel.Caption:=LanguageSetup.ProfileEditorSoundBlockSize;
-  St:=ValueToList(InitData.GameDB.ConfOpt.Blocksize,';,'); try BlockSizeComboBox.Items.AddStrings(St); finally St.Free; end;
+  RebuildComboFromConfOpt(BlockSizeComboBox,FBlocksizeConfOpt,'');
   PreBufferLabel.Caption:=LanguageSetup.ProfileEditorSoundPrebuffer;
-  PreBufferComboBox.Items.BeginUpdate;
-  try
-    with PreBufferComboBox.Items do begin Add('1'); Add('5'); Add('10'); Add('15'); Add('20'); Add('25'); Add('30'); end;
-  finally
-    PreBufferComboBox.Items.EndUpdate;
-  end;
+  RebuildComboFromConfOpt(PreBufferComboBox,FPrebufferConfOpt,'');
 
   ActivatePCSpeakerCheckBox.Caption:=LanguageSetup.ProfileEditorSoundMiscEnablePCSpeaker;
   PCSpeakerSampleRateLabel.Caption:=LanguageSetup.ProfileEditorSoundMiscPCSpeakerRate;
@@ -255,6 +285,7 @@ begin
 
   AddDefaultValueHint(SampleRateComboBox);
   AddDefaultValueHint(BlockSizeComboBox);
+  AddDefaultValueHint(PreBufferComboBox);
   AddDefaultValueHint(LptDacComboBox);
   AddDefaultValueHint(CrossfeedComboBox);
   AddDefaultValueHint(ReverbComboBox);
@@ -275,9 +306,9 @@ begin
     SampleRateComboBox.ItemIndex:=I; break;
   end;
   FOldSampleRate:=Game.MixerRate;
-  BlockSizeComboBox.Text:=IntToStr(Game.MixerBlocksize);
+  FLoadedBlockSize:=IntToStr(Game.MixerBlocksize);
   FOldBlockSize:=Game.MixerBlocksize;
-  PreBufferComboBox.Text:=IntToStr(Game.MixerPrebuffer);
+  FLoadedPreBuffer:=IntToStr(Game.MixerPrebuffer);
   FOldPreBuffer:=Game.MixerPrebuffer;
 
   ActivatePCSpeakerCheckBox.Checked:=Game.SpeakerPC;
@@ -319,25 +350,25 @@ Var I : Integer;
 begin
   Ok:=True;
 
-  If (not TryStrToInt(Trim(SampleRateComboBox.Text),I)) or (I<1) or (I>65536) then begin
+  If (not FTempGame.IsRustDOS) and ((not TryStrToInt(Trim(SampleRateComboBox.Text),I)) or (I<1) or (I>65536)) then begin
     If MessageDlg(Format(LanguageSetup.MessageInvalidValue,[SampleRateComboBox.Text,LanguageSetup.ProfileEditorSoundSampleRate,IntToStr(FOldSampleRate)]),mtWarning,[mbYes,mbNo],0)<>mrYes then begin
       Ok:=False; exit;
     end;
   end;
 
-  If (not TryStrToInt(Trim(BlockSizeComboBox.Text),I)) or (I<1) or (I>65536) then begin
+  If (Trim(BlockSizeComboBox.Text)<>'') and ((not TryStrToInt(Trim(BlockSizeComboBox.Text),I)) or (I<1) or (I>65536)) then begin
     If MessageDlg(Format(LanguageSetup.MessageInvalidValue,[BlockSizeComboBox.Text,LanguageSetup.ProfileEditorSoundBlockSize,IntToStr(FOldBlockSize)]),mtWarning,[mbYes,mbNo],0)<>mrYes then begin
       Ok:=False; exit;
     end;
   end;
 
-  If (not TryStrToInt(Trim(PreBufferComboBox.Text),I)) or (I<1) or (I>65536) then begin
+  If (Trim(PreBufferComboBox.Text)<>'') and ((not TryStrToInt(Trim(PreBufferComboBox.Text),I)) or (I<1) or (I>65536)) then begin
     If MessageDlg(Format(LanguageSetup.MessageInvalidValue,[PreBufferComboBox.Text,LanguageSetup.ProfileEditorSoundPrebuffer,IntToStr(FOldPreBuffer)]),mtWarning,[mbYes,mbNo],0)<>mrYes then begin
       Ok:=False; exit;
     end;
   end;
 
-  If not FTempGame.IsStaging then begin
+  If (not FTempGame.IsStaging) and (not FTempGame.IsRustDOS) then begin
     If PCSpeakerSampleRateComboBox.Enabled and ((not TryStrToInt(Trim(PCSpeakerSampleRateComboBox.Text),I)) or (I<1) or (I>65536)) then begin
       If MessageDlg(Format(LanguageSetup.MessageInvalidValue,[PCSpeakerSampleRateComboBox.Text,LanguageSetup.ProfileEditorSoundMiscPCSpeakerRate,IntToStr(FOldSpeakerRate)]),mtWarning,[mbYes,mbNo],0)<>mrYes then begin
         Ok:=False; exit;
@@ -356,31 +387,35 @@ procedure TModernProfileEditorSoundFrame.GetGame(const Game: TGame);
 Var I : Integer;
 begin
   Game.MixerNosound:=not ActivateSoundCheckBox.Checked;
-  If TryStrToInt(Trim(SampleRateComboBox.Text),I) and (I>=1) and (I<=65536) then Game.MixerRate:=I;
+  If (not FTempGame.IsRustDOS) and TryStrToInt(Trim(SampleRateComboBox.Text),I) and (I>=1) and (I<=65536) then Game.MixerRate:=I;
   If TryStrToInt(Trim(BlockSizeComboBox.Text),I) and (I>=1) and (I<=65536) then Game.MixerBlocksize:=I;
   If TryStrToInt(Trim(PreBufferComboBox.Text),I) and (I>=1) and (I<=65536) then Game.MixerPrebuffer:=I;
 
   Game.SpeakerPC:=ActivatePCSpeakerCheckBox.Checked;
   Game.SpeakerDisney:=ActivateDisneyCheckBox.Checked;
-  If FTempGame.IsStaging then begin
+  If FTempGame.IsStaging or FTempGame.IsRustDOS then begin
     If LptDacComboBox.ItemIndex>=0 then
       Game.SpeakerLptDac:=LptDacComboBox.Text;
-    Game.MixerCompressor:=CompressorCheckBox.Checked;
     If CrossfeedComboBox.ItemIndex>=0 then
       Game.MixerCrossfeed:=CrossfeedComboBox.Text;
     If ReverbComboBox.ItemIndex>=0 then
       Game.MixerReverb:=ReverbComboBox.Text;
     If ChorusComboBox.ItemIndex>=0 then
       Game.MixerChorus:=ChorusComboBox.Text;
-    If LptDacFilterComboBox.ItemIndex>=0 then
-      Game.SpeakerLptDacFilter:=LptDacFilterComboBox.Text;
   end else begin
     If PCSpeakerSampleRateComboBox.Enabled and TryStrToInt(Trim(PCSpeakerSampleRateComboBox.Text),I) and (I>=1) and (I<=65536) then Game.SpeakerRate:=I;
   end;
-  If FTempGame.IsDBX then begin
+  If FTempGame.IsStaging then begin
+    Game.MixerCompressor:=CompressorCheckBox.Checked;
+    If LptDacFilterComboBox.ItemIndex>=0 then
+      Game.SpeakerLptDacFilter:=LptDacFilterComboBox.Text;
+  end;
+  If FTempGame.IsDBX or FTempGame.IsRustDOS then begin
     Game.MixerSwapStereo:=SwapStereoCheckBox.Checked;
-    Game.MixerSampleAccurate:=SampleAccurateCheckBox.Checked;
     Game.MixerDCBiasCorrection:=DCBiasCheckBox.Checked;
+  end;
+  If FTempGame.IsDBX then begin
+    Game.MixerSampleAccurate:=SampleAccurateCheckBox.Checked;
     Game.PS1Audio:=ActivatePS1AudioCheckBox.Checked;
     If PS1AudioRateComboBox.Enabled and (PS1AudioRateComboBox.ItemIndex>=0) then
       Game.PS1AudioRate:=PS1AudioRateComboBox.Text;
@@ -392,7 +427,7 @@ begin
     1 : Game.SpeakerTandy:='on';
     2 : Game.SpeakerTandy:='off';
   end;
-  If (not FTempGame.IsStaging) and TandyComboBox.Enabled then
+  If (not FTempGame.IsStaging) and (not FTempGame.IsRustDOS) and TandyComboBox.Enabled then
     If TryStrToInt(Trim(TandyComboBox.Text),I) and (I>=1) and (I<=65536) then Game.SpeakerTandyRate:=I;
 end;
 

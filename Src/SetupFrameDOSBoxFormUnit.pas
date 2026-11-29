@@ -4,7 +4,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, Buttons, ExtCtrls, PrgSetupUnit, GameDBUnit, ComCtrls,
+  Dialogs, StdCtrls, Buttons, ExtCtrls, PrgConsts, PrgSetupUnit, GameDBUnit, ComCtrls,
   Vcl.Mask;
 
 type
@@ -58,8 +58,8 @@ type
     DosBoxLang : TStringList;
     GameDB : TGameDB;
     Function ExtendLanguageName(const ShortName : String) : String;
-    procedure UpdateWebserverCheckEnabled;
-    procedure UpdateMonitorPortCheckEnabled;
+    procedure UpdateKindControls(const Kind: TDOSBoxKind; const Version: String);
+    procedure ClearDisabledControls;
   public
     { Public-Deklarationen }
     DOSBoxData : TDOSBoxData;
@@ -74,7 +74,7 @@ Function ShowSetupFrameDOSBoxDialog(const AOwner : TComponent; var DOSBoxData : 
 implementation
 
 uses ShlObj, Math, LanguageSetupUnit, VistaToolsUnit, CommonHelpers, CommonTools,
-     SetupDosBoxFormUnit, PrgConsts, IconLoaderUnit, DOSBoxLangTools,
+     SetupDosBoxFormUnit, IconLoaderUnit, DOSBoxLangTools,
      TextEditPopupUnit, HelpConsts, DOSBoxUnitHelpers, GameDBToolsHelpers;
 
 {$R *.dfm}
@@ -184,6 +184,7 @@ begin
   finally
     St.Free;
   end;
+  ClearDisabledControls;
 end;
 
 procedure TSetupFrameDOSBoxForm.FormDestroy(Sender: TObject);
@@ -231,40 +232,45 @@ begin
   end;
 end;
 
-procedure TSetupFrameDOSBoxForm.UpdateWebserverCheckEnabled;
-Var AbsDir, Version: String;
-    Kind: TDOSBoxKind;
+procedure TSetupFrameDOSBoxForm.UpdateKindControls(const Kind: TDOSBoxKind; const Version: String);
+Var AllowDOSBoxOnly: Boolean;
 begin
-  AbsDir:=Trim(DosBoxDirEdit.Text);
-  Version:='';
-  Kind:=dbkNone;
-  if AbsDir<>'' then begin
-    AbsDir:=MakeAbsPath(AbsDir,PrgSetup.BaseDir);
-    AbsDir:=IncludeTrailingPathDelimiter(AbsDir);
-    Kind:=DetermineDosBoxKind(AbsDir, Version);
-  end;
-  WebserverCheckBox.Enabled:=(Kind=dbkStaging) and (Trim(Version)<>'') and (CompareDOSBoxVersion(Version,'0.83.0.0')>=0);
+  WebserverCheckBox.Enabled:=(Kind=dbkRust) or ((Kind=dbkStaging) and (Trim(Version)<>'') and (CompareDOSBoxVersion(Version,'0.83.0.0')>=0));
+  MonitorPortCheckBox.Enabled:=(Kind=dbkX);
+  AllowDOSBoxOnly:=Kind<>dbkRust;
+  DosBoxLangLabel.Enabled:=AllowDOSBoxOnly;
+  DosBoxLangEditComboBox.Enabled:=AllowDOSBoxOnly;
+  DOSBoxCodepageLabel.Enabled:=AllowDOSBoxOnly;
+  DOSBoxCodepageComboBox.Enabled:=AllowDOSBoxOnly;
+  DosBoxMapperEdit.Enabled:=AllowDOSBoxOnly;
+  DosBoxMapperButton.Enabled:=AllowDOSBoxOnly;
+  HideDosBoxConsoleCheckBox.Enabled:=AllowDOSBoxOnly;
+  CenterDOSBoxCheckBox.Enabled:=AllowDOSBoxOnly;
+  WaitOnErrorCheckBox.Enabled:=AllowDOSBoxOnly;
+  SDLVideodriverLabel.Enabled:=AllowDOSBoxOnly;
+  SDLVideoDriverComboBox.Enabled:=AllowDOSBoxOnly;
+  SDLVideodriverInfoLabel.Enabled:=AllowDOSBoxOnly;
+  ClearDisabledControls;
 end;
 
-procedure TSetupFrameDOSBoxForm.UpdateMonitorPortCheckEnabled;
-Var AbsDir, Version: String;
-    Kind: TDOSBoxKind;
+procedure TSetupFrameDOSBoxForm.ClearDisabledControls;
 begin
-  AbsDir:=Trim(DosBoxDirEdit.Text);
-  Version:='';
-  Kind:=dbkNone;
-  if AbsDir<>'' then begin
-    AbsDir:=MakeAbsPath(AbsDir,PrgSetup.BaseDir);
-    AbsDir:=IncludeTrailingPathDelimiter(AbsDir);
-    Kind:=DetermineDosBoxKind(AbsDir, Version);
-  end;
-  MonitorPortCheckBox.Enabled:=(Kind=dbkX);
+  If not DosBoxLangEditComboBox.Enabled then DosBoxLangEditComboBox.ItemIndex:=-1;
+  If not DOSBoxCodepageComboBox.Enabled then DOSBoxCodepageComboBox.ItemIndex:=-1;
+  If not DosBoxMapperEdit.Enabled then DosBoxMapperEdit.Text:='';
+  If not HideDosBoxConsoleCheckBox.Enabled then HideDosBoxConsoleCheckBox.Checked:=False;
+  If not CenterDOSBoxCheckBox.Enabled then CenterDOSBoxCheckBox.Checked:=False;
+  If not WaitOnErrorCheckBox.Enabled then WaitOnErrorCheckBox.Checked:=False;
+  If not WebserverCheckBox.Enabled then WebserverCheckBox.Checked:=False;
+  If not MonitorPortCheckBox.Enabled then MonitorPortCheckBox.Checked:=False;
+  If not SDLVideoDriverComboBox.Enabled then SDLVideoDriverComboBox.ItemIndex:=-1;
 end;
 
 procedure TSetupFrameDOSBoxForm.DosBoxDirEditChange(Sender: TObject);
 Var S,S2,AbsDir,Version : String;
     I,J : Integer;
     St : TStringList;
+    Kind : TDOSBoxKind;
 begin
   S:=DosBoxLangEditComboBox.Text;
   If Pos('(',S)>0 then begin
@@ -290,15 +296,15 @@ begin
   end;
   AbsDir:=Trim(DosBoxDirEdit.Text);
   Version:='';
+  Kind:=dbkNone;
   if AbsDir<>'' then begin
     AbsDir:=MakeAbsPath(AbsDir,PrgSetup.BaseDir);
     AbsDir:=IncludeTrailingPathDelimiter(AbsDir);
-    DetermineDosBoxKind(AbsDir, Version);
+    Kind:=DetermineDosBoxKind(AbsDir, Version);
   end;
-  WarningButton.Visible:=OldDOSBoxVersion(Version);
+  WarningButton.Visible:=(Kind<>dbkRust) and OldDOSBoxVersion(Version);
   DosBoxDirEdit.Width:=IfThen(WarningButton.Visible,WarningButton.Left-4,WarningButton.Left+WarningButton.Width)-DosBoxDirEdit.Left;
-  UpdateWebserverCheckEnabled;
-  UpdateMonitorPortCheckEnabled;
+  UpdateKindControls(Kind,Version);
 end;
 
 procedure TSetupFrameDOSBoxForm.ButtonWork(Sender: TObject);
@@ -359,18 +365,29 @@ end;
 procedure TSetupFrameDOSBoxForm.OKButtonClick(Sender: TObject);
 begin
   DOSBoxData.DosBoxDir:=DosBoxDirEdit.Text;
-  DOSBoxData.DosBoxLanguage:=DosBoxLang[DosBoxLangEditComboBox.ItemIndex];
-  DOSBoxData.KeyboardLayout:=DOSBoxKeyboardLayoutComboBox.Items[DOSBoxKeyboardLayoutComboBox.ItemIndex];
-  DOSBoxData.Codepage:=DOSBoxCodepageComboBox.Items[DOSBoxCodepageComboBox.ItemIndex];
-  DOSBoxData.DosBoxMapperFile:=DosBoxMapperEdit.Text;
+  If DosBoxLangEditComboBox.Enabled and (DosBoxLangEditComboBox.ItemIndex>=0) and (DosBoxLangEditComboBox.ItemIndex<DosBoxLang.Count) then
+    DOSBoxData.DosBoxLanguage:=DosBoxLang[DosBoxLangEditComboBox.ItemIndex];
+  If DOSBoxKeyboardLayoutComboBox.Enabled and (DOSBoxKeyboardLayoutComboBox.ItemIndex>=0) then
+    DOSBoxData.KeyboardLayout:=DOSBoxKeyboardLayoutComboBox.Items[DOSBoxKeyboardLayoutComboBox.ItemIndex];
+  If DOSBoxCodepageComboBox.Enabled and (DOSBoxCodepageComboBox.ItemIndex>=0) then
+    DOSBoxData.Codepage:=DOSBoxCodepageComboBox.Items[DOSBoxCodepageComboBox.ItemIndex];
+  If DosBoxMapperEdit.Enabled then
+    DOSBoxData.DosBoxMapperFile:=DosBoxMapperEdit.Text;
   DOSBoxData.CommandLineParameters:=CommandLineEdit.Text;
-  DOSBoxData.HideDosBoxConsole:=HideDosBoxConsoleCheckBox.Checked;
-  DOSBoxData.CenterDOSBoxWindow:=CenterDOSBoxCheckBox.Checked;
+  If HideDosBoxConsoleCheckBox.Enabled then
+    DOSBoxData.HideDosBoxConsole:=HideDosBoxConsoleCheckBox.Checked;
+  If CenterDOSBoxCheckBox.Enabled then
+    DOSBoxData.CenterDOSBoxWindow:=CenterDOSBoxCheckBox.Checked;
   DOSBoxData.DisableScreensaver:=DisableScreensaverCheckBox.Checked;
-  DOSBoxData.WaitOnError:=WaitOnErrorCheckBox.Checked;
-  DOSBoxData.WebserverEnabled:=WebserverCheckBox.Checked;
-  DOSBoxData.MonitorPortEnabled:=MonitorPortCheckBox.Checked;
-  If SDLVideoDriverComboBox.ItemIndex=1 then DOSBoxData.SDLVideodriver:='WinDIB' else DOSBoxData.SDLVideodriver:='DirectX';
+  If WaitOnErrorCheckBox.Enabled then
+    DOSBoxData.WaitOnError:=WaitOnErrorCheckBox.Checked;
+  If WebserverCheckBox.Enabled then
+    DOSBoxData.WebserverEnabled:=WebserverCheckBox.Checked;
+  If MonitorPortCheckBox.Enabled then
+    DOSBoxData.MonitorPortEnabled:=MonitorPortCheckBox.Checked;
+  If SDLVideoDriverComboBox.Enabled and (SDLVideoDriverComboBox.ItemIndex>=0) then begin
+    If SDLVideoDriverComboBox.ItemIndex=1 then DOSBoxData.SDLVideodriver:='WinDIB' else DOSBoxData.SDLVideodriver:='DirectX';
+  end;
   DOSBoxData.CustomSettings:=StringListToString(CustomSetsMemo.Lines);
 end;
 
@@ -396,6 +413,7 @@ begin
   WebserverCheckBox.Checked:=False;
   MonitorPortCheckBox.Checked:=False;
   If IsWindowsVista then SDLVideoDriverComboBox.ItemIndex:=1 else SDLVideoDriverComboBox.ItemIndex:=0;
+  ClearDisabledControls;
 end;
 
 procedure TSetupFrameDOSBoxForm.WarningButtonClick(Sender: TObject);

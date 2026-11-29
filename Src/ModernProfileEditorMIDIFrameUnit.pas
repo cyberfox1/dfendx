@@ -65,9 +65,11 @@ type
     FMIDIDeviceStagingOldConfOpt: String;
     FMIDIDeviceXConfOpt: String;
     FMIDIDevicePureConfOpt: String;
+    FMIDIDeviceRustConfOpt: String;
     FMT32ModelStagingConfOpt: String;
     FMT32ModelXConfOpt: String;
     FSoundCanvasModelStagingConfOpt: String;
+    FSoundCanvasModelRustConfOpt: String;
     FFluidChorusStagingConfOpt, FFluidReverbStagingConfOpt, FFluidFilterStagingConfOpt: String;
     FFluidChorusXConfOpt, FFluidReverbXConfOpt, FFluidDriverXConfOpt: String;
     FMIDIBaseConfOpt, FMIDIIRQConfOpt, FMIDISampleRateConfOpt: String;
@@ -133,6 +135,8 @@ begin
       ListSrc:=FMIDIDeviceXConfOpt;
     dbkPure:
       ListSrc:=FMIDIDevicePureConfOpt;
+    dbkRust:
+      ListSrc:=FMIDIDeviceRustConfOpt;
     else
       ListSrc:=FMIDIDeviceConfOpt;
   end;
@@ -170,17 +174,20 @@ Var Kind: TDOSBoxKind;
     ReverbOK, ModelOK, IsSC: Boolean;
 begin
   Kind:=GetSelectedDosBoxKind;
-  IsSC:=SameText(Trim(LastMIDIDevice),'soundcanvas') or SameText(Trim(DeviceComboBox.Text),'soundcanvas');
+  IsSC:=SameText(Trim(LastMIDIDevice),'soundcanvas') or SameText(Trim(LastMIDIDevice),'sc55') or
+        SameText(Trim(DeviceComboBox.Text),'soundcanvas') or SameText(Trim(DeviceComboBox.Text),'sc55');
   ReverbOK:=(not IsSC) and (Kind in [dbkStandard,dbkX]);
-  ModelOK:=Kind in [dbkStaging,dbkX,dbkPure];
+  ModelOK:=Kind in [dbkStaging,dbkX,dbkPure,dbkRust];
   If IsSC and (Kind=dbkPure) then
     S:=''
+  else If IsSC and (Kind=dbkRust) then
+    S:=FSoundCanvasModelRustConfOpt
   else If IsSC then
     S:=FSoundCanvasModelStagingConfOpt
   else Case Kind of
-    dbkStaging: S:=FMT32ModelStagingConfOpt;
-    dbkX:       S:=FMT32ModelXConfOpt;
-    else        S:='';
+    dbkStaging:      S:=FMT32ModelStagingConfOpt;
+    dbkX, dbkRust:   S:=FMT32ModelXConfOpt;
+    else             S:='';
   end;
 
   Want:=Trim(MT32ModelComboBox.Text);
@@ -306,6 +313,7 @@ end;
 
 procedure TModernProfileEditorMIDIFrame.ShowFrame(Sender: TObject);
 Var Kind: TDOSBoxKind;
+    GainStr: String;
 begin
   if DeviceComboBox.ItemIndex>=0 then
     LastMIDIDevice:=DeviceComboBox.Text;
@@ -323,6 +331,8 @@ begin
   ReloadComboFromConfOpt(comboMidiBase,FMIDIBaseConfOpt,True,FLoadedMIDIBase);
   ReloadComboFromConfOpt(comboMidiIrq,FMIDIIRQConfOpt,True,FLoadedMIDIIRQ);
   ReloadComboFromConfOpt(comboSampleRate,FMIDISampleRateConfOpt,True,FLoadedMIDISampleRate);
+  GainStr:=Trim(StringReplace(lbFluidSynthGainValue.Text,'%','',[rfReplaceAll]));
+  LoadFluidGainUI(GainStr);
   DeviceComboBoxChange(Self,False);
 end;
 
@@ -352,13 +362,12 @@ end;
 
 procedure TModernProfileEditorMIDIFrame.LoadFluidGainUI(const GainStr: String);
 Var N: Integer;
-    Pure: Boolean;
 begin
-  Pure:=GetSelectedDosBoxKind=dbkPure;
-  If Pure then
-    tbFluidSynthGainSlider.Max:=500
-  else
-    tbFluidSynthGainSlider.Max:=800;
+  Case GetSelectedDosBoxKind of
+    dbkPure: tbFluidSynthGainSlider.Max:=500;
+    dbkRust: tbFluidSynthGainSlider.Max:=200;
+    else     tbFluidSynthGainSlider.Max:=800;
+  end;
   FUpdatingFluidGainUI:=True;
   try
     If TryStrToInt(Trim(GainStr),N) and (N>=tbFluidSynthGainSlider.Min) and (N<=tbFluidSynthGainSlider.Max) then begin
@@ -381,8 +390,8 @@ begin
   Kind:=GetSelectedDosBoxKind;
   IsFS:=SameText(Trim(DeviceComboBox.Text),'soundfont');
   IsMT:=SameText(Trim(DeviceComboBox.Text),'mt32');
-  IsSC:=SameText(Trim(DeviceComboBox.Text),'soundcanvas');
-  FluidSynthGroupBox.Visible:=(Kind in [dbkStaging,dbkX,dbkPure]) and (IsFS or IsMT or IsSC);
+  IsSC:=SameText(Trim(DeviceComboBox.Text),'soundcanvas') or SameText(Trim(DeviceComboBox.Text),'sc55');
+  FluidSynthGroupBox.Visible:=(Kind in [dbkStaging,dbkX,dbkPure,dbkRust]) and (IsFS or IsMT or IsSC);
   SoundCanvasFilterCheckBox.Visible:=IsSC and (Kind=dbkStaging) and (FTempGame<>nil) and (not FTempGame.IsOldStaging);
   If not FluidSynthGroupBox.Visible then exit;
 
@@ -408,7 +417,7 @@ begin
     If FGame<>nil then FluidSynthPathBox.Text:=Trim(FGame.FluidSoundFont) else FluidSynthPathBox.Text:='';
   end else If SameText(Cur,'mt32') then begin
     If FGame<>nil then FluidSynthPathBox.Text:=Trim(FGame.MIDIMT32RomDir) else FluidSynthPathBox.Text:='';
-  end else If SameText(Cur,'soundcanvas') then begin
+  end else If SameText(Cur,'soundcanvas') or SameText(Cur,'sc55') then begin
     If FGame<>nil then FluidSynthPathBox.Text:=Trim(FGame.SoundCanvasRomDir) else FluidSynthPathBox.Text:='';
   end else
     FluidSynthPathBox.Text:='';
@@ -446,9 +455,11 @@ begin
   FMIDIDeviceStagingOldConfOpt:=InitData.GameDB.ConfOpt.MIDIDeviceStagingOld;
   FMIDIDeviceXConfOpt:=InitData.GameDB.ConfOpt.MIDIDeviceX;
   FMIDIDevicePureConfOpt:=InitData.GameDB.ConfOpt.MIDIDevicePure;
+  FMIDIDeviceRustConfOpt:=InitData.GameDB.ConfOpt.MIDIDeviceRust;
   FMT32ModelStagingConfOpt:=InitData.GameDB.ConfOpt.MT32ModelStaging;
   FMT32ModelXConfOpt:=InitData.GameDB.ConfOpt.MT32ModelX;
   FSoundCanvasModelStagingConfOpt:=InitData.GameDB.ConfOpt.SoundCanvasModelStaging;
+  FSoundCanvasModelRustConfOpt:=InitData.GameDB.ConfOpt.SoundCanvasModelRust;
   FFluidChorusStagingConfOpt:=InitData.GameDB.ConfOpt.FluidChorusStaging;
   FFluidReverbStagingConfOpt:=InitData.GameDB.ConfOpt.FluidReverbStaging;
   FFluidFilterStagingConfOpt:=InitData.GameDB.ConfOpt.FluidFilterStaging;
@@ -609,14 +620,15 @@ end;
 procedure TModernProfileEditorMIDIFrame.DeviceComboBoxChange(Sender: TObject; UpdatePath: Boolean);
 Var Cur: String;
     Kind: TDOSBoxKind;
-    ShowFS: Boolean;
+    ShowFS, IsSC: Boolean;
 begin
   Cur:=Trim(DeviceComboBox.Text);
   LastMIDIDevice:=Cur;
   Kind:=GetSelectedDosBoxKind;
+  IsSC:=SameText(Cur,'soundcanvas') or SameText(Cur,'sc55');
   ShowFS:=SameText(Cur,'soundfont') and (Kind in [dbkStaging,dbkX]);
 
-  MT32SettingsGroupBox.Visible:=SameText(Cur,'mt32') or SameText(Cur,'soundcanvas');
+  MT32SettingsGroupBox.Visible:=SameText(Cur,'mt32') or IsSC;
   FluidsynthSettingsGroupBox.Visible:=ShowFS;
   If not ShowFS then begin
     SetComboNoSelect(FluidChorusComboBox);
@@ -653,9 +665,9 @@ begin
     else
       SelectComboValue(comboSampleRate,'44100');
   end;
-  If not SameText(Cur,'soundfont') and not SameText(Cur,'mt32') and not SameText(Cur,'soundcanvas') then
+  If not SameText(Cur,'soundfont') and not SameText(Cur,'mt32') and not IsSC then
     ClearFluidSynthUI;
-  If SameText(Cur,'mt32') or SameText(Cur,'soundcanvas') then
+  If SameText(Cur,'mt32') or IsSC then
     ApplyMT32ModelList;
   ApplyFluidSynthPathVisibility;
   If UpdatePath then
@@ -669,7 +681,7 @@ begin
   S:=Trim(FluidSynthPathBox.Text);
   If S='' then S:=PrgSetup.BaseDir else S:=MakeAbsPath(S,PrgSetup.BaseDir);
 
-  If SameText(Trim(DeviceComboBox.Text),'mt32') or SameText(Trim(DeviceComboBox.Text),'soundcanvas') then begin
+  If SameText(Trim(DeviceComboBox.Text),'mt32') or SameText(Trim(DeviceComboBox.Text),'soundcanvas') or SameText(Trim(DeviceComboBox.Text),'sc55') then begin
     If not DirectoryExists(S) then
       If DirectoryExists(ExtractFilePath(S)) then S:=ExtractFilePath(S) else S:=PrgSetup.BaseDir;
     If not SelectDirectory(Handle,LanguageSetup.ChooseFolder,S) then exit;
@@ -739,14 +751,14 @@ begin
 
   IsFS:=(DeviceComboBox.ItemIndex>=0) and SameText(Trim(DeviceComboBox.Text),'soundfont');
   IsMT:=(DeviceComboBox.ItemIndex>=0) and SameText(Trim(DeviceComboBox.Text),'mt32');
-  IsSC:=(DeviceComboBox.ItemIndex>=0) and SameText(Trim(DeviceComboBox.Text),'soundcanvas');
+  IsSC:=(DeviceComboBox.ItemIndex>=0) and (SameText(Trim(DeviceComboBox.Text),'soundcanvas') or SameText(Trim(DeviceComboBox.Text),'sc55'));
   PathNow:=Trim(FluidSynthPathBox.Text);
   Kind:=GetSelectedDosBoxKind;
 
   If (IsFS or IsMT or IsSC) and (Trim(FTempGame.MIDIDeviceGainValue)<>'') then
     Game.MIDIDeviceGainValue:=IntToStr(tbFluidSynthGainSlider.Position);
 
-  If (Kind in [dbkStaging,dbkX,dbkPure]) and IsFS then
+  If (Kind in [dbkStaging,dbkX,dbkPure,dbkRust]) and IsFS then
     Game.FluidSoundFont:=PathNow;
   If IsFS and (Kind in [dbkStaging,dbkX]) then begin
     If FluidChorusComboBox.ItemIndex>=0 then
@@ -775,7 +787,7 @@ begin
       end;
       Game.SoundCanvasRomDir:=PathNow;
       Game.SoundCanvasFilter:=SoundCanvasFilterCheckBox.Checked;
-    end else If Kind=dbkPure then begin
+    end else If Kind in [dbkPure,dbkRust] then begin
       If MT32ModelComboBox.ItemIndex>=0 then begin
         Game.SoundCanvasModel:=MT32ModelComboBox.Text;
         FLoadedSoundCanvasModel:=Game.SoundCanvasModel;
@@ -790,13 +802,13 @@ begin
       Game.MIDIMT32Time:=MT32TimeComboBox.Text;
       Game.MIDIMT32Level:=MT32LevelComboBox.Text;
     end;
-    If Kind in [dbkStaging,dbkX,dbkPure] then begin
+    If Kind in [dbkStaging,dbkX,dbkPure,dbkRust] then begin
       If MT32ModelComboBox.ItemIndex>=0 then begin
         Game.MIDIMT32Model:=MT32ModelComboBox.Text;
         FLoadedMT32Model:=Game.MIDIMT32Model;
       end;
     end;
-    If Kind in [dbkStaging,dbkX,dbkPure] then
+    If Kind in [dbkStaging,dbkX,dbkPure,dbkRust] then
       Game.MIDIMT32RomDir:=PathNow;
   end;
 end;

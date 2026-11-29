@@ -1,5 +1,12 @@
 DFendX Changelog
 
+Version 2.7.0 (11/29/2026)
+==========================
+- (initial) RUST-DOS support.
+- Restore cover images downloads for TheGamesDB.
+- Cleaned up game lookup website links.
+
+
 Version 2.6.9 (11/15/2026)
 ==========================
 - Add more windowed/fullscreen resolutions.

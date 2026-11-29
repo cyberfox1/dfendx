@@ -52,6 +52,7 @@ type
     Procedure UpdateDOSBoxInstallationString;
     Procedure UpdateDBKindIcon(const Kind: TDOSBoxKind);
     Procedure UpdateDBKindIconFromSelection;
+    Procedure ApplyKindControls(const Kind: TDOSBoxKind);
     Procedure ShowFrame(Sender: TObject);
     { Debug helpers — call DumpDosBoxKindDebug from combo-change when needed. }
     Procedure DumpDosBoxKindDebug;
@@ -252,6 +253,7 @@ begin
   { Icon only — do not run combo-change handlers or write profile fields.
     Kind comes from the loaded profile (SetDosBoxKind); combo/edit were set above. }
   UpdateDBKindIcon(Game.DosBoxKind);
+  ApplyKindControls(Game.DosBoxKind);
 end;
 
 Procedure FindAndAddLngFiles(const Dir : String; const St, St2 : TStrings);
@@ -337,12 +339,12 @@ end;
 
 procedure TModernProfileEditorDOSBoxFrame.UserLanguageCheckBoxClick(Sender: TObject);
 begin
-  UserLanguageComboBox.Enabled:=UserLanguageCheckBox.Checked;
+  UserLanguageComboBox.Enabled:=UserLanguageCheckBox.Enabled and UserLanguageCheckBox.Checked;
 end;
 
 procedure TModernProfileEditorDOSBoxFrame.UserConsoleCheckBoxClick(Sender: TObject);
 begin
-  UserConsoleComboBox.Enabled:=UserConsoleCheckBox.Checked;
+  UserConsoleComboBox.Enabled:=UserConsoleCheckBox.Enabled and UserConsoleCheckBox.Checked;
 end;
 
 Procedure TModernProfileEditorDOSBoxFrame.SelectInLanguageList(const LangName : String);
@@ -377,7 +379,8 @@ end;
 
 procedure TModernProfileEditorDOSBoxFrame.GetGame(const Game: TGame);
 begin
-  Game.Priority:=FPriority[DOSBoxForegroundPriorityComboBox.ItemIndex]+','+BPriority[DOSBoxBackgroundPriorityComboBox.ItemIndex];
+  If DOSBoxForegroundPriorityComboBox.Enabled and DOSBoxBackgroundPriorityComboBox.Enabled then
+    Game.Priority:=FPriority[DOSBoxForegroundPriorityComboBox.ItemIndex]+','+BPriority[DOSBoxBackgroundPriorityComboBox.ItemIndex];
   Game.CloseDosBoxAfterGameExit:=CloseDOSBoxOnExitCheckBox.Checked;
   Game.RunAsAdmin:=RunAsAdminCheckBox.Checked;
   If DefaultDOSBoxInstallationRadioButton.Checked then begin
@@ -387,10 +390,14 @@ begin
     Game.CustomDOSBoxDir:=CustomDOSBoxInstallationEdit.Text;
   end;
 
-  If UserLanguageCheckBox.Checked then Game.CustomDOSBoxLanguage:=ExtractFileName(DosBoxLang[UserLanguageComboBox.ItemIndex]) else Game.CustomDOSBoxLanguage:='default';
-  If UserConsoleCheckBox.Checked then begin
-    If UserConsoleComboBox.ItemIndex=1 then Game.ShowConsoleWindow:=2 else Game.ShowConsoleWindow:=0;
-  end else Game.ShowConsoleWindow:=1;
+  If UserLanguageCheckBox.Enabled then begin
+    If UserLanguageCheckBox.Checked then Game.CustomDOSBoxLanguage:=ExtractFileName(DosBoxLang[UserLanguageComboBox.ItemIndex]) else Game.CustomDOSBoxLanguage:='default';
+  end;
+  If UserConsoleCheckBox.Enabled then begin
+    If UserConsoleCheckBox.Checked then begin
+      If UserConsoleComboBox.ItemIndex=1 then Game.ShowConsoleWindow:=2 else Game.ShowConsoleWindow:=0;
+    end else Game.ShowConsoleWindow:=1;
+  end;
 
   Game.CustomSettings:=StringListToString(CustomSetsMemo.Lines);
 end;
@@ -440,9 +447,26 @@ begin
   end;
 end;
 
-procedure TModernProfileEditorDOSBoxFrame.UpdateDBKindIconFromSelection;
+procedure TModernProfileEditorDOSBoxFrame.ApplyKindControls(const Kind: TDOSBoxKind);
+Var AllowDOSBoxOnly: Boolean;
 begin
-  UpdateDBKindIcon(TModernProfileEditorForm(Owner).TempGame.DosBoxKind);
+  AllowDOSBoxOnly:=Kind<>dbkRust;
+  DOSBoxForegroundPriorityLabel.Enabled:=AllowDOSBoxOnly;
+  DOSBoxForegroundPriorityComboBox.Enabled:=AllowDOSBoxOnly;
+  DOSBoxBackgroundPriorityLabel.Enabled:=AllowDOSBoxOnly;
+  DOSBoxBackgroundPriorityComboBox.Enabled:=AllowDOSBoxOnly;
+  UserLanguageCheckBox.Enabled:=AllowDOSBoxOnly;
+  UserLanguageComboBox.Enabled:=AllowDOSBoxOnly and UserLanguageCheckBox.Checked;
+  UserConsoleCheckBox.Enabled:=AllowDOSBoxOnly;
+  UserConsoleComboBox.Enabled:=AllowDOSBoxOnly and UserConsoleCheckBox.Checked;
+end;
+
+procedure TModernProfileEditorDOSBoxFrame.UpdateDBKindIconFromSelection;
+Var Kind: TDOSBoxKind;
+begin
+  Kind:=TModernProfileEditorForm(Owner).TempGame.DosBoxKind;
+  UpdateDBKindIcon(Kind);
+  ApplyKindControls(Kind);
 end;
 
 procedure TModernProfileEditorDOSBoxFrame.DOSBoxInstallationTypeClick(Sender: TObject);

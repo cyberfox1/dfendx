@@ -43,11 +43,14 @@ type
   private
     { Private-Deklarationen }
     FTempGame : TGame;
-    FSblasterConfOpt, FSblasterStagingConfOpt, FSblasterXConfOpt : String;
-    FOplmodeConfOpt, FOplmodeStagingConfOpt, FOplmodeXConfOpt : String;
+    FSblasterConfOpt, FSblasterStagingConfOpt, FSblasterXConfOpt, FSblasterRustConfOpt : String;
+    FSBBaseConfOpt, FSBBaseRustConfOpt, FIRQConfOpt, FIRQRustConfOpt : String;
+    FDMAConfOpt, FDMARustConfOpt, FHDMAConfOpt, FHDMARustConfOpt : String;
+    FOplmodeConfOpt, FOplmodeStagingConfOpt, FOplmodeXConfOpt, FOplmodeRustConfOpt : String;
     FOplEmuConfOpt, FOplEmuXConfOpt, FOplEmuPureConfOpt : String;
-    FSBFilterStagingConfOpt, FAWE32MemSizeConfOpt : String;
-    FLoadedSBType, FLoadedOplMode, FLoadedOplEmu, FLoadedSBFilter, FLoadedAWE32MemSize : String;
+    FSBFilterStagingConfOpt, FSBFilterRustConfOpt, FAWE32MemSizeConfOpt, FAWE32MemSizeRustConfOpt : String;
+    FLoadedSBType, FLoadedSBBase, FLoadedSBIRQ, FLoadedSBDMA, FLoadedSBHDMA : String;
+    FLoadedOplMode, FLoadedOplEmu, FLoadedSBFilter, FLoadedAWE32MemSize : String;
     function GetSelectedDosBoxKind : TDOSBoxKind;
     procedure ApplyLists;
     procedure ApplyVisibility;
@@ -100,26 +103,38 @@ begin
   FSblasterConfOpt:=InitData.GameDB.ConfOpt.Sblaster;
   FSblasterStagingConfOpt:=InitData.GameDB.ConfOpt.SblasterStaging;
   FSblasterXConfOpt:=InitData.GameDB.ConfOpt.SblasterX;
+  FSblasterRustConfOpt:=InitData.GameDB.ConfOpt.SblasterRust;
+  FSBBaseConfOpt:=InitData.GameDB.ConfOpt.SBBase;
+  FSBBaseRustConfOpt:=InitData.GameDB.ConfOpt.SBBaseRust;
+  FIRQConfOpt:=InitData.GameDB.ConfOpt.IRQ;
+  FIRQRustConfOpt:=InitData.GameDB.ConfOpt.IRQRust;
+  FDMAConfOpt:=InitData.GameDB.ConfOpt.DMA;
+  FDMARustConfOpt:=InitData.GameDB.ConfOpt.DMARust;
+  FHDMAConfOpt:=InitData.GameDB.ConfOpt.HDMA;
+  FHDMARustConfOpt:=InitData.GameDB.ConfOpt.HDMARust;
   FOplmodeConfOpt:=InitData.GameDB.ConfOpt.Oplmode;
   FOplmodeStagingConfOpt:=InitData.GameDB.ConfOpt.OplmodeStaging;
   FOplmodeXConfOpt:=InitData.GameDB.ConfOpt.OplmodeX;
+  FOplmodeRustConfOpt:=InitData.GameDB.ConfOpt.OplmodeRust;
   FOplEmuConfOpt:=InitData.GameDB.ConfOpt.OplEmu;
   FOplEmuXConfOpt:=InitData.GameDB.ConfOpt.OplEmuX;
   FOplEmuPureConfOpt:=InitData.GameDB.ConfOpt.OplEmuPure;
   FSBFilterStagingConfOpt:=InitData.GameDB.ConfOpt.SBFilterStaging;
+  FSBFilterRustConfOpt:=InitData.GameDB.ConfOpt.SBFilterRust;
   FAWE32MemSizeConfOpt:=InitData.GameDB.ConfOpt.AWE32MemSize;
+  FAWE32MemSizeRustConfOpt:=InitData.GameDB.ConfOpt.AWE32MemSizeRust;
   InitData.OnShowFrame:=ShowFrame;
   InitData.OnInvalidate:=Invalidate;
 
   TypeLabel.Caption:=LanguageSetup.ProfileEditorSoundSBType;
   AddressLabel.Caption:=LanguageSetup.ProfileEditorSoundSBAddress;
-  St:=ValueToList(InitData.GameDB.ConfOpt.SBBase,';,'); try AddressComboBox.Items.AddStrings(St); finally St.Free; end;
+  RebuildComboFromConfOpt(AddressComboBox,FSBBaseConfOpt,'');
   InterruptLabel.Caption:=LanguageSetup.ProfileEditorSoundSBIRQ;
-  St:=ValueToList(InitData.GameDB.ConfOpt.IRQ,';,'); try InterruptComboBox.Items.AddStrings(St); finally St.Free; end;
+  RebuildComboFromConfOpt(InterruptComboBox,FIRQConfOpt,'');
   DMALabel.Caption:=LanguageSetup.ProfileEditorSoundSBDMA;
-  St:=ValueToList(InitData.GameDB.ConfOpt.DMA,';,'); try DMAComboBox.Items.AddStrings(St); finally St.Free; end;
+  RebuildComboFromConfOpt(DMAComboBox,FDMAConfOpt,'');
   HDMALabel.Caption:=LanguageSetup.ProfileEditorSoundSBHDMA;
-  St:=ValueToList(InitData.GameDB.ConfOpt.HDMA,';,'); try HDMAComboBox.Items.AddStrings(St); finally St.Free; end;
+  RebuildComboFromConfOpt(HDMAComboBox,FHDMAConfOpt,'');
   OplModeLabel.Caption:=LanguageSetup.ProfileEditorSoundSBOplMode;
   OplEmuLabel.Caption:=LanguageSetup.GameOplemu;
   OplSampleRateLabel.Caption:=LanguageSetup.ProfileEditorSoundSBOplRate;
@@ -175,17 +190,19 @@ end;
 
 procedure TModernProfileEditorSoundBlasterFrame.ApplyLists;
 Var Kind : TDOSBoxKind;
-    TypeList, ModeList, EmuList : String;
+    TypeList, ModeList, EmuList, BaseList, IRQList, DMAList, HDMAList : String;
 begin
   Kind:=GetSelectedDosBoxKind;
   Case Kind of
     dbkStaging: TypeList:=FSblasterStagingConfOpt;
     dbkX:       TypeList:=FSblasterXConfOpt;
+    dbkRust:    TypeList:=FSblasterRustConfOpt;
     else        TypeList:=FSblasterConfOpt;
   end;
   Case Kind of
     dbkStaging: ModeList:=FOplmodeStagingConfOpt;
     dbkX:       ModeList:=FOplmodeXConfOpt;
+    dbkRust:    ModeList:=FOplmodeRustConfOpt;
     else        ModeList:=FOplmodeConfOpt;
   end;
   Case Kind of
@@ -193,30 +210,50 @@ begin
     dbkPure: EmuList:=FOplEmuPureConfOpt;
     else     EmuList:=FOplEmuConfOpt;
   end;
+  If Kind=dbkRust then begin
+    BaseList:=FSBBaseRustConfOpt;
+    IRQList:=FIRQRustConfOpt;
+    DMAList:=FDMARustConfOpt;
+    HDMAList:=FHDMARustConfOpt;
+  end else begin
+    BaseList:=FSBBaseConfOpt;
+    IRQList:=FIRQConfOpt;
+    DMAList:=FDMAConfOpt;
+    HDMAList:=FHDMAConfOpt;
+  end;
   ReloadComboFromConfOpt(TypeComboBox,TypeList,True,FLoadedSBType);
+  ReloadComboFromConfOpt(AddressComboBox,BaseList,True,FLoadedSBBase);
+  ReloadComboFromConfOpt(InterruptComboBox,IRQList,True,FLoadedSBIRQ);
+  ReloadComboFromConfOpt(DMAComboBox,DMAList,True,FLoadedSBDMA);
+  ReloadComboFromConfOpt(HDMAComboBox,HDMAList,True,FLoadedSBHDMA);
   ReloadComboFromConfOpt(OplModeComboBox,ModeList,True,FLoadedOplMode);
   ReloadComboFromConfOpt(OplEmuComboBox,EmuList,True,FLoadedOplEmu);
 end;
 
 procedure TModernProfileEditorSoundBlasterFrame.ApplyVisibility;
-Var Staging, ShowCMS, ShowGoldplay : Boolean;
+Var Staging, DBX, Rust, ShowOplExtras, ShowCMS, ShowGoldplay, ShowFilter : Boolean;
 begin
   Staging:=FTempGame.IsStaging;
-  ShowCMS:=Staging or FTempGame.IsDBX;
-  ShowGoldplay:=FTempGame.IsDBX;
-  OplEmuLabel.Visible:=not Staging;
-  OplEmuComboBox.Visible:=not Staging;
-  OplSampleRateLabel.Visible:=not Staging;
-  OplSampleRateComboBox.Visible:=not Staging;
+  DBX:=FTempGame.IsDBX;
+  Rust:=FTempGame.IsRustDOS;
+  ShowOplExtras:=(not Staging) and (not Rust);
+  ShowCMS:=Staging or DBX or Rust;
+  ShowGoldplay:=DBX;
+  ShowFilter:=Staging or Rust;
+  OplEmuLabel.Visible:=ShowOplExtras;
+  OplEmuComboBox.Visible:=ShowOplExtras;
+  OplSampleRateLabel.Visible:=ShowOplExtras;
+  OplSampleRateComboBox.Visible:=ShowOplExtras;
+  UseMixerCheckBox.Enabled:=not Rust;
   ActivateCMSCheckBox.Visible:=ShowCMS;
   GoldplayCheckBox.Visible:=ShowGoldplay;
-  FilterLabel.Visible:=Staging;
-  FilterComboBox.Visible:=Staging;
+  FilterLabel.Visible:=ShowFilter;
+  FilterComboBox.Visible:=ShowFilter;
   FilterAlwaysOnCheckBox.Visible:=Staging;
   WarmupLabel.Visible:=Staging;
   WarmupEdit.Visible:=Staging;
   emu8kSettings.Visible:=SameText(Trim(TypeComboBox.Text),'awe32');
-  If not Staging then SetComboNoSelect(FilterComboBox);
+  If not ShowFilter then SetComboNoSelect(FilterComboBox);
 end;
 
 procedure TModernProfileEditorSoundBlasterFrame.TypeComboBoxChange(Sender: TObject);
@@ -227,14 +264,23 @@ end;
 procedure TModernProfileEditorSoundBlasterFrame.ShowFrame(Sender: TObject);
 begin
   ApplyLists;
-  ReloadComboFromConfOpt(FilterComboBox,FSBFilterStagingConfOpt,True,FLoadedSBFilter);
-  ReloadComboFromConfOpt(AWE32MemSizeComboBox,FAWE32MemSizeConfOpt,True,FLoadedAWE32MemSize);
+  If FTempGame.IsRustDOS then begin
+    ReloadComboFromConfOpt(FilterComboBox,FSBFilterRustConfOpt,True,FLoadedSBFilter);
+    ReloadComboFromConfOpt(AWE32MemSizeComboBox,FAWE32MemSizeRustConfOpt,True,FLoadedAWE32MemSize);
+  end else begin
+    ReloadComboFromConfOpt(FilterComboBox,FSBFilterStagingConfOpt,True,FLoadedSBFilter);
+    ReloadComboFromConfOpt(AWE32MemSizeComboBox,FAWE32MemSizeConfOpt,True,FLoadedAWE32MemSize);
+  end;
   ApplyVisibility;
 end;
 
 procedure TModernProfileEditorSoundBlasterFrame.Invalidate(Sender: TObject);
 begin
   TypeComboBox.ItemIndex:=-1;
+  AddressComboBox.ItemIndex:=-1;
+  InterruptComboBox.ItemIndex:=-1;
+  DMAComboBox.ItemIndex:=-1;
+  HDMAComboBox.ItemIndex:=-1;
   OplModeComboBox.ItemIndex:=-1;
   OplEmuComboBox.ItemIndex:=-1;
   FilterComboBox.ItemIndex:=-1;
@@ -244,13 +290,13 @@ end;
 procedure TModernProfileEditorSoundBlasterFrame.SetGame(const Game: TGame; const LoadFromTemplate: Boolean);
 begin
   FLoadedSBType:=Game.SBType;
+  FLoadedSBBase:=Trim(Game.SBBase);
+  FLoadedSBIRQ:=IntToStr(Game.SBIRQ);
+  FLoadedSBDMA:=IntToStr(Game.SBDMA);
+  FLoadedSBHDMA:=IntToStr(Game.SBHDMA);
   FLoadedOplMode:=Game.SBOplMode;
   FLoadedOplEmu:=Game.SBOplEmu;
   FLoadedSBFilter:=Game.SBFilter;
-  SetComboBox(AddressComboBox,Game.SBBase,'220');
-  SetComboBox(InterruptComboBox,IntToStr(Game.SBIRQ),'7');
-  SetComboBox(DMAComboBox,IntToStr(Game.SBDMA),'1');
-  SetComboBox(HDMAComboBox,IntToStr(Game.SBHDMA),'5');
   SetComboBox(OplSampleRateComboBox,IntToStr(Game.SBOplRate),'22050');
   UseMixerCheckBox.Checked:=Game.SBMixer;
   ActivateCMSCheckBox.Checked:=Game.SBCMS;
@@ -276,20 +322,23 @@ begin
     try Game.SBHDMA:=StrToInt(HDMAComboBox.Text); except end;
   If OplModeComboBox.ItemIndex>=0 then
     Game.SBOplMode:=OplModeComboBox.Text;
-  If not FTempGame.IsStaging then begin
+  If (not FTempGame.IsStaging) and (not FTempGame.IsRustDOS) then begin
     If OplEmuComboBox.ItemIndex>=0 then
       Game.SBOplEmu:=OplEmuComboBox.Text;
     If OplSampleRateComboBox.ItemIndex>=0 then
       try Game.SBOplRate:=StrToInt(OplSampleRateComboBox.Text); except end;
   end;
-  Game.SBMixer:=UseMixerCheckBox.Checked;
-  If FTempGame.IsStaging or FTempGame.IsDBX then
+  If not FTempGame.IsRustDOS then
+    Game.SBMixer:=UseMixerCheckBox.Checked;
+  If FTempGame.IsStaging or FTempGame.IsDBX or FTempGame.IsRustDOS then
     Game.SBCMS:=ActivateCMSCheckBox.Checked;
   If FTempGame.IsDBX then
     Game.SBGoldplay:=GoldplayCheckBox.Checked;
-  If FTempGame.IsStaging then begin
+  If FTempGame.IsStaging or FTempGame.IsRustDOS then begin
     If FilterComboBox.ItemIndex>=0 then
       Game.SBFilter:=FilterComboBox.Text;
+  end;
+  If FTempGame.IsStaging then begin
     Game.SBFilterAlwaysOn:=FilterAlwaysOnCheckBox.Checked;
     Game.SBWarmup:=WarmupEdit.Value;
   end;

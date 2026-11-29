@@ -131,16 +131,24 @@ begin
 end;
 
 procedure TModernProfileEditorKeyboardFrame.ApplyEnabled;
-Var Staging : Boolean;
+Var Staging, AllowDOSBoxKeyboard : Boolean;
     CapColor : TColor;
 begin
   Staging:=FTempGame.IsStaging;
+  AllowDOSBoxKeyboard:=not FTempGame.IsRustDOS;
   If Staging then CapColor:=clWindowText else CapColor:=clGrayText;
   LocalePeriodGroupBox.Enabled:=Staging;
   LocalePeriodGroupBox.Font.Color:=CapColor;
   LocalePeriodNoneRadioButton.Enabled:=Staging;
   LocalePeriodHistoricRadioButton.Enabled:=Staging;
   LocalePeriodModernRadioButton.Enabled:=Staging;
+  CodepageLabel.Enabled:=AllowDOSBoxKeyboard;
+  CodepageComboBox.Enabled:=AllowDOSBoxKeyboard;
+  UseScancodesCheckBox.Enabled:=AllowDOSBoxKeyboard;
+  DefaultKeyMapperFileRadioButton.Enabled:=AllowDOSBoxKeyboard;
+  CustomKeyMapperFileRadioButton.Enabled:=AllowDOSBoxKeyboard;
+  CustomKeyMapperEdit.Enabled:=AllowDOSBoxKeyboard;
+  CustomKeyMapperButton.Enabled:=AllowDOSBoxKeyboard;
 end;
 
 procedure TModernProfileEditorKeyboardFrame.ShowFrame(Sender : TObject);

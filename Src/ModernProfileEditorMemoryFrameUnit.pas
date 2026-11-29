@@ -29,11 +29,14 @@ type
     procedure LoadFixEditChange(Sender: TObject);
   private
     { Private-Deklarationen }
+    FTempGame : TGame;
     LastProfileExe : String;
     ProfileExe : PString;
     Procedure SetFreeMemInfo;
+    Procedure ShowFrame(Sender : TObject);
   public
     { Public-Deklarationen }
+    Constructor Create(AOwner : TComponent); override;
     Procedure InitGUI(var InitData : TModernProfileEditorInitData);
     Procedure SetGame(const Game : TGame; const LoadFromTemplate : Boolean);
     Procedure GetGame(const Game : TGame);
@@ -46,6 +49,28 @@ uses Math, LanguageSetupUnit, VistaToolsUnit, CommonHelpers, PrgSetupUnit, HelpC
 {$R *.dfm}
 
 { TModernProfileEditorMemoryFrame }
+
+constructor TModernProfileEditorMemoryFrame.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  FTempGame:=TModernProfileEditorForm(AOwner).TempGame;
+end;
+
+procedure TModernProfileEditorMemoryFrame.ShowFrame(Sender: TObject);
+Var IsRust : Boolean;
+begin
+  IsRust:=Assigned(FTempGame) and FTempGame.IsRustDOS;
+  if IsRust then begin
+    MemoryEdit.MinValue:=2;
+    MemoryEdit.MaxValue:=512;
+  end else begin
+    MemoryEdit.MinValue:=1;
+    MemoryEdit.MaxValue:=63;
+  end;
+  XMSCheckBox.Enabled:=not IsRust;
+  LoadFixLabel.Enabled:=not IsRust;
+  LoadFixEdit.Enabled:=not IsRust;
+end;
 
 procedure TModernProfileEditorMemoryFrame.InitGUI(var InitData : TModernProfileEditorInitData);
 begin
@@ -66,12 +91,14 @@ begin
   end;
   LastProfileExe:='-';
   ProfileExe:=InitData.CurrentProfileExe;
+  InitData.OnShowFrame:=ShowFrame;
 
   HelpContext:=ID_ProfileEditMemory;
 end;
 
 procedure TModernProfileEditorMemoryFrame.SetGame(const Game: TGame; const LoadFromTemplate: Boolean);
 begin
+  ShowFrame(nil);
   MemoryEdit.Value:=Game.Memory;
   XMSCheckBox.Checked:=Game.XMS;
   EMSCheckBox.Checked:=Game.EMS;
@@ -92,12 +119,15 @@ end;
 
 procedure TModernProfileEditorMemoryFrame.GetGame(const Game: TGame);
 begin
-  Game.Memory:=Min(63,Max(1,MemoryEdit.Value));
-  Game.XMS:=XMSCheckBox.Checked;
+  If Game.IsRustDOS then
+    Game.Memory:=Min(512,Max(2,MemoryEdit.Value))
+  else
+    Game.Memory:=Min(63,Max(1,MemoryEdit.Value));
+  If XMSCheckBox.Enabled then Game.XMS:=XMSCheckBox.Checked;
   Game.EMS:=EMSCheckBox.Checked;
   Game.UMB:=UMBCheckBox.Checked;
   Game.LoadFix:=LoadFixCheckBox.Checked;
-  Game.LoadFixMemory:=Min(512,Max(0,LoadFixEdit.Value));
+  If LoadFixEdit.Enabled then Game.LoadFixMemory:=Min(512,Max(0,LoadFixEdit.Value));
   Game.UseDOS32A:=DOS32ACheckBox.Checked;
   Timer.Enabled:=False;
 end;

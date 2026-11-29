@@ -28,8 +28,12 @@ type
   private
     { Private-Deklarationen }
     FTempGame : TGame;
+    FNE2000BaseConfOpt, FNE2000BaseRustConfOpt : String;
+    FNE2000IRQConfOpt, FNE2000IRQRustConfOpt : String;
+    FLoadedNE2000Base, FLoadedNE2000IRQ : String;
     procedure ApplyKindControls;
     procedure ShowFrame(Sender : TObject);
+    procedure Invalidate(Sender : TObject);
   public
     { Public-Deklarationen }
     Constructor Create(AOwner : TComponent); override;
@@ -54,7 +58,6 @@ begin
 end;
 
 procedure TModernProfileEditorNetworkFrame.InitGUI(var InitData : TModernProfileEditorInitData);
-Var St : TStringList;
 begin
   NoFlicker(ActivateCheckBox);
   NoFlicker(ConnectionsRadioGroup);
@@ -87,34 +90,44 @@ begin
   NE2000RealNICEdit.Visible:=PrgSetup.AllowNe2000;
   ListNICButton.Visible:=PrgSetup.AllowNe2000;
 
-  St:=ValueToList(InitData.GameDB.ConfOpt.NE2000EmulationBaseAddress,';,');
-  try
-    NE2000BaseAddressComboBox.Items.Clear;
-    NE2000BaseAddressComboBox.Items.AddStrings(St);
-  finally
-    St.Free;
-  end;
+  FNE2000BaseConfOpt:=InitData.GameDB.ConfOpt.NE2000EmulationBaseAddress;
+  FNE2000BaseRustConfOpt:=InitData.GameDB.ConfOpt.NE2000BaseRust;
+  FNE2000IRQConfOpt:=InitData.GameDB.ConfOpt.NE2000EmulationInterrupt;
+  FNE2000IRQRustConfOpt:=InitData.GameDB.ConfOpt.NE2000IRQRust;
 
-  St:=ValueToList(InitData.GameDB.ConfOpt.NE2000EmulationInterrupt,';,');
-  try
-    NE2000InterruptComboBox.Items.Clear;
-    NE2000InterruptComboBox.Items.AddStrings(St);
-  finally
-    St.Free;
-  end;
+  RebuildComboFromConfOpt(NE2000BaseAddressComboBox,FNE2000BaseConfOpt,'');
+  RebuildComboFromConfOpt(NE2000InterruptComboBox,FNE2000IRQConfOpt,'');
 
   InitData.OnShowFrame:=ShowFrame;
+  InitData.OnInvalidate:=Invalidate;
   HelpContext:=ID_ProfileEditNetwork;
 end;
 
 procedure TModernProfileEditorNetworkFrame.ApplyKindControls;
+Var AllowRealNIC : Boolean;
 begin
+  AllowRealNIC:=PrgSetup.AllowNe2000 and (not FTempGame.IsRustDOS);
+  NE2000RealNICEdit.Enabled:=AllowRealNIC;
   ListNICButton.Enabled:=PrgSetup.AllowNe2000 and (FTempGame.DosBoxKind in [dbkStandard,dbkX]);
+  ActivateCheckBoxClick(Self);
 end;
 
 procedure TModernProfileEditorNetworkFrame.ShowFrame(Sender : TObject);
 begin
+  If FTempGame.IsRustDOS then begin
+    ReloadComboFromConfOpt(NE2000BaseAddressComboBox,FNE2000BaseRustConfOpt,True,FLoadedNE2000Base);
+    ReloadComboFromConfOpt(NE2000InterruptComboBox,FNE2000IRQRustConfOpt,True,FLoadedNE2000IRQ);
+  end else begin
+    ReloadComboFromConfOpt(NE2000BaseAddressComboBox,FNE2000BaseConfOpt,True,FLoadedNE2000Base);
+    ReloadComboFromConfOpt(NE2000InterruptComboBox,FNE2000IRQConfOpt,True,FLoadedNE2000IRQ);
+  end;
   ApplyKindControls;
+end;
+
+procedure TModernProfileEditorNetworkFrame.Invalidate(Sender : TObject);
+begin
+  NE2000BaseAddressComboBox.ItemIndex:=-1;
+  NE2000InterruptComboBox.ItemIndex:=-1;
 end;
 
 procedure TModernProfileEditorNetworkFrame.SetGame(const Game: TGame; const LoadFromTemplate: Boolean);
@@ -129,29 +142,23 @@ begin
  If S='SERVER' then ConnectionsRadioGroup.ItemIndex:=2;
  ServerAddressEdit.Text:=Game.IPXAddress;
  If TryStrToInt(Game.IPXPort,I) then PortEdit.Value:=I else PortEdit.Value:=1;
-  ActivateCheckBoxClick(self);
 
   NE2000CheckBox.Checked:=Game.NE2000;
-  NE2000BaseAddressComboBox.ItemIndex:=0;
-  S:=Trim(ExtUpperCase(Game.NE2000Base));
-  For I:=0 to NE2000BaseAddressComboBox.Items.Count-1 do If Trim(ExtUpperCase(NE2000BaseAddressComboBox.Items[I]))=S then begin
-    NE2000BaseAddressComboBox.ItemIndex:=I; break;
-  end;
-  NE2000InterruptComboBox.ItemIndex:=0;
-  S:=IntToStr(Game.NE2000IRQ);
-  For I:=0 to NE2000InterruptComboBox.Items.Count-1 do If Trim(ExtUpperCase(NE2000InterruptComboBox.Items[I]))=S then begin
-    NE2000InterruptComboBox.ItemIndex:=I; break;
-  end;
+  FLoadedNE2000Base:=Trim(Game.NE2000Base);
+  FLoadedNE2000IRQ:=IntToStr(Game.NE2000IRQ);
   NE2000MACAddressEdit.Text:=Game.NE2000MACAddress;
   NE2000RealNICEdit.Text:=Game.NE2000RealInterface;
-  ApplyKindControls;
+  ShowFrame(nil);
 end;
 
 procedure TModernProfileEditorNetworkFrame.ActivateCheckBoxClick(Sender: TObject);
+Var AllowIPXNet : Boolean;
 begin
-  ConnectionsRadioGroup.Enabled:=ActivateCheckBox.Checked;
-  ServerAddressEdit.Enabled:=ActivateCheckBox.Checked and (ConnectionsRadioGroup.ItemIndex=1);
-  PortEdit.Enabled:=ActivateCheckBox.Checked;
+  AllowIPXNet:=ActivateCheckBox.Checked and (not FTempGame.IsRustDOS);
+  ConnectionsRadioGroup.Enabled:=AllowIPXNet;
+  ServerAddressEdit.Enabled:=AllowIPXNet and (ConnectionsRadioGroup.ItemIndex=1);
+  PortLabel.Enabled:=AllowIPXNet;
+  PortEdit.Enabled:=AllowIPXNet;
 end;
 
 procedure TModernProfileEditorNetworkFrame.GetGame(const Game: TGame);
@@ -167,8 +174,10 @@ begin
   Game.IPXPort:=IntToStr(Min(99999,Max(1,PortEdit.Value)));
 
   Game.NE2000:=NE2000CheckBox.Checked;
-  Game.NE2000Base:=NE2000BaseAddressComboBox.Items[max(0,NE2000BaseAddressComboBox.ItemIndex)];
-  If TryStrToInt(NE2000InterruptComboBox.Items[max(0,NE2000InterruptComboBox.ItemIndex)],I) then Game.NE2000IRQ:=I;
+  If NE2000BaseAddressComboBox.ItemIndex>=0 then
+    Game.NE2000Base:=NE2000BaseAddressComboBox.Items[NE2000BaseAddressComboBox.ItemIndex];
+  If (NE2000InterruptComboBox.ItemIndex>=0) and TryStrToInt(NE2000InterruptComboBox.Items[NE2000InterruptComboBox.ItemIndex],I) then
+    Game.NE2000IRQ:=I;
   Game.NE2000MACAddress:=NE2000MACAddressEdit.Text;
   Game.NE2000RealInterface:=NE2000RealNICEdit.Text;
 end;

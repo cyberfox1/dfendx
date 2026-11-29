@@ -30,7 +30,9 @@ type
   private
     { Private-Deklarationen }
     FTempGame : TGame;
+    FGUSBaseConfOpt, FGUSBaseRustConfOpt, FGUSIRQConfOpt, FGUSIRQRustConfOpt, FGUSDMAConfOpt, FGUSDMARustConfOpt : String;
     FGUSFilterStagingConfOpt, FGUSMemSizeXConfOpt, FGUSTypeXConfOpt, FGUSMasterVolumeXConfOpt : String;
+    FLoadedGUSBase, FLoadedGUSIRQ, FLoadedGUSDMA : String;
     FLoadedGUSFilter, FLoadedGUSType, FLoadedGUSMemSize, FLoadedGUSMasterVolume : String;
     Procedure ApplyVisibility;
     Procedure ApplyEnabled;
@@ -59,11 +61,11 @@ begin
 end;
 
 procedure TModernProfileEditorGUSFrame.ApplyVisibility;
-Var Staging : Boolean;
+Var ShowSampleRate : Boolean;
 begin
-  Staging:=FTempGame.IsStaging;
-  SampleRateLabel.Visible:=not Staging;
-  SampleRateComboBox.Visible:=not Staging;
+  ShowSampleRate:=(not FTempGame.IsStaging) and (not FTempGame.IsRustDOS);
+  SampleRateLabel.Visible:=ShowSampleRate;
+  SampleRateComboBox.Visible:=ShowSampleRate;
 end;
 
 procedure TModernProfileEditorGUSFrame.ApplyEnabled;
@@ -90,6 +92,15 @@ end;
 
 procedure TModernProfileEditorGUSFrame.ShowFrame(Sender: TObject);
 begin
+  If FTempGame.IsRustDOS then begin
+    ReloadComboFromConfOpt(AddressComboBox,FGUSBaseRustConfOpt,True,FLoadedGUSBase);
+    ReloadComboFromConfOpt(Interrupt1ComboBox,FGUSIRQRustConfOpt,True,FLoadedGUSIRQ);
+    ReloadComboFromConfOpt(DMA1ComboBox,FGUSDMARustConfOpt,True,FLoadedGUSDMA);
+  end else begin
+    ReloadComboFromConfOpt(AddressComboBox,FGUSBaseConfOpt,True,FLoadedGUSBase);
+    ReloadComboFromConfOpt(Interrupt1ComboBox,FGUSIRQConfOpt,True,FLoadedGUSIRQ);
+    ReloadComboFromConfOpt(DMA1ComboBox,FGUSDMAConfOpt,True,FLoadedGUSDMA);
+  end;
   ReloadComboFromConfOpt(FilterComboBox,FGUSFilterStagingConfOpt,True,FLoadedGUSFilter);
   ReloadComboFromConfOpt(TypeComboBox,FGUSTypeXConfOpt,True,FLoadedGUSType);
   ReloadComboFromConfOpt(MemSizeComboBox,FGUSMemSizeXConfOpt,True,FLoadedGUSMemSize);
@@ -100,6 +111,9 @@ end;
 
 procedure TModernProfileEditorGUSFrame.Invalidate(Sender: TObject);
 begin
+  AddressComboBox.ItemIndex:=-1;
+  Interrupt1ComboBox.ItemIndex:=-1;
+  DMA1ComboBox.ItemIndex:=-1;
   FilterComboBox.ItemIndex:=-1;
   TypeComboBox.ItemIndex:=-1;
   MemSizeComboBox.ItemIndex:=-1;
@@ -124,6 +138,12 @@ begin
   NoFlicker(MasterVolumeComboBox);
   NoFlicker(UseMixerCheckBox);
 
+  FGUSBaseConfOpt:=InitData.GameDB.ConfOpt.GUSBase;
+  FGUSBaseRustConfOpt:=InitData.GameDB.ConfOpt.GUSBaseRust;
+  FGUSIRQConfOpt:=InitData.GameDB.ConfOpt.GUSIRQ;
+  FGUSIRQRustConfOpt:=InitData.GameDB.ConfOpt.GUSIRQRust;
+  FGUSDMAConfOpt:=InitData.GameDB.ConfOpt.GUSDma;
+  FGUSDMARustConfOpt:=InitData.GameDB.ConfOpt.GUSDMARust;
   FGUSFilterStagingConfOpt:=InitData.GameDB.ConfOpt.GUSFilterStaging;
   FGUSMemSizeXConfOpt:=InitData.GameDB.ConfOpt.GUSMemSizeX;
   FGUSTypeXConfOpt:=InitData.GameDB.ConfOpt.GUSTypeX;
@@ -131,13 +151,13 @@ begin
 
   ActivateGUSCheckBox.Caption:=LanguageSetup.ProfileEditorSoundGUSEnabled;
   AddressLabel.Caption:=LanguageSetup.ProfileEditorSoundGUSAddress;
-  St:=ValueToList(InitData.GameDB.ConfOpt.GUSBase,';,'); try AddressComboBox.Items.AddStrings(St); finally St.Free; end;
+  RebuildComboFromConfOpt(AddressComboBox,FGUSBaseConfOpt,'');
   SampleRateLabel.Caption:=LanguageSetup.ProfileEditorSoundGUSRate;
   St:=ValueToList(InitData.GameDB.ConfOpt.GUSRate,';,'); try SampleRateComboBox.Items.AddStrings(St); finally St.Free; end;
   Interrupt1Label.Caption:=LanguageSetup.ProfileEditorSoundGUSIRQ;
-  St:=ValueToList(InitData.GameDB.ConfOpt.GUSIRQ,';,'); try Interrupt1ComboBox.Items.AddStrings(St); finally St.Free; end;
+  RebuildComboFromConfOpt(Interrupt1ComboBox,FGUSIRQConfOpt,'');
   DMA1Label.Caption:=LanguageSetup.ProfileEditorSoundGUSDMA;
-  St:=ValueToList(InitData.GameDB.ConfOpt.GUSDma,';,'); try DMA1ComboBox.Items.AddStrings(St); finally St.Free; end;
+  RebuildComboFromConfOpt(DMA1ComboBox,FGUSDMAConfOpt,'');
   PathEdit.EditLabel.Caption:=LanguageSetup.ProfileEditorSoundGUSPath;
   RebuildComboFromConfOpt(FilterComboBox,FGUSFilterStagingConfOpt,'');
   RebuildComboFromConfOpt(TypeComboBox,FGUSTypeXConfOpt,'');
@@ -181,10 +201,10 @@ end;
 procedure TModernProfileEditorGUSFrame.SetGame(const Game: TGame; const LoadFromTemplate: Boolean);
 begin
   ActivateGUSCheckBox.Checked:=Game.GUS;
-  SetComboBox(AddressComboBox,Game.GUSBase,'240');
+  FLoadedGUSBase:=Trim(Game.GUSBase);
   SetComboBox(SampleRateComboBox,IntToStr(Game.GUSRate),'22050');
-  SetComboBox(Interrupt1ComboBox,IntToStr(Game.GUSIRQ),'5');
-  SetComboBox(DMA1ComboBox,IntToStr(Game.GUSDMA),'1');
+  FLoadedGUSIRQ:=IntToStr(Game.GUSIRQ);
+  FLoadedGUSDMA:=IntToStr(Game.GUSDMA);
   PathEdit.Text:=Game.GUSUltraDir;
   FLoadedGUSFilter:=Game.GUSFilter;
   FLoadedGUSType:=Game.GUSType;
@@ -199,7 +219,7 @@ begin
   Game.GUS:=ActivateGUSCheckBox.Checked;
   If AddressComboBox.ItemIndex>=0 then
     Game.GUSBase:=AddressComboBox.Text;
-  If (not FTempGame.IsStaging) and (SampleRateComboBox.ItemIndex>=0) then
+  If (not FTempGame.IsStaging) and (not FTempGame.IsRustDOS) and (SampleRateComboBox.ItemIndex>=0) then
     try Game.GUSRate:=StrtoInt(SampleRateComboBox.Text); except end;
   If Interrupt1ComboBox.ItemIndex>=0 then
     try Game.GUSIRQ:=StrtoInt(Interrupt1ComboBox.Text); except end;

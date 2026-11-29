@@ -80,6 +80,15 @@ begin
   UserIconLoader.DialogImage(DI_OK,OKButton);
 
   LoadSettings;
+  If Game.IsRustDOS then begin
+    ShowConsoleCheckBox.Enabled:=False;
+    RenderLabel.Enabled:=False;
+    RenderComboBox.Enabled:=False;
+    GlobalGroupBox.Enabled:=False;
+    SDLLabel.Enabled:=False;
+    SDLComboBox.Enabled:=False;
+    RemoteLabel.Visible:=False;
+  end;
   DoNotShowAgainCheckBox.Checked:=False;
 end;
 
@@ -113,17 +122,21 @@ end;
 procedure TDOSBoxFailedForm.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
   Game.CloseDosBoxAfterGameExit:=CloseDOSBoxCheckBox.Checked;
-  If PrgSetup.DOSBoxSettings[DOSBoxNr].HideDosBoxConsole then begin
-    If ShowConsoleCheckBox.Checked then Game.ShowConsoleWindow:=2 else Game.ShowConsoleWindow:=1;
-  end else begin
-    If ShowConsoleCheckBox.Checked then Game.ShowConsoleWindow:=1 else Game.ShowConsoleWindow:=0;
+  If ShowConsoleCheckBox.Enabled then begin
+    If PrgSetup.DOSBoxSettings[DOSBoxNr].HideDosBoxConsole then begin
+      If ShowConsoleCheckBox.Checked then Game.ShowConsoleWindow:=2 else Game.ShowConsoleWindow:=1;
+    end else begin
+      If ShowConsoleCheckBox.Checked then Game.ShowConsoleWindow:=1 else Game.ShowConsoleWindow:=0;
+    end;
   end;
-  If RenderComboBox.ItemIndex>=0 then
+  If RenderComboBox.Enabled and (RenderComboBox.ItemIndex>=0) then
     Game.Render:=RenderComboBox.Text;
   Game.NoDOSBoxFailedDialog:=DoNotShowAgainCheckBox.Checked;
   Game.StoreAllValues;
 
-  If SDLComboBox.ItemIndex=1 then PrgSetup.DOSBoxSettings[0].SDLVideodriver:='WinDIB' else PrgSetup.DOSBoxSettings[0].SDLVideodriver:='DirectX';
+  If SDLComboBox.Enabled then begin
+    If SDLComboBox.ItemIndex=1 then PrgSetup.DOSBoxSettings[0].SDLVideodriver:='WinDIB' else PrgSetup.DOSBoxSettings[0].SDLVideodriver:='DirectX';
+  end;
 end;
 
 { global }

@@ -41,10 +41,13 @@ type
     procedure DeviceTypeClick(Sender: TObject);
   private
     { Private-Deklarationen }
+    FTempGame : TGame;
     procedure SetIRQ(const S: String);
+    procedure ShowFrame(Sender : TObject);
   public
     { Public-Deklarationen }
     PortNr : Integer;
+    Constructor Create(AOwner : TComponent); override;
     Procedure InitGUI(var InitData : TModernProfileEditorInitData);
     Procedure SetGame(const Game : TGame; const LoadFromTemplate : Boolean);
     Procedure GetGame(const Game : TGame);
@@ -58,9 +61,21 @@ uses Math, VistaToolsUnit, LanguageSetupUnit, CommonHelpers, HelpConsts;
 
 { TModernProfileEditorSerialPortFrame }
 
+constructor TModernProfileEditorSerialPortFrame.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  FTempGame:=TModernProfileEditorForm(AOwner).TempGame;
+end;
+
+procedure TModernProfileEditorSerialPortFrame.ShowFrame(Sender: TObject);
+begin
+  DeviceTypeClick(Self);
+end;
+
 procedure TModernProfileEditorSerialPortFrame.InitGUI(var InitData : TModernProfileEditorInitData);
 begin
   Name:='SerialPort'+IntToStr(PortNr)+'Frame';
+  InitData.OnShowFrame:=ShowFrame;
 
   NoFlicker(DeviceTypeGroupBox);
   NoFlicker(SerialTypeDisabledRadioButton);
@@ -219,6 +234,7 @@ begin
 end;
 
 procedure TModernProfileEditorSerialPortFrame.DeviceTypeClick(Sender: TObject);
+Var AllowLegacySerial : Boolean;
 Procedure SetPanel(const P : TPanel);
 begin
   P.Left:=IRQComboBox.Left-17; P.Top:=IRQComboBox.Top+IRQComboBox.Height+15;
@@ -226,6 +242,8 @@ begin
   P.Visible:=True; P.Anchors:=[akLeft,akTop,akRight,akBottom];
 end;
 begin
+  AllowLegacySerial:=(FTempGame=nil) or (not FTempGame.IsRustDOS);
+  SerialTypeDirectSerialRadioButton.Enabled:=AllowLegacySerial;
   IRQComboBox.Enabled:=not SerialTypeDisabledRadioButton.Checked;
 
   ModemPanel.Visible:=False;
@@ -234,12 +252,13 @@ begin
 
   If SerialTypeModemRadioButton.Checked then SetPanel(ModemPanel);
   If SerialTypeNullmodemRadioButton.Checked then SetPanel(NullModemPanel);
-  If SerialTypeDirectSerialRadioButton.Checked then SetPanel(DirectSerialPanel);
+  If SerialTypeDirectSerialRadioButton.Checked and AllowLegacySerial then SetPanel(DirectSerialPanel);
 
   ModemIPEdit.Enabled:=not ModemListenCheckBox.Checked;
   ModemPortEdit.Enabled:=ModemListenCheckBox.Checked;
 
-  NullModemServerAddressEdit.Enabled:=NullModemClientRadioButton.Checked;
+  NullModemPanel.Enabled:=AllowLegacySerial;
+  NullModemServerAddressEdit.Enabled:=AllowLegacySerial and NullModemClientRadioButton.Checked;
 end;
 
 procedure TModernProfileEditorSerialPortFrame.GetGame(const Game: TGame);

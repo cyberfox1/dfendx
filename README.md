@@ -12,7 +12,7 @@ A D-Fend Reloaded fork and modernization effort.
 
 ## New Features
 
-### DOSBox-X, DOSBox Staging and DOSBox Pure Unleashed support
+### DOSBox-X, DOSBox Staging, DOSBox Pure Unleashed and RUST-DOS support
 
 DFendX has first level support for these modern DOSBox forks. This includes:
 

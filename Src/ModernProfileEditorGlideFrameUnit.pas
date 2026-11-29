@@ -31,6 +31,9 @@ type
     cbVoodooScale: TComboBox;
   private
     FTempGame: TGame;
+    FGetFrame: TGetFrameFunction;
+    FGlideForcedChecked: Boolean;
+    FSavedGlideEnabled: Boolean;
     FGlideEmulationConfOpt: String;
     FGlideEmulationPortConfOpt: String;
     FGlideEmulationLFBConfOpt: String;
@@ -38,12 +41,16 @@ type
     FGlideVoodooMemConfOpt: String;
     FGlideVoodooMemPureConfOpt: String;
     FGlideVoodooCardXConfOpt: String;
+    FGlideVoodooCardRustConfOpt: String;
     FGlideVoodooPerfPureConfOpt: String;
     FGlideVoodooThreadsConfOpt: String;
     FGlideVoodooBilinearConfOpt: String;
     FGlideVoodooScaleConfOpt: String;
+    FGlideVoodooScaleRustConfOpt: String;
     FGlideVoodooGammaConfOpt: String;
+    FGlideVoodooGammaRustConfOpt: String;
     function GetSelectedDosBoxKind: TDOSBoxKind;
+    function GetSelectedVideoCard: String;
     procedure GetGlideCombos(var Combos: array of TComboBox);
     procedure ApplyKindEnable;
     procedure FillEnabledComboLists;
@@ -63,7 +70,8 @@ implementation
 
 uses
   Math, VistaToolsUnit, LanguageSetupUnit, CommonHelpers, CommonTools,
-  PrgSetupUnit, GameDBHelpers, GameDBToolsHelpers, HelpConsts;
+  PrgSetupUnit, GameDBHelpers, GameDBToolsHelpers, HelpConsts,
+  ModernProfileEditorGraphicsFrameUnit;
 
 {$R *.dfm}
 
@@ -80,6 +88,9 @@ constructor TModernProfileEditorGlideFrame.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
   FTempGame := nil;
+  FGetFrame := nil;
+  FGlideForcedChecked := False;
+  FSavedGlideEnabled := False;
   if AOwner is TModernProfileEditorForm then
     FTempGame := TModernProfileEditorForm(AOwner).TempGame;
 end;
@@ -92,6 +103,24 @@ begin
     Result := FTempGame.DosBoxKind
   else
     Result := dbkUnknown;
+end;
+
+function TModernProfileEditorGlideFrame.GetSelectedVideoCard: String;
+var
+  Frame: TFrame;
+  P: Integer;
+begin
+  Result := '';
+  if Assigned(FGetFrame) then begin
+    Frame := FGetFrame(TModernProfileEditorGraphicsFrame);
+    if Frame is TModernProfileEditorGraphicsFrame then
+      Result := Trim(TModernProfileEditorGraphicsFrame(Frame).VideoCardComboBox.Text);
+  end;
+  if (Result = '') and (FTempGame <> nil) then
+    Result := Trim(FTempGame.VideoCard);
+  P := Pos('(', Result);
+  if P > 0 then
+    Result := Trim(Copy(Result, 1, P - 1));
 end;
 
 procedure TModernProfileEditorGlideFrame.GetGlideCombos(var Combos: array of TComboBox);
@@ -110,7 +139,8 @@ end;
 procedure TModernProfileEditorGlideFrame.ApplyKindEnable;
 var
   Kind: TDOSBoxKind;
-  OnAny, OnClassic, OnX, OnStagingNew, OnPure: Boolean;
+  VideoCard: String;
+  OnAny, OnClassic, OnX, OnStagingNew, OnPure, OnRust, OnRustBuiltIn3dfx: Boolean;
   OnPort, OnLFB, OnMem, OnCardOrPerf, OnThreads, OnBilinear, OnScale, OnGamma: Boolean;
 begin
   { Enable only options that exist for the selected DOSBox kind.
@@ -119,21 +149,37 @@ begin
   OnX := Kind = dbkX;
   OnStagingNew := (Kind = dbkStaging) and (FTempGame <> nil) and (not FTempGame.IsOldStaging);
   OnPure := Kind = dbkPure;
+  OnRust := Kind = dbkRust;
   OnClassic := Kind = dbkStandard;
-  OnAny := OnClassic or OnX or (Kind = dbkStaging) or OnPure;
+  OnAny := OnClassic or OnX or (Kind = dbkStaging) or OnPure or OnRust;
+
+  VideoCard := GetSelectedVideoCard;
+  OnRustBuiltIn3dfx := OnRust and (SameText(VideoCard, 'svga_voodoo3') or SameText(VideoCard, 'svga_banshee'));
 
   OnPort := OnClassic; { grport; dead on current X }
   OnLFB := OnClassic or OnX;
-  OnMem := OnX or OnStagingNew or OnPure;
-  OnCardOrPerf := OnX or OnPure; { X: voodoo_card; Pure: dosbox_pure_voodoo_perf }
+  OnMem := OnX or OnStagingNew or OnPure or (OnRust and not OnRustBuiltIn3dfx);
+  OnCardOrPerf := OnX or OnPure or OnRust; { X: voodoo_card; Pure: dosbox_pure_voodoo_perf }
   OnThreads := OnStagingNew;
-  OnBilinear := OnStagingNew;
-  OnScale := OnPure;
-  OnGamma := OnPure;
+  OnBilinear := OnStagingNew or OnRust;
+  OnScale := OnPure or OnRust;
+  OnGamma := OnPure or (OnRust and not OnRustBuiltIn3dfx);
 
-  ActivateGlideCheckBox.Enabled := OnAny;
-  GlideEmulationLabel.Enabled := OnAny;
-  GlideEmulationComboBox.Enabled := OnAny;
+  ActivateGlideCheckBox.Enabled := OnAny and not OnRustBuiltIn3dfx;
+  GlideEmulationLabel.Enabled := OnAny and not OnRustBuiltIn3dfx;
+  GlideEmulationComboBox.Enabled := OnAny and not OnRustBuiltIn3dfx;
+
+  if OnRustBuiltIn3dfx then begin
+    if not FGlideForcedChecked then begin
+      FSavedGlideEnabled := ActivateGlideCheckBox.Checked;
+      FGlideForcedChecked := True;
+    end;
+    ActivateGlideCheckBox.Checked := True;
+  end else if FGlideForcedChecked then begin
+    FGlideForcedChecked := False;
+    ActivateGlideCheckBox.Checked := FSavedGlideEnabled;
+  end else if not OnAny then
+    ActivateGlideCheckBox.Checked := False;
 
   GlideEmulationPortLabel.Enabled := OnPort;
   GlideEmulationPortComboBox.Enabled := OnPort;
@@ -181,7 +227,7 @@ begin
   end;
 
   if cbVoodooMemory.Enabled then begin
-    if Kind = dbkPure then
+    if Kind in [dbkPure, dbkRust] then
       ListSrc := FGlideVoodooMemPureConfOpt
     else
       ListSrc := FGlideVoodooMemConfOpt;
@@ -189,10 +235,11 @@ begin
   end;
 
   if cbVoodooPerf.Enabled then begin
-    if Kind = dbkPure then
-      ListSrc := FGlideVoodooPerfPureConfOpt
-    else
-      ListSrc := FGlideVoodooCardXConfOpt;
+    case Kind of
+      dbkPure: ListSrc := FGlideVoodooPerfPureConfOpt;
+      dbkRust: ListSrc := FGlideVoodooCardRustConfOpt;
+      else     ListSrc := FGlideVoodooCardXConfOpt;
+    end;
     RebuildComboFromConfOpt(cbVoodooPerf, ListSrc, '');
   end;
 
@@ -200,10 +247,20 @@ begin
     RebuildComboFromConfOpt(cbVoodooThreads, FGlideVoodooThreadsConfOpt, '');
   if cbVoodooBilinear.Enabled then
     RebuildComboFromConfOpt(cbVoodooBilinear, FGlideVoodooBilinearConfOpt, '');
-  if cbVoodooScale.Enabled then
-    RebuildComboFromConfOpt(cbVoodooScale, FGlideVoodooScaleConfOpt, '');
-  if cbVoodooGamma.Enabled then
-    RebuildComboFromConfOpt(cbVoodooGamma, FGlideVoodooGammaConfOpt, '');
+  if cbVoodooScale.Enabled then begin
+    if Kind = dbkRust then
+      ListSrc := FGlideVoodooScaleRustConfOpt
+    else
+      ListSrc := FGlideVoodooScaleConfOpt;
+    RebuildComboFromConfOpt(cbVoodooScale, ListSrc, '');
+  end;
+  if cbVoodooGamma.Enabled then begin
+    if Kind = dbkRust then
+      ListSrc := FGlideVoodooGammaRustConfOpt
+    else
+      ListSrc := FGlideVoodooGammaConfOpt;
+    RebuildComboFromConfOpt(cbVoodooGamma, ListSrc, '');
+  end;
 end;
 
 procedure TModernProfileEditorGlideFrame.ApplyGameFieldsIfUnset;
@@ -337,6 +394,7 @@ var
 begin
   InitData.OnShowFrame := ShowFrame;
   InitData.OnInvalidate := Invalidate;
+  FGetFrame := InitData.GetFrame;
 
   NoFlicker(ActivateGlideCheckBox);
   NoFlicker(GlideEmulationComboBox);
@@ -379,11 +437,14 @@ begin
   FGlideVoodooMemConfOpt := InitData.GameDB.ConfOpt.GlideVoodooMem;
   FGlideVoodooMemPureConfOpt := InitData.GameDB.ConfOpt.GlideVoodooMemPure;
   FGlideVoodooCardXConfOpt := InitData.GameDB.ConfOpt.GlideVoodooCardX;
+  FGlideVoodooCardRustConfOpt := InitData.GameDB.ConfOpt.GlideVoodooCardRust;
   FGlideVoodooPerfPureConfOpt := InitData.GameDB.ConfOpt.GlideVoodooPerfPure;
   FGlideVoodooThreadsConfOpt := InitData.GameDB.ConfOpt.GlideVoodooThreads;
   FGlideVoodooBilinearConfOpt := InitData.GameDB.ConfOpt.GlideVoodooBilinear;
   FGlideVoodooScaleConfOpt := InitData.GameDB.ConfOpt.GlideVoodooScale;
+  FGlideVoodooScaleRustConfOpt := InitData.GameDB.ConfOpt.GlideVoodooScaleRust;
   FGlideVoodooGammaConfOpt := InitData.GameDB.ConfOpt.GlideVoodooGamma;
+  FGlideVoodooGammaRustConfOpt := InitData.GameDB.ConfOpt.GlideVoodooGammaRust;
 
   LoadVoodooLogo;
 
@@ -412,6 +473,7 @@ begin
   if (FTempGame = nil) and (Owner is TModernProfileEditorForm) then
     FTempGame := TModernProfileEditorForm(Owner).TempGame;
 
+  FGlideForcedChecked := False;
   ActivateGlideCheckBox.Checked := Game.GlideEnabled;
   SetGlideCombos(False);
 end;
@@ -423,33 +485,34 @@ var
 begin
   Kind := GetSelectedDosBoxKind;
 
-  Game.GlideEnabled := ActivateGlideCheckBox.Checked;
+  if ActivateGlideCheckBox.Enabled then
+    Game.GlideEnabled := ActivateGlideCheckBox.Checked;
 
-  if GlideEmulationComboBox.ItemIndex >= 0 then begin
+  if GlideEmulationComboBox.Enabled and (GlideEmulationComboBox.ItemIndex >= 0) then begin
     S := GlideEmulationComboBox.Items[GlideEmulationComboBox.ItemIndex];
     if S = LanguageSetup.On then S := 'true';
     if S = LanguageSetup.Off then S := 'false';
     Game.GlideEmulation := S;
   end;
-  if GlideEmulationPortComboBox.ItemIndex >= 0 then
+  if GlideEmulationPortComboBox.Enabled and (GlideEmulationPortComboBox.ItemIndex >= 0) then
     Game.GlidePort := GlideEmulationPortComboBox.Items[GlideEmulationPortComboBox.ItemIndex];
-  if GlideEmulationLFBComboBox.ItemIndex >= 0 then
+  if GlideEmulationLFBComboBox.Enabled and (GlideEmulationLFBComboBox.ItemIndex >= 0) then
     Game.GlideLFB := GlideEmulationLFBComboBox.Items[GlideEmulationLFBComboBox.ItemIndex];
-  if cbVoodooMemory.ItemIndex >= 0 then
+  if cbVoodooMemory.Enabled and (cbVoodooMemory.ItemIndex >= 0) then
     Game.GlideVoodooMem := cbVoodooMemory.Items[cbVoodooMemory.ItemIndex];
-  if cbVoodooPerf.ItemIndex >= 0 then begin
+  if cbVoodooPerf.Enabled and (cbVoodooPerf.ItemIndex >= 0) then begin
     if Kind = dbkPure then
       Game.GlidePurePerf := cbVoodooPerf.Items[cbVoodooPerf.ItemIndex]
-    else if Kind = dbkX then
+    else if Kind in [dbkX, dbkRust] then
       Game.GlideVoodooCard := cbVoodooPerf.Items[cbVoodooPerf.ItemIndex];
   end;
-  if cbVoodooThreads.ItemIndex >= 0 then
+  if cbVoodooThreads.Enabled and (cbVoodooThreads.ItemIndex >= 0) then
     Game.GlideVoodooThreads := cbVoodooThreads.Items[cbVoodooThreads.ItemIndex];
-  if cbVoodooBilinear.ItemIndex >= 0 then
+  if cbVoodooBilinear.Enabled and (cbVoodooBilinear.ItemIndex >= 0) then
     Game.GlideBilinear := cbVoodooBilinear.Items[cbVoodooBilinear.ItemIndex];
-  if cbVoodooScale.ItemIndex >= 0 then
+  if cbVoodooScale.Enabled and (cbVoodooScale.ItemIndex >= 0) then
     Game.GlideVoodooScale := cbVoodooScale.Items[cbVoodooScale.ItemIndex];
-  if cbVoodooGamma.ItemIndex >= 0 then
+  if cbVoodooGamma.Enabled and (cbVoodooGamma.ItemIndex >= 0) then
     Game.GlideVoodooGamma := cbVoodooGamma.Items[cbVoodooGamma.ItemIndex];
 end;
 

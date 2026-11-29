@@ -83,7 +83,7 @@ object ModernProfileEditorSoundFrame: TModernProfileEditorSoundFrame
     end
     object PreBufferLabel: TLabel
       Left = 358
-      Top = 34
+      Top = 32
       Width = 77
       Height = 15
       Caption = 'PreBufferLabel'
@@ -126,7 +126,7 @@ object ModernProfileEditorSoundFrame: TModernProfileEditorSoundFrame
     end
     object PreBufferComboBox: TComboBox
       Left = 358
-      Top = 55
+      Top = 51
       Width = 82
       Height = 23
       TabOrder = 2

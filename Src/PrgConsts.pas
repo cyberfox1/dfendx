@@ -2,7 +2,7 @@
 interface
 
 type
-  TDOSBoxKind = (dbkNone, dbkStandard, dbkX, dbkStaging, dbkPure, dbkUnknown);
+  TDOSBoxKind = (dbkNone, dbkStandard, dbkX, dbkStaging, dbkPure, dbkRust, dbkUnknown);
   { Media extension type aliases — reserved for future use }
 
   { Staging [sdl] inactive-window behaviour (profile + UI radio). }
@@ -41,6 +41,7 @@ const
   DosBoxKindX        = 'x';
   DosBoxKindStaging  = 'staging';
   DosBoxKindPure     = 'pure';
+  DosBoxKindRust     = 'rust';
   DosBoxKindUnknown  = 'unknown';
 
   { User-facing labels (e.g. Format(SetupFormDOSBoxDetected, [...])). }
@@ -48,6 +49,7 @@ const
   DosBoxKindDisplayX        = 'DOSBox-X';
   DosBoxKindDisplayStaging  = 'DOSBox Staging';
   DosBoxKindDisplayPure     = 'DOSBox Pure';
+  DosBoxKindDisplayRust     = 'Rust-DOS';
   DosBoxKindDisplayUnknown  = 'Unknown';
 
   { DOSBox Staging shader resource subdirs (under resource parents). }
@@ -72,6 +74,8 @@ const
 
 const DosBoxFileName='DOSBOX.EXE';
       DosBoxConfFileName='DOSBOX.CONF';
+      RustDosFileName='rust-dos.exe';
+      RustDosConfFileName='rust-dos.conf';
       MakeDOSFilesystemFileName='mkdosfs.exe';
 
       ConfOptFile='ConfOpt.dat';

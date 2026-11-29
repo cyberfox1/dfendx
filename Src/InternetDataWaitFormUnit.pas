@@ -109,19 +109,35 @@ begin
 end;
 
 Function ShowDataReaderInternetWaitDialog(const AOwner : TComponent; const AThread : TDataReaderThread; const ACaption, AInfo, AError : String) : Boolean; overload;
+Var ErrMsg : String;
 begin
   ShowInternetWaitDialog(AOwner,AThread,ACaption,AInfo);
   result:=AThread.Success;
-  If not result then MessageDlg(AError,mtError,[mbOK],0);
+  If not result then begin
+    ErrMsg:=AThread.ErrorMessage;
+    If ErrMsg='' then ErrMsg:=AError;
+    MessageDlg(ErrMsg,mtError,[mbOK],0);
+  end;
 end;
 
 Function ShowDataReaderInternetWaitDialog(const AOwner : TComponent; const AThread : TList; const ACaption, AInfo, AError : String) : Boolean; overload;
 Var I : Integer;
+    ErrMsg : String;
 begin
   ShowInternetWaitDialog(AOwner,AThread,ACaption,AInfo);
   result:=True;
-  For I:=0 to AThread.Count-1 do If not TDataReaderThread(AThread[I]).Success then result:=false;
-  If not result then MessageDlg(AError,mtError,[mbOK],0);
+  ErrMsg:='';
+  For I:=0 to AThread.Count-1 do begin
+    If not TDataReaderThread(AThread[I]).Success then begin
+      result:=false;
+      If (ErrMsg='') and (TDataReaderThread(AThread[I]).ErrorMessage<>'') then
+        ErrMsg:=TDataReaderThread(AThread[I]).ErrorMessage;
+    end;
+  end;
+  If not result then begin
+    If ErrMsg='' then ErrMsg:=AError;
+    MessageDlg(ErrMsg,mtError,[mbOK],0);
+  end;
 end;
 
 Function ShowDataReaderInternetConfigWaitDialog(const AOwner : TComponent; const ADataReader : TDataReader; const AForceUpdate : Boolean; const ACaption, AInfo, AError : String) : Boolean;

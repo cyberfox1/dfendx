@@ -4,7 +4,7 @@ interface
 uses Classes;
 
 Function DownloadTextFile(const URL: String; var Lines : String; const Referer : String =''): Boolean;
-Function DownloadFileToDisk(const URL, FileName : String; const Referer : String ='') : Boolean;
+Function DownloadFileToDisk(const URL, FileName : String; out SaveError : Boolean; const Referer : String ='') : Boolean;
 
 Function EncodeName(const Name : String) : String;
 Function DecodeName(const Name : String) : String;
@@ -65,14 +65,20 @@ begin
   end;
 end;
 
-Function DownloadFileToDisk(const URL, FileName : String; const Referer : String) : Boolean;
+Function DownloadFileToDisk(const URL, FileName : String; out SaveError : Boolean; const Referer : String) : Boolean;
 Var MSt : TMemoryStream;
 begin
   result:=False;
+  SaveError:=False;
   MSt:=DownloadFile(URL,Referer); If MSt=nil then exit;
-  result:=True;
   try
-    try MSt.SaveToFile(FileName); except exit; end;
+    try
+      MSt.SaveToFile(FileName);
+      result:=True;
+    except
+      SaveError:=True;
+      exit;
+    end;
   finally
     MSt.Free;
   end;

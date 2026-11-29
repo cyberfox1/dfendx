@@ -174,7 +174,10 @@ begin
       If Trim(PrgSetup.LinuxShellScriptPreamble)<>'' then St.Add(PrgSetup.LinuxShellScriptPreamble);
 
       S:=Game.GetDBInstallPath;
-      St.Add(UnmapDrive(S+DosBoxFileName,ptDOSBox)+' -conf "'+UnmapDrive(ConfFile,ptDOSBox)+'"');
+      if Game.IsRustDOS then
+        St.Add(UnmapDrive(S+RustDosFileName,ptDOSBox)+' -c "'+UnmapDrive(ConfFile,ptDOSBox)+'"')
+      else
+        St.Add(UnmapDrive(S+DosBoxFileName,ptDOSBox)+' -conf "'+UnmapDrive(ConfFile,ptDOSBox)+'"');
       try
         St.SaveToFile(SaveDialog.FileName);
       except

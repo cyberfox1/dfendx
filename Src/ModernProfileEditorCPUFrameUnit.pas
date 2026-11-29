@@ -35,8 +35,9 @@ type
     { Private-Deklarationen }
     SaveCycles : String;
     FTempGame : TGame;
-    FCPUTypeConfOpt, FCPUTypeStagingConfOpt, FCPUTypeXConfOpt, FCPUTypePureConfOpt : String;
-    FLoadedCPUType : String;
+    FCoreConfOpt, FCoreRustConfOpt : String;
+    FCPUTypeConfOpt, FCPUTypeStagingConfOpt, FCPUTypeXConfOpt, FCPUTypePureConfOpt, FCPUTypeRustConfOpt : String;
+    FLoadedCore, FLoadedCPUType : String;
     Procedure CheckValue(Sender : TObject; var OK : Boolean);
     Procedure ApplyLists;
     Procedure ApplySSE2Enabled;
@@ -92,7 +93,9 @@ begin
   CyclesValueRadioButton.Caption:=LanguageSetup.Value;
   CyclesMaxLimitCheckBox.Caption:=LanguageSetup.GameCyclesMaxLimitValue;
 
-  St:=ValueToList(InitData.GameDB.ConfOpt.Core,';,'); try CPUCoreRadioGroup.Items.AddStrings(St); finally St.Free; end;
+  FCoreConfOpt:=InitData.GameDB.ConfOpt.Core;
+  FCoreRustConfOpt:=InitData.GameDB.ConfOpt.CoreRust;
+  St:=ValueToList(FCoreConfOpt,';,'); try CPUCoreRadioGroup.Items.AddStrings(St); finally St.Free; end;
   CPUCoreRadioGroup.ItemIndex:=0;
 
   St:=ValueToList(InitData.GameDB.ConfOpt.Cycles,';,');
@@ -131,6 +134,7 @@ begin
   FCPUTypeStagingConfOpt:=InitData.GameDB.ConfOpt.CPUTypeStaging;
   FCPUTypeXConfOpt:=InitData.GameDB.ConfOpt.CPUTypeX;
   FCPUTypePureConfOpt:=InitData.GameDB.ConfOpt.CPUTypePure;
+  FCPUTypeRustConfOpt:=InitData.GameDB.ConfOpt.CPUTypeRust;
   InitData.OnShowFrame:=ShowFrame;
   InitData.OnInvalidate:=Invalidate;
 
@@ -140,13 +144,10 @@ begin
 end;
 
 procedure TModernProfileEditorCPUFrame.SetGame(const Game: TGame; const LoadFromTemplate: Boolean);
-Var I : Integer;
-    S,T : String;
+Var S,T : String;
 begin
-  S:=Trim(ExtUpperCase(Game.Core));
-  For I:=0 to CPUCoreRadioGroup.Items.Count-1 do begin
-    If Trim(ExtUpperCase(CPUCoreRadioGroup.Items[I]))=S then begin CPUCoreRadioGroup.ItemIndex:=I; break; end;
-  end;
+  FLoadedCore:=Trim(Game.Core);
+  CPUCoreRadioGroup.ItemIndex:=-1;
 
   SaveCycles:=Game.Cycles;
   S:=Trim(ExtUpperCase(Game.Cycles));
@@ -184,16 +185,41 @@ end;
 
 procedure TModernProfileEditorCPUFrame.ApplyLists;
 Var Kind : TDOSBoxKind;
-    TypeList : String;
+    TypeList, CoreList, SavedCore : String;
+    St : TStringList;
+    I : Integer;
 begin
   Kind:=FTempGame.DosBoxKind;
   Case Kind of
     dbkStaging: TypeList:=FCPUTypeStagingConfOpt;
     dbkX:       TypeList:=FCPUTypeXConfOpt;
     dbkPure:    TypeList:=FCPUTypePureConfOpt;
+    dbkRust:    TypeList:=FCPUTypeRustConfOpt;
     else        TypeList:=FCPUTypeConfOpt;
   end;
   ReloadComboFromConfOpt(CPUTypeComboBox,TypeList,True,FLoadedCPUType);
+
+  if Kind=dbkRust then CoreList:=FCoreRustConfOpt else CoreList:=FCoreConfOpt;
+  if (CPUCoreRadioGroup.ItemIndex>=0) and (CPUCoreRadioGroup.ItemIndex<CPUCoreRadioGroup.Items.Count) then
+    SavedCore:=Trim(CPUCoreRadioGroup.Items[CPUCoreRadioGroup.ItemIndex])
+  else
+    SavedCore:='';
+  CPUCoreRadioGroup.ItemIndex:=-1;
+  CPUCoreRadioGroup.Items.Clear;
+  St:=ValueToList(CoreList,';,');
+  try
+    CPUCoreRadioGroup.Items.AddStrings(St);
+  finally
+    St.Free;
+  end;
+  if SavedCore<>'' then
+    For I:=0 to CPUCoreRadioGroup.Items.Count-1 do
+      If SameText(Trim(CPUCoreRadioGroup.Items[I]),SavedCore) then begin CPUCoreRadioGroup.ItemIndex:=I; break; end;
+  if (CPUCoreRadioGroup.ItemIndex<0) and (FLoadedCore<>'') then
+    For I:=0 to CPUCoreRadioGroup.Items.Count-1 do
+      If SameText(Trim(CPUCoreRadioGroup.Items[I]),FLoadedCore) then begin CPUCoreRadioGroup.ItemIndex:=I; break; end;
+  if (CPUCoreRadioGroup.ItemIndex<0) and (CPUCoreRadioGroup.Items.Count>0) then
+    CPUCoreRadioGroup.ItemIndex:=0;
 end;
 
 procedure TModernProfileEditorCPUFrame.ApplySSE2Enabled;
@@ -204,9 +230,18 @@ begin
 end;
 
 procedure TModernProfileEditorCPUFrame.ShowFrame(Sender: TObject);
+Var AllowCycleStep : Boolean;
 begin
   ApplyLists;
   ApplySSE2Enabled;
+  CPUCyclesChange(nil);
+  AllowCycleStep:=not FTempGame.IsRustDOS;
+  CyclesUpLabel.Enabled:=AllowCycleStep;
+  CyclesUpComboBox.Enabled:=AllowCycleStep;
+  CyclesUpEdit.Enabled:=AllowCycleStep;
+  CyclesDownLabel.Enabled:=AllowCycleStep;
+  CyclesDownComboBox.Enabled:=AllowCycleStep;
+  CyclesDownEdit.Enabled:=AllowCycleStep;
 end;
 
 procedure TModernProfileEditorCPUFrame.CPUTypeComboBoxChange(Sender: TObject);
@@ -216,6 +251,7 @@ end;
 
 procedure TModernProfileEditorCPUFrame.Invalidate(Sender: TObject);
 begin
+  CPUCoreRadioGroup.ItemIndex:=-1;
   CPUTypeComboBox.ItemIndex:=-1;
 end;
 
@@ -246,7 +282,8 @@ end;
 procedure TModernProfileEditorCPUFrame.CPUCyclesChange(Sender: TObject);
 begin
   CyclesMaxLimitCheckBox.Visible:=CyclesMaxRadioButton.Checked;
-  CyclesComboBox.Enabled:=CyclesValueRadioButton.Checked or (CyclesMaxLimitCheckBox.Visible and CyclesMaxLimitCheckBox.Checked);
+  CyclesMaxLimitCheckBox.Enabled:=not FTempGame.IsRustDOS;
+  CyclesComboBox.Enabled:=CyclesValueRadioButton.Checked or (CyclesMaxLimitCheckBox.Visible and CyclesMaxLimitCheckBox.Enabled and CyclesMaxLimitCheckBox.Checked);
 end;
 
 procedure TModernProfileEditorCPUFrame.CyclesUpComboBoxChange(Sender: TObject);
@@ -269,16 +306,19 @@ end;
 
 procedure TModernProfileEditorCPUFrame.GetGame(const Game: TGame);
 begin
-  Game.Core:=CPUCoreRadioGroup.Items[CPUCoreRadioGroup.ItemIndex];
+  If (CPUCoreRadioGroup.ItemIndex>=0) and (CPUCoreRadioGroup.ItemIndex<CPUCoreRadioGroup.Items.Count) then
+    Game.Core:=CPUCoreRadioGroup.Items[CPUCoreRadioGroup.ItemIndex];
 
   If CyclesAutoRadioButton.Checked then Game.Cycles:='auto';
   If CyclesMaxRadioButton.Checked then begin
     Game.Cycles:='max';
-    if CyclesMaxLimitCheckBox.Checked then Game.Cycles:=Game.Cycles+' limit '+CyclesComboBox.Text;
+    if CyclesMaxLimitCheckBox.Enabled and CyclesMaxLimitCheckBox.Checked then Game.Cycles:=Game.Cycles+' limit '+CyclesComboBox.Text;
   end;
   If CyclesValueRadioButton.Checked then Game.Cycles:=CyclesComboBox.Text;
-  Game.CyclesUp:=Min(30000,Max(1,CyclesUpEdit.Value));
-  Game.CyclesDown:=Min(30000,Max(1,CyclesDownEdit.Value));
+  If CyclesUpEdit.Enabled then
+    Game.CyclesUp:=Min(30000,Max(1,CyclesUpEdit.Value));
+  If CyclesDownEdit.Enabled then
+    Game.CyclesDown:=Min(30000,Max(1,CyclesDownEdit.Value));
 
   If CPUTypeComboBox.ItemIndex>=0 then
     Game.CPUType:=CPUTypeComboBox.Text;
