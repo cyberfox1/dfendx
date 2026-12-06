@@ -108,6 +108,9 @@ const ID_Index=1;
       ID_ProfileEditSoundInnova=2127;
       ID_ProfileEditImageQuality=2128;
       ID_ProfileEditVideo=2129;
+      ID_ProfileEditWindowsSettings=2130;
+      ID_ProfileEditMiscSettings=2131;
+      ID_ProfileEditGlide=2132;
 
       ID_ExtrasManageIcons=3001;
       ID_ExtrasViewHistory=3002;

@@ -11,6 +11,44 @@ implementation
 
 uses SysUtils, PrgSetupUnit, PrgConsts, CommonHelpers, CommonTools, DosBoxHelpers, MIDITools;
 
+Function RustDosWin32LocaleFromKeyboardLayout(const Layout: String): String;
+Var L: String;
+begin
+  Result:='';
+  L:=Trim(ExtLowerCase(Layout));
+  If (L='') or (L='default') or (L='none') then exit;
+  If (L='us') or (L='ux') or (L='dv') or (L='lh') or (L='rh') then Result:='en-US'
+  else If (L='uk') or (L='uk168') then Result:='en-GB'
+  else If (L='de') or (L='gr') or (L='de453') or (L='sd') then Result:='de-DE'
+  else If (L='fr') or (L='fr120') or (L='sf') or (L='be') or (L='cf501') then Result:='fr-FR'
+  else If (L='es') or (L='sp') or (L='la') then Result:='es-ES'
+  else If (L='it') or (L='it142') then Result:='it-IT'
+  else If L='nl' then Result:='nl-NL'
+  else If (L='pt') or (L='po') then Result:='pt-PT'
+  else If (L='br') or (L='br274') then Result:='pt-BR'
+  else If L='dk' then Result:='da-DK'
+  else If L='no' then Result:='nb-NO'
+  else If (L='sv') or (L='se') then Result:='sv-SE'
+  else If (L='fi') or (L='su') then Result:='fi-FI'
+  else If (L='pl') or (L='pl214') then Result:='pl-PL'
+  else If (L='cz') or (L='cz243') then Result:='cs-CZ'
+  else If L='sk' then Result:='sk-SK'
+  else If (L='hu') or (L='hu208') then Result:='hu-HU'
+  else If L='hr' then Result:='hr-HR'
+  else If L='si' then Result:='sl-SI'
+  else If (L='ro') or (L='ro446') then Result:='ro-RO'
+  else If (L='sr') or (L='sr450') then Result:='sr-Latn-YU'
+  else If (L='ru') or (L='ru443') then Result:='ru-RU'
+  else If (L='ua') or (L='ua465') then Result:='uk-UA'
+  else If L='by' then Result:='be-BY'
+  else If (L='bg') or (L='bg241') then Result:='bg-BG'
+  else If (L='gk') or (L='gk220') or (L='gk459') then Result:='el-GR'
+  else If (L='tr') or (L='tr440') then Result:='tr-TR'
+  else If L='ee' then Result:='et-EE'
+  else If (L='lt') or (L='lt210') or (L='lt211') or (L='lt221') or (L='lt456') then Result:='lt-LT'
+  else If (L='lv') or (L='lv455') then Result:='lv-LV';
+end;
+
 Procedure GenerateEmulatorSection(const Game: TGame; const Dest: TStrings; const DOSBoxNr: Integer; const BuildForArchivePackage: Boolean);
 Var S, T, CapturePath: String;
     Sens: Double;
@@ -19,24 +57,46 @@ Var S, T, CapturePath: String;
 begin
   Dest.Add('[emulator]');
   Dest.Add('version_check=never');
+  Dest.Add('mouse_menu_hold=false');
   S:=Trim(Game.VideoCard);
   If S<>'' then Dest.Add('machine='+S);
   S:=Trim(Game.VideoComposite);
   If (S<>'') and not SameText(S,'default') then Dest.Add('composite='+S);
+  S:=Trim(Game.CompositeEra);
+  If S<>'' then Dest.Add('composite_era='+S);
+  S:=Trim(Game.Monochrome);
+  If S<>'' then Dest.Add('monochrome='+S);
+  S:=Trim(Game.MonitorEffects);
+  If S<>'' then Dest.Add('monitor_effects='+S);
+  S:=Trim(Game.CrtCurvature);
+  If S<>'' then Dest.Add('crt_curvature='+S);
+  S:=Trim(Game.CrtGlow);
+  If S<>'' then Dest.Add('crt_glow='+S);
+  If Game.RecordShader then Dest.Add('record_shader=true');
   S:=Trim(Game.Core);
   If S<>'' then Dest.Add('core='+S);
   S:=Trim(Game.CPUType);
   If (S<>'') and not SameText(S,'auto') then Dest.Add('cpu='+S);
+  S:=Trim(Game.FPU);
+  If (S<>'') and not SameText(S,'default') then Dest.Add('fpu='+ExtLowerCase(S));
+  S:=Trim(Game.BIOSPost);
+  If S<>'' then Dest.Add('post='+ExtLowerCase(S));
   S:=Trim(Game.Cycles);
   If Copy(ExtLowerCase(S),1,4)='max ' then S:='max';
   If S<>'' then Dest.Add('cycles='+S);
+  If SameText(S,'auto') then begin
+    S:=Trim(Game.AutoFPS);
+    If S<>'' then Dest.Add('auto_fps='+ExtLowerCase(S));
+  end;
   Dest.Add('memsize='+IntToStr(Game.Memory));
   Dest.Add('ems='+BoolToStr(Game.EMS));
   Dest.Add('umb='+BoolToStr(Game.UMB));
+  Dest.Add('dpmi='+BoolToStr(Game.DPMI));
   If Game.LoadFix then Dest.Add('dos_high=false');
   S:=Trim(Game.ReportedDOSVersion);
   If (S<>'') and not SameText(S,'default') and not SameText(S,'auto') then
     Dest.Add('dos_version='+S);
+  Dest.Add('ansi_sys='+BoolToStr(Game.AnsiSys));
 
   T:=Trim(Game.KeyboardLayout);
   If (T='') or SameText(T,'default') then begin
@@ -52,6 +112,39 @@ begin
   end;
   If (T<>'') and not SameText(T,'default') and not SameText(T,'none') then
     Dest.Add('keyboard_layout='+ExtLowerCase(T));
+
+  If Game.Win32 then begin
+    Dest.Add('win32=true');
+    S:=Trim(Game.Win32Version);
+    If S<>'' then Dest.Add('win32_version='+ExtLowerCase(S));
+    S:=Trim(Game.Win32Depth);
+    If S<>'' then Dest.Add('win32_depth='+ExtLowerCase(S));
+    S:=Trim(Game.Win32Desktop);
+    If S<>'' then Dest.Add('win32_desktop='+ExtLowerCase(S));
+    S:=Trim(Game.Win32Shims);
+    If S<>'' then Dest.Add('win32_shims='+ExtLowerCase(S));
+    S:=Trim(Game.Win32DLLs);
+    If S<>'' then begin
+      S:=MakeAbsPath(S,PrgSetup.BaseDir);
+      If BuildForArchivePackage then S:=MakeRelPath(S,PrgDataDir);
+      Dest.Add('win32_dlls='+S);
+      S:=Trim(Game.Win32DLLsReplace);
+      If S<>'' then Dest.Add('win32_dlls_replace='+S);
+    end;
+    S:=Trim(Game.Win32Fonts);
+    If SameText(S,'custom') then begin
+      S:=Trim(Game.Win32FontsDir);
+      If S<>'' then begin
+        S:=MakeAbsPath(S,PrgSetup.BaseDir);
+        If BuildForArchivePackage then S:=MakeRelPath(S,PrgDataDir);
+        Dest.Add('win32_fonts='+S);
+      end;
+    end else If S<>'' then
+      Dest.Add('win32_fonts='+ExtLowerCase(S));
+    S:=RustDosWin32LocaleFromKeyboardLayout(T);
+    If S<>'' then Dest.Add('win32_locale='+S);
+  end else
+    Dest.Add('win32=false');
 
   Dest.Add('fullscreen='+BoolToStr(Game.StartFullscreen));
   S:=Trim(Game.WindowResolution);
@@ -85,6 +178,8 @@ begin
 
   If Game.isGlideEnabled and not BuiltIn3dfx then begin
     Dest.Add('voodoo=true');
+    S:=Trim(Game.GlideVoodooModel);
+    If (S<>'') and (S<>'-1') then Dest.Add('voodoo_model='+ExtLowerCase(S));
     S:=Trim(Game.GlideVoodooMem);
     If (S<>'') and (S<>'-1') then Dest.Add('voodoo_memory='+S);
     S:=Trim(Game.GlideVoodooGamma);
@@ -92,7 +187,10 @@ begin
   end else
     Dest.Add('voodoo=false');
 
-  If Game.isGlideEnabled or BuiltIn3dfx or IsToadForce then begin
+  If IsToadForce then begin
+    S:=Trim(Game.ToadForceRenderer);
+    If S<>'' then Dest.Add('renderer='+ExtLowerCase(S));
+  end else If Game.isGlideEnabled or BuiltIn3dfx then begin
     S:=Trim(Game.GlideVoodooCard);
     If (S<>'') and (S<>'-1') and not SameText(S,'false') then Dest.Add('renderer='+ExtLowerCase(S));
   end;
@@ -105,12 +203,59 @@ begin
       Dest.Add('voodoo_texture_sampling=default');
     S:=Trim(Game.GlideVoodooScale);
     If (S<>'') and (S<>'-1') then Dest.Add('voodoo_scale='+S);
+    S:=Trim(Game.GlideVoodooMSAA);
+    If (S<>'') and (S<>'-1') then Dest.Add('voodoo_msaa='+ExtLowerCase(S));
+    S:=Trim(Game.GlideVoodooAnisotropy);
+    If (S<>'') and (S<>'-1') then Dest.Add('voodoo_anisotropy='+ExtLowerCase(S));
+    S:=Trim(Game.GlideVoodooDither);
+    If (S<>'') and (S<>'-1') then Dest.Add('voodoo_dither='+ExtLowerCase(S));
+    S:=Trim(Game.GlideVoodooScaleShader);
+    If (S<>'') and (S<>'-1') then Dest.Add('voodoo_scale_shader='+ExtLowerCase(S));
+    S:=Trim(Game.GlideVoodooReadback);
+    If (S<>'') and (S<>'-1') then Dest.Add('voodoo_readback='+ExtLowerCase(S));
   end;
+
+  If Game.PowerVREnabled then begin
+    S:=Trim(Game.PowerVRModel);
+    If S<>'' then Dest.Add('powervr='+ExtLowerCase(S));
+    S:=Trim(Game.PowerVRFilter);
+    If S<>'' then Dest.Add('powervr_filter='+ExtLowerCase(S));
+  end else
+    Dest.Add('powervr=off');
+
+  S:=Trim(Game.VeriteRisc);
+  If S<>'' then Dest.Add('verite_risc='+ExtLowerCase(S));
+  S:=Trim(Game.VeriteMhz);
+  If S<>'' then Dest.Add('verite_mhz='+S);
+  S:=Trim(Game.VeriteRom);
+  If S<>'' then Dest.Add('verite_rom='+MakeAbsPath(S,PrgSetup.BaseDir));
+
+  S:=Trim(Game.ToadForceMemory);
+  If S<>'' then Dest.Add('toadforce_memory='+S);
+  S:=Trim(Game.ToadForceGamma);
+  If S<>'' then Dest.Add('toadforce_gamma='+ExtLowerCase(S));
+  S:=Trim(Game.ToadForceIdentity);
+  If S<>'' then Dest.Add('toadforce_identity='+ExtLowerCase(S));
 
   S:=Trim(Game.HardDiskSpeed);
   If S<>'' then Dest.Add('hard_disk_speed='+ExtLowerCase(S));
   S:=Trim(Game.FloppyDiskSpeed);
   If S<>'' then Dest.Add('floppy_disk_speed='+ExtLowerCase(S));
+
+  S:=Trim(Game.GameFixes);
+  If SameText(S,'None') then
+    Dest.Add('game_fixes=false')
+  else If SameText(S,'All') then
+    Dest.Add('game_fixes=true')
+  else If SameText(S,'Select Off') then begin
+    Dest.Add('game_fixes=true');
+    T:=Trim(Game.GameFixesOff);
+    If T<>'' then Dest.Add('game_fixes_off='+T);
+  end;
+
+  Dest.Add('rewind='+BoolToStr(Game.Rewind));
+  If Game.Rewind and (Trim(Game.RewindMemory)<>'') then
+    Dest.Add('rewind_memory='+Trim(Game.RewindMemory));
 
   CapturePath:=UnmapDrive(MakeAbsPath(Game.CaptureFolder,PrgSetup.BaseDir),ptScreenshot);
   If BuildForArchivePackage then CapturePath:=MakeRelPath(CapturePath,PrgDataDir);
@@ -130,9 +275,10 @@ begin
   Dest.Add('dma='+IntToStr(Game.SBDMA));
   Dest.Add('hdma='+IntToStr(Game.SBHDMA));
   S:=Trim(Game.SBOplMode);
-  If SameText(S,'opl3gold') then
-    Dest.Add('adlibgold=true')
-  else If S<>'' then
+  If SameText(S,'opl3gold') then begin
+    Dest.Add('adlibgold=true');
+    Dest.Add('adlibgoldsurround='+BoolToStr(Game.SBAdlibGoldSurround));
+  end else If S<>'' then
     Dest.Add('opl='+S);
   Dest.Add('cms='+BoolToStr(Game.SBCMS));
   If SameText(Trim(Game.SBType),'awe32') then begin
@@ -150,6 +296,9 @@ begin
     Dest.Add('gusdma='+IntToStr(Game.GUSDMA));
     S:=Trim(Game.GUSUltraDir);
     If S<>'' then Dest.Add('ultradir='+S);
+    S:=Trim(Game.GUSDrive);
+    If SameText(S,'off') then Dest.Add('gusdrive=none')
+    else If S<>'' then Dest.Add('gusdrive='+ExtLowerCase(S));
   end;
 
   MidiDev:=Trim(ExtLowerCase(Game.MIDIDevice));
@@ -184,11 +333,10 @@ begin
 
   S:=Trim(Game.SpeakerTandy);
   If S<>'' then Dest.Add('tandy='+ExtLowerCase(S));
+  Dest.Add('pit2_gate_at_start='+BoolToStr(Game.Pit2GateAtStart));
   S:=Trim(Game.SpeakerLptDac);
   If S<>'' then
     Dest.Add('lpt_dac='+ExtLowerCase(S))
-  else If Game.SpeakerDisney then
-    Dest.Add('lpt_dac=disney')
   else
     Dest.Add('lpt_dac=none');
 
@@ -231,8 +379,10 @@ begin
     Dest.Add('sb_coupling=off');
   S:=Trim(Game.MixerReverb);
   If S<>'' then Dest.Add('reverb='+ExtLowerCase(S));
+  If (S<>'') and (Trim(Game.MixerReverbMix)<>'') then Dest.Add('reverb_mix='+Trim(Game.MixerReverbMix));
   S:=Trim(Game.MixerChorus);
   If S<>'' then Dest.Add('chorus='+ExtLowerCase(S));
+  If (S<>'') and (Trim(Game.MixerChorusMix)<>'') then Dest.Add('chorus_mix='+Trim(Game.MixerChorusMix));
 end;
 
 Procedure GenerateJoystickSection(const Game: TGame; const Dest: TStrings);
@@ -242,6 +392,8 @@ begin
   Dest.Add('[joystick]');
   S:=Trim(Game.JoystickType);
   If S<>'' then Dest.Add('joysticktype='+ExtLowerCase(S));
+  S:=Trim(Game.JoystickDeadzone);
+  If S<>'' then Dest.Add('deadzone='+S);
 end;
 
 Procedure GenerateNetworkSection(const Game: TGame; const Dest: TStrings);
@@ -263,7 +415,7 @@ begin
 end;
 
 Procedure GenerateSerialSection(const Game: TGame; const Dest: TStrings);
-Var ModemListen: String;
+Var ModemListen, S: String;
 
   Procedure EmitPort(const PortNum: Integer; const RawVal: String);
   Var S, Tok, Dev, Key, Val: String;
@@ -321,6 +473,12 @@ begin
   EmitPort(3,Game.Serial3);
   EmitPort(4,Game.Serial4);
   If ModemListen<>'' then Dest.Add('modemlisten='+ModemListen);
+  S:=Trim(Game.MouseDriverModel);
+  If SameText(S,'2button') then Dest.Add('mousetype=microsoft')
+  else If SameText(S,'3button') or SameText(S,'wheel') then Dest.Add('mousetype=logitech');
+  S:=Trim(Game.SerialUART);
+  If S<>'' then Dest.Add('uart='+ExtLowerCase(S));
+  If Game.SerialModemTelnet then Dest.Add('modemtelnet=on') else Dest.Add('modemtelnet=off');
 end;
 
 Procedure GeneratePrinterSection(const Game: TGame; const Dest: TStrings; const BuildForArchivePackage: Boolean);

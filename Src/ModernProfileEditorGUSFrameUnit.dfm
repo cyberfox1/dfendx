@@ -2,11 +2,11 @@ object ModernProfileEditorGUSFrame: TModernProfileEditorGUSFrame
   Left = 0
   Top = 0
   Width = 621
-  Height = 489
+  Height = 538
   TabOrder = 0
   DesignSize = (
     621
-    489)
+    538)
   object AddressLabel: TLabel
     Left = 24
     Top = 64
@@ -62,6 +62,13 @@ object ModernProfileEditorGUSFrame: TModernProfileEditorGUSFrame
     Width = 104
     Height = 15
     Caption = 'MasterVolumeLabel'
+  end
+  object lblGUSDrive: TLabel
+    Left = 23
+    Top = 430
+    Width = 52
+    Height = 15
+    Caption = 'GUS Drive'
   end
   object ActivateGUSCheckBox: TCheckBox
     Left = 24
@@ -155,5 +162,14 @@ object ModernProfileEditorGUSFrame: TModernProfileEditorGUSFrame
     Anchors = [akLeft, akTop, akRight]
     Caption = 'UseMixerCheckBox'
     TabOrder = 10
+  end
+  object cbGUSDrive: TComboBox
+    Left = 23
+    Top = 451
+    Width = 81
+    Height = 23
+    Style = csDropDownList
+    DropDownCount = 4
+    TabOrder = 11
   end
 end

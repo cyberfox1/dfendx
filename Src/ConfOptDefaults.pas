@@ -227,6 +227,30 @@ Const DefaultValuesResolutionFullscreen='original,320x200,320x240,640x400,640x43
       DefaultValueDosRateRust='auto,off,30,50,60,70,72,75,90,100,120,144,165,240';
       DefaultValuesCrossfeedRust='off,light,normal,strong';
       DefaultValuesResolutionWindowRust='1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16';
+      DefaultValuesWin32VersionRust='95,98,98se';
+      DefaultValuesWin32DepthRust='auto,8,16,24,32';
+      DefaultValuesWin32DesktopRust='640x480,800x600,1024x768';
+      DefaultValuesWin32ShimsRust='none,win31,win32s';
+      DefaultValuesGlideVoodooModelRust='voodoo1,voodoo2';
+      DefaultValuesGlideVoodooMSAARust='off,2,4,8';
+      DefaultValuesGlideVoodooAnisotropyRust='off,2,4,8,16';
+      DefaultValuesGlideVoodooDitherRust='true,false';
+      DefaultValuesGlideVoodooScaleShaderRust='true,false';
+      DefaultValuesGlideVoodooReadbackRust='gpu,exact';
+      DefaultValuesPowerVRModelRust='pcx1,pcx2';
+      DefaultValuesPowerVRFilterRust='auto,point,bilinear';
+      DefaultValuesCompositeEraRust='old,new';
+      DefaultValuesMonochromeRust='off,white,amber,green';
+      DefaultValuesMonitorEffectsRust='off,picture,sound,on';
+      DefaultValuesFPURust='default,exact,fast';
+      DefaultValuesBIOSPostRust='off,quick,full';
+      DefaultValuesGameFixesRust='None,All,Select Off';
+      DefaultValuesSerialUARTRust='16550,8250';
+      DefaultValuesVeriteRiscRust='lle,hle';
+      DefaultValuesToadForceMemRust='32,64,128';
+      DefaultValuesToadForceRendererRust='auto,opengl,software';
+      DefaultValuesToadForceIdentityRust='geforce4_mx,toadforce';
+      DefaultValuesWin32FontsRust='auto,liberation,custom';
 
 implementation
 end.

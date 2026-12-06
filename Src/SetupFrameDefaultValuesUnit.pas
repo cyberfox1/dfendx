@@ -232,6 +232,11 @@ begin
   AddString(P1+S4+LanguageSetup.GameNE2000Interrupt+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.NE2000IRQRust);
   AddString(P1+LanguageSetup.GamePrinterOutputFormat,GameDB.ConfOpt.PrinterOutputFormat);
   AddString(P1+LanguageSetup.GamePrinterOutputFormat+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.PrinterOutputFormatRust);
+  AddString(P1+LanguageSetup.ProfileEditorWindowsVersion+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.Win32VersionRust);
+  AddString(P1+LanguageSetup.ProfileEditorWindowsDepth+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.Win32DepthRust);
+  AddString(P1+LanguageSetup.ProfileEditorWindowsDesktop+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.Win32DesktopRust);
+  AddString(P1+LanguageSetup.ProfileEditorWindowsShims+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.Win32ShimsRust);
+  AddString(P1+LanguageSetup.ProfileEditorWindowsFonts+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.Win32FontsRust);
 
   AddString(P2+LanguageSetup.ProfileEditorScummVMPlatform,GameDB.ConfOpt.ScummVMPlatform);
   AddString(P2+LanguageSetup.ProfileEditorScummVMLanguageLong,GameDB.ConfOpt.ScummVMLanguages);
@@ -405,6 +410,11 @@ begin
   GameDB.ConfOpt.NE2000IRQRust:=GetString;
   GameDB.ConfOpt.PrinterOutputFormat:=GetString;
   GameDB.ConfOpt.PrinterOutputFormatRust:=GetString;
+  GameDB.ConfOpt.Win32VersionRust:=GetString;
+  GameDB.ConfOpt.Win32DepthRust:=GetString;
+  GameDB.ConfOpt.Win32DesktopRust:=GetString;
+  GameDB.ConfOpt.Win32ShimsRust:=GetString;
+  GameDB.ConfOpt.Win32FontsRust:=GetString;
 
   GameDB.ConfOpt.ScummVMPlatform:=GetString;
   GameDB.ConfOpt.ScummVMLanguages:=GetString;
@@ -594,6 +604,11 @@ begin
   Work(DefaultValuesNE2000IRQRust);
   Work(DefaultValuesPrinterOutputFormat);
   Work(DefaultValuesPrinterOutputFormatRust);
+  Work(DefaultValuesWin32VersionRust);
+  Work(DefaultValuesWin32DepthRust);
+  Work(DefaultValuesWin32DesktopRust);
+  Work(DefaultValuesWin32ShimsRust);
+  Work(DefaultValuesWin32FontsRust);
 
   Work(DefaultValuesScummVMPlatform);
   Work(DefaultValuesScummVMLanguages);

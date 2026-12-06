@@ -4,12 +4,14 @@ interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms, 
-  Dialogs, StdCtrls, GameDBUnit, ModernProfileEditorFormUnit;
+  Dialogs, StdCtrls, Spin, GameDBUnit, ModernProfileEditorFormUnit;
 
 type
   TModernProfileEditorJoystickFrame = class(TFrame, IModernProfileEditorFrame)
     TypeLabel: TLabel;
     TypeComboBox: TComboBox;
+    DeadzoneLabel: TLabel;
+    DeadzoneEdit: TSpinEdit;
     TimedCheckBox: TCheckBox;
     AutofireCheckBox: TCheckBox;
     Swap34CheckBox: TCheckBox;
@@ -32,7 +34,7 @@ type
 
 implementation
 
-uses VistaToolsUnit, LanguageSetupUnit, CommonHelpers, HelpConsts;
+uses Math, VistaToolsUnit, LanguageSetupUnit, CommonHelpers, HelpConsts;
 
 {$R *.dfm}
 
@@ -57,6 +59,8 @@ begin
   Swap34CheckBox.Enabled:=AllowLegacyOptions;
   WrapCheckBox.Enabled:=AllowLegacyOptions;
   WrapInfoLabel.Enabled:=AllowLegacyOptions;
+  DeadzoneLabel.Enabled:=FTempGame.IsRustDOS;
+  DeadzoneEdit.Enabled:=FTempGame.IsRustDOS;
 end;
 
 procedure TModernProfileEditorJoystickFrame.Invalidate(Sender: TObject);
@@ -67,6 +71,7 @@ end;
 procedure TModernProfileEditorJoystickFrame.InitGUI(var InitData : TModernProfileEditorInitData);
 begin
   NoFlicker(TypeComboBox);
+  NoFlicker(DeadzoneEdit);
   NoFlicker(TimedCheckBox);
   NoFlicker(AutofireCheckBox);
   NoFlicker(Swap34CheckBox);
@@ -78,6 +83,7 @@ begin
   InitData.OnInvalidate:=Invalidate;
 
   TypeLabel.Caption:=LanguageSetup.ProfileEditorSoundJoystickType;
+  DeadzoneLabel.Caption:=LanguageSetup.ProfileEditorSoundJoystickDeadzone;
   RebuildComboFromConfOpt(TypeComboBox,FJoysticksConfOpt,'');
   TimedCheckBox.Caption:=LanguageSetup.ProfileEditorSoundJoystickTimed;
   AutofireCheckBox.Caption:=LanguageSetup.ProfileEditorSoundJoystickAutoFire;
@@ -91,23 +97,35 @@ begin
 end;
 
 procedure TModernProfileEditorJoystickFrame.SetGame(const Game: TGame; const LoadFromTemplate: Boolean);
+Var I : Integer;
 begin
   FLoadedJoystickType:=Trim(Game.JoystickType);
   TimedCheckBox.Checked:=Game.JoystickTimed;
   AutofireCheckBox.Checked:=Game.JoystickAutoFire;
   Swap34CheckBox.Checked:=Game.JoystickSwap34;
   WrapCheckBox.Checked:=Game.JoystickButtonwrap;
+  If TryStrToInt(Trim(Game.JoystickDeadzone),I) and (I>=DeadzoneEdit.MinValue) and (I<=DeadzoneEdit.MaxValue) then
+    DeadzoneEdit.Value:=I
+  else
+    DeadzoneEdit.Text:='';
   ShowFrame(nil);
 end;
 
 procedure TModernProfileEditorJoystickFrame.GetGame(const Game: TGame);
+Var I : Integer;
 begin
   If TypeComboBox.ItemIndex>=0 then
     Game.JoystickType:=TypeComboBox.Text;
-  Game.JoystickTimed:=TimedCheckBox.Checked;
-  Game.JoystickAutoFire:=AutofireCheckBox.Checked;
-  Game.JoystickSwap34:=Swap34CheckBox.Checked;
-  Game.JoystickButtonwrap:=WrapCheckBox.Checked;
+  If TimedCheckBox.Enabled then
+    Game.JoystickTimed:=TimedCheckBox.Checked;
+  If AutofireCheckBox.Enabled then
+    Game.JoystickAutoFire:=AutofireCheckBox.Checked;
+  If Swap34CheckBox.Enabled then
+    Game.JoystickSwap34:=Swap34CheckBox.Checked;
+  If WrapCheckBox.Enabled then
+    Game.JoystickButtonwrap:=WrapCheckBox.Checked;
+  If DeadzoneEdit.Enabled and TryStrToInt(Trim(DeadzoneEdit.Text),I) and (I>=DeadzoneEdit.MinValue) and (I<=DeadzoneEdit.MaxValue) then
+    Game.JoystickDeadzone:=IntToStr(I);
 end;
 
 end.

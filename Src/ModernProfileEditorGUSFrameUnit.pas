@@ -27,13 +27,15 @@ type
     MasterVolumeLabel: TLabel;
     MasterVolumeComboBox: TComboBox;
     UseMixerCheckBox: TCheckBox;
+    cbGUSDrive: TComboBox;
+    lblGUSDrive: TLabel;
   private
     { Private-Deklarationen }
     FTempGame : TGame;
     FGUSBaseConfOpt, FGUSBaseRustConfOpt, FGUSIRQConfOpt, FGUSIRQRustConfOpt, FGUSDMAConfOpt, FGUSDMARustConfOpt : String;
     FGUSFilterStagingConfOpt, FGUSMemSizeXConfOpt, FGUSTypeXConfOpt, FGUSMasterVolumeXConfOpt : String;
     FLoadedGUSBase, FLoadedGUSIRQ, FLoadedGUSDMA : String;
-    FLoadedGUSFilter, FLoadedGUSType, FLoadedGUSMemSize, FLoadedGUSMasterVolume : String;
+    FLoadedGUSFilter, FLoadedGUSType, FLoadedGUSMemSize, FLoadedGUSMasterVolume, FLoadedGUSDrive : String;
     Procedure ApplyVisibility;
     Procedure ApplyEnabled;
     Procedure ShowFrame(Sender : TObject);
@@ -82,12 +84,15 @@ begin
   MasterVolumeLabel.Enabled:=DBX;
   MasterVolumeComboBox.Enabled:=DBX;
   UseMixerCheckBox.Enabled:=DBX;
+  cbGUSDrive.Enabled:=FTempGame.IsRustDOS;
+  lblGUSDrive.Enabled:=FTempGame.IsRustDOS;
   If not Staging then SetComboNoSelect(FilterComboBox);
   If not DBX then begin
     SetComboNoSelect(TypeComboBox);
     SetComboNoSelect(MemSizeComboBox);
     SetComboNoSelect(MasterVolumeComboBox);
   end;
+  If not FTempGame.IsRustDOS then SetComboNoSelect(cbGUSDrive);
 end;
 
 procedure TModernProfileEditorGUSFrame.ShowFrame(Sender: TObject);
@@ -118,10 +123,12 @@ begin
   TypeComboBox.ItemIndex:=-1;
   MemSizeComboBox.ItemIndex:=-1;
   MasterVolumeComboBox.ItemIndex:=-1;
+  cbGUSDrive.ItemIndex:=-1;
 end;
 
 procedure TModernProfileEditorGUSFrame.InitGUI(var InitData : TModernProfileEditorInitData);
 Var St : TStringList;
+    C : Char;
 begin
   InitData.OnShowFrame:=ShowFrame;
   InitData.OnInvalidate:=Invalidate;
@@ -137,6 +144,7 @@ begin
   NoFlicker(MemSizeComboBox);
   NoFlicker(MasterVolumeComboBox);
   NoFlicker(UseMixerCheckBox);
+  NoFlicker(cbGUSDrive);
 
   FGUSBaseConfOpt:=InitData.GameDB.ConfOpt.GUSBase;
   FGUSBaseRustConfOpt:=InitData.GameDB.ConfOpt.GUSBaseRust;
@@ -168,6 +176,17 @@ begin
   MemSizeLabel.Caption:=LanguageSetup.ProfileEditorSoundGUSMemSize;
   MasterVolumeLabel.Caption:=LanguageSetup.ProfileEditorSoundGUSMasterVolume;
   UseMixerCheckBox.Caption:=LanguageSetup.ProfileEditorSoundGUSUseMixer;
+  lblGUSDrive.Caption:=LanguageSetup.ProfileEditorSoundGUSDrive;
+  cbGUSDrive.Items.BeginUpdate;
+  try
+    cbGUSDrive.Items.Capacity:=24;
+    cbGUSDrive.Items.Add('Off');
+    For C:='A' to 'Y' do
+      If not (C in ['A'..'D','Z']) then
+        cbGUSDrive.Items.Add(C);
+  finally
+    cbGUSDrive.Items.EndUpdate;
+  end;
 
   AddDefaultValueHint(AddressComboBox);
   AddDefaultValueHint(SampleRateComboBox);
@@ -177,6 +196,7 @@ begin
   AddDefaultValueHint(TypeComboBox);
   AddDefaultValueHint(MemSizeComboBox);
   AddDefaultValueHint(MasterVolumeComboBox);
+  AddDefaultValueHint(cbGUSDrive);
 
   HelpContext:=ID_ProfileEditSoundGUS;
 end;
@@ -211,6 +231,11 @@ begin
   FLoadedGUSMemSize:=Trim(Game.GUSMemSize);
   FLoadedGUSMasterVolume:=Game.GUSMasterVolume;
   UseMixerCheckBox.Checked:=Game.GUSMixer;
+  FLoadedGUSDrive:=Trim(Game.GUSDrive);
+  If FLoadedGUSDrive<>'' then
+    SelectComboValue(cbGUSDrive,FLoadedGUSDrive)
+  else
+    cbGUSDrive.ItemIndex:=-1;
   ShowFrame(nil);
 end;
 
@@ -237,6 +262,8 @@ begin
       Game.GUSMasterVolume:=Trim(MasterVolumeComboBox.Text);
     Game.GUSMixer:=UseMixerCheckBox.Checked;
   end;
+  If cbGUSDrive.Enabled and (cbGUSDrive.ItemIndex>=0) then
+    Game.GUSDrive:=cbGUSDrive.Text;
 end;
 
 end.

@@ -20,6 +20,7 @@ type
     IntegerScalingLabel: TLabel;
     IntegerScalingComboBox: TComboBox;
     ImageAdjustmentsCheckBox: TCheckBox;
+    RecordShaderCheckBox: TCheckBox;
     ImageAdjustmentsGroupBox: TGroupBox;
     BrightnessLabel: TLabel;
     BrightnessEdit: TSpinEdit;
@@ -31,6 +32,16 @@ type
     ColorTemperatureComboBox: TComboBox;
     CompositeComboBox: TComboBox;
     CompositeLabel: TLabel;
+    CompositeEraLabel: TLabel;
+    CompositeEraComboBox: TComboBox;
+    MonochromeLabel: TLabel;
+    MonochromeComboBox: TComboBox;
+    MonitorEffectsLabel: TLabel;
+    MonitorEffectsComboBox: TComboBox;
+    CrtCurvatureLabel: TLabel;
+    CrtCurvatureEdit: TSpinEdit;
+    CrtGlowLabel: TLabel;
+    CrtGlowEdit: TSpinEdit;
     procedure ImageAdjustmentsCheckBoxClick(Sender: TObject);
   private
     FTempGame: TGame;
@@ -40,6 +51,19 @@ type
     FColorSpaceConfOpt: String;
     FIntegerScalingConfOpt: String;
     FColorTemperatureConfOpt: String;
+    FCompositeEraConfOpt: String;
+    FMonochromeConfOpt: String;
+    FMonitorEffectsConfOpt: String;
+    FLoadedDeinterlacing: String;
+    FLoadedDedithering: String;
+    FLoadedCrtColorProfile: String;
+    FLoadedColorSpace: String;
+    FLoadedIntegerScaling: String;
+    FLoadedColorTemperature: String;
+    FLoadedVideoComposite: String;
+    FLoadedCompositeEra: String;
+    FLoadedMonochrome: String;
+    FLoadedMonitorEffects: String;
     function GetSelectedDosBoxKind: TDOSBoxKind;
     function IsNewStaging: Boolean;
     procedure SelectQualityCombo(Combo: TComboBox; const GameValue: String);
@@ -108,15 +132,16 @@ begin
   ColorTemperatureComboBox.Enabled := OnAdj;
   if not OnAdj then
     SetComboNoSelect(ColorTemperatureComboBox)
-  else if (FTempGame <> nil) and (ColorTemperatureComboBox.ItemIndex < 0) then
-    SelectQualityCombo(ColorTemperatureComboBox, FTempGame.ImageColorTemperature);
+  else
+    ReloadComboFromConfOpt(ColorTemperatureComboBox, FColorTemperatureConfOpt, True, FLoadedColorTemperature);
 end;
 
 procedure TModernProfileEditorImageQualityFrame.ApplyKindEnable;
 var
-  OnNew, AllowComposite: Boolean;
+  OnNew, OnRust, AllowComposite: Boolean;
 begin
   OnNew := IsNewStaging;
+  OnRust := GetSelectedDosBoxKind = dbkRust;
   AllowComposite := GetSelectedDosBoxKind in [dbkX, dbkRust];
   DeinterlacingLabel.Enabled := OnNew;
   DeinterlacingComboBox.Enabled := OnNew;
@@ -129,8 +154,19 @@ begin
   IntegerScalingLabel.Enabled := OnNew;
   IntegerScalingComboBox.Enabled := OnNew;
   ImageAdjustmentsCheckBox.Enabled := OnNew;
+  RecordShaderCheckBox.Enabled := OnRust;
   CompositeLabel.Enabled := AllowComposite;
   CompositeComboBox.Enabled := AllowComposite;
+  CompositeEraLabel.Enabled := OnRust;
+  CompositeEraComboBox.Enabled := OnRust;
+  MonochromeLabel.Enabled := OnRust;
+  MonochromeComboBox.Enabled := OnRust;
+  MonitorEffectsLabel.Enabled := OnRust;
+  MonitorEffectsComboBox.Enabled := OnRust;
+  CrtCurvatureLabel.Enabled := OnRust;
+  SetSpinEnabled(CrtCurvatureEdit, OnRust);
+  CrtGlowLabel.Enabled := OnRust;
+  SetSpinEnabled(CrtGlowEdit, OnRust);
   if not OnNew then begin
     SetComboNoSelect(DeinterlacingComboBox);
     SetComboNoSelect(DeditheringComboBox);
@@ -138,22 +174,26 @@ begin
     SetComboNoSelect(ColorSpaceComboBox);
     SetComboNoSelect(IntegerScalingComboBox);
     SetComboNoSelect(ColorTemperatureComboBox);
-  end else if FTempGame <> nil then begin
-    if DeinterlacingComboBox.ItemIndex < 0 then
-      SelectQualityCombo(DeinterlacingComboBox, FTempGame.Deinterlacing);
-    if DeditheringComboBox.ItemIndex < 0 then
-      SelectQualityCombo(DeditheringComboBox, FTempGame.Dedithering);
-    if CrtColorProfileComboBox.ItemIndex < 0 then
-      SelectQualityCombo(CrtColorProfileComboBox, FTempGame.CrtColorProfile);
-    if ColorSpaceComboBox.ItemIndex < 0 then
-      SelectQualityCombo(ColorSpaceComboBox, FTempGame.ColorSpace);
-    if IntegerScalingComboBox.ItemIndex < 0 then
-      SelectQualityCombo(IntegerScalingComboBox, FTempGame.IntegerScaling);
+  end else begin
+    ReloadComboFromConfOpt(DeinterlacingComboBox, FDeinterlacingConfOpt, True, FLoadedDeinterlacing);
+    ReloadComboFromConfOpt(DeditheringComboBox, FDeditheringConfOpt, True, FLoadedDedithering);
+    ReloadComboFromConfOpt(CrtColorProfileComboBox, FCrtColorProfileConfOpt, True, FLoadedCrtColorProfile);
+    ReloadComboFromConfOpt(ColorSpaceComboBox, FColorSpaceConfOpt, True, FLoadedColorSpace);
+    ReloadComboFromConfOpt(IntegerScalingComboBox, FIntegerScalingConfOpt, True, FLoadedIntegerScaling);
   end;
   if not AllowComposite then
     SetComboNoSelect(CompositeComboBox)
-  else if (FTempGame <> nil) and (CompositeComboBox.ItemIndex < 0) then
-    SelectQualityCombo(CompositeComboBox, FTempGame.VideoComposite);
+  else
+    SelectQualityCombo(CompositeComboBox, FLoadedVideoComposite);
+  if not OnRust then begin
+    SetComboNoSelect(CompositeEraComboBox);
+    SetComboNoSelect(MonochromeComboBox);
+    SetComboNoSelect(MonitorEffectsComboBox);
+  end else begin
+    ReloadComboFromConfOpt(CompositeEraComboBox, FCompositeEraConfOpt, True, FLoadedCompositeEra);
+    ReloadComboFromConfOpt(MonochromeComboBox, FMonochromeConfOpt, True, FLoadedMonochrome);
+    ReloadComboFromConfOpt(MonitorEffectsComboBox, FMonitorEffectsConfOpt, True, FLoadedMonitorEffects);
+  end;
   ApplyAdjustEnable;
 end;
 
@@ -180,8 +220,14 @@ begin
   NoFlicker(ColorSpaceComboBox);
   NoFlicker(IntegerScalingComboBox);
   NoFlicker(ImageAdjustmentsCheckBox);
+  NoFlicker(RecordShaderCheckBox);
   NoFlicker(ColorTemperatureComboBox);
   NoFlicker(CompositeComboBox);
+  NoFlicker(CompositeEraComboBox);
+  NoFlicker(MonochromeComboBox);
+  NoFlicker(MonitorEffectsComboBox);
+  NoFlicker(CrtCurvatureEdit);
+  NoFlicker(CrtGlowEdit);
 
   FDeinterlacingConfOpt := InitData.GameDB.ConfOpt.DeinterlacingStaging;
   FDeditheringConfOpt := InitData.GameDB.ConfOpt.DeditheringStaging;
@@ -189,6 +235,9 @@ begin
   FColorSpaceConfOpt := InitData.GameDB.ConfOpt.ColorSpaceStaging;
   FIntegerScalingConfOpt := InitData.GameDB.ConfOpt.IntegerScalingStaging;
   FColorTemperatureConfOpt := InitData.GameDB.ConfOpt.ColorTemperatureStaging;
+  FCompositeEraConfOpt := InitData.GameDB.ConfOpt.CompositeEraRust;
+  FMonochromeConfOpt := InitData.GameDB.ConfOpt.MonochromeRust;
+  FMonitorEffectsConfOpt := InitData.GameDB.ConfOpt.MonitorEffectsRust;
 
   DeinterlacingLabel.Caption := LanguageSetup.ProfileEditorImageQualityDeinterlacing;
   DeditheringLabel.Caption := LanguageSetup.ProfileEditorImageQualityDedithering;
@@ -196,12 +245,18 @@ begin
   ColorSpaceLabel.Caption := LanguageSetup.ProfileEditorImageQualityColorSpace;
   IntegerScalingLabel.Caption := LanguageSetup.ProfileEditorImageQualityIntegerScaling;
   ImageAdjustmentsCheckBox.Caption := LanguageSetup.ProfileEditorImageQualityImageAdjustments;
+  RecordShaderCheckBox.Caption := LanguageSetup.ProfileEditorImageQualityRecordShader;
   ImageAdjustmentsGroupBox.Caption := '';
   BrightnessLabel.Caption := LanguageSetup.ProfileEditorImageQualityBrightness;
   ContrastLabel.Caption := LanguageSetup.ProfileEditorImageQualityContrast;
   SaturationLabel.Caption := LanguageSetup.ProfileEditorImageQualitySaturation;
   ColorTemperatureLabel.Caption := LanguageSetup.ProfileEditorImageQualityColorTemperature;
   CompositeLabel.Caption := LanguageSetup.ProfileEditorImageQualityComposite;
+  CompositeEraLabel.Caption := LanguageSetup.ProfileEditorImageQualityCompositeEra;
+  MonochromeLabel.Caption := LanguageSetup.ProfileEditorImageQualityMonochrome;
+  MonitorEffectsLabel.Caption := LanguageSetup.ProfileEditorImageQualityMonitorEffects;
+  CrtCurvatureLabel.Caption := LanguageSetup.ProfileEditorImageQualityCrtCurvature;
+  CrtGlowLabel.Caption := LanguageSetup.ProfileEditorImageQualityCrtGlow;
 
   RebuildComboFromConfOpt(DeinterlacingComboBox, FDeinterlacingConfOpt, '');
   RebuildComboFromConfOpt(DeditheringComboBox, FDeditheringConfOpt, '');
@@ -209,6 +264,9 @@ begin
   RebuildComboFromConfOpt(ColorSpaceComboBox, FColorSpaceConfOpt, '');
   RebuildComboFromConfOpt(IntegerScalingComboBox, FIntegerScalingConfOpt, '');
   RebuildComboFromConfOpt(ColorTemperatureComboBox, FColorTemperatureConfOpt, '');
+  RebuildComboFromConfOpt(CompositeEraComboBox, FCompositeEraConfOpt, '');
+  RebuildComboFromConfOpt(MonochromeComboBox, FMonochromeConfOpt, '');
+  RebuildComboFromConfOpt(MonitorEffectsComboBox, FMonitorEffectsConfOpt, '');
   CompositeComboBox.Items.Clear;
   CompositeComboBox.Items.Add('default');
   CompositeComboBox.Items.Add('auto');
@@ -229,22 +287,48 @@ begin
 end;
 
 procedure TModernProfileEditorImageQualityFrame.SetGame(const Game: TGame; const LoadFromTemplate: Boolean);
+var
+  I: Integer;
 begin
-  SelectQualityCombo(DeinterlacingComboBox, Game.Deinterlacing);
-  SelectQualityCombo(DeditheringComboBox, Game.Dedithering);
-  SelectQualityCombo(CrtColorProfileComboBox, Game.CrtColorProfile);
-  SelectQualityCombo(ColorSpaceComboBox, Game.ColorSpace);
-  SelectQualityCombo(IntegerScalingComboBox, Game.IntegerScaling);
+  FLoadedDeinterlacing := Trim(Game.Deinterlacing);
+  FLoadedDedithering := Trim(Game.Dedithering);
+  FLoadedCrtColorProfile := Trim(Game.CrtColorProfile);
+  FLoadedColorSpace := Trim(Game.ColorSpace);
+  FLoadedIntegerScaling := Trim(Game.IntegerScaling);
+  FLoadedColorTemperature := Trim(Game.ImageColorTemperature);
+  FLoadedVideoComposite := Trim(Game.VideoComposite);
+  FLoadedCompositeEra := Trim(Game.CompositeEra);
+  FLoadedMonochrome := Trim(Game.Monochrome);
+  FLoadedMonitorEffects := Trim(Game.MonitorEffects);
+  ReloadComboFromConfOpt(DeinterlacingComboBox, FDeinterlacingConfOpt, False, FLoadedDeinterlacing);
+  ReloadComboFromConfOpt(DeditheringComboBox, FDeditheringConfOpt, False, FLoadedDedithering);
+  ReloadComboFromConfOpt(CrtColorProfileComboBox, FCrtColorProfileConfOpt, False, FLoadedCrtColorProfile);
+  ReloadComboFromConfOpt(ColorSpaceComboBox, FColorSpaceConfOpt, False, FLoadedColorSpace);
+  ReloadComboFromConfOpt(IntegerScalingComboBox, FIntegerScalingConfOpt, False, FLoadedIntegerScaling);
   ImageAdjustmentsCheckBox.Checked := Game.ImageAdjustments;
+  RecordShaderCheckBox.Checked := Game.RecordShader;
   BrightnessEdit.Value := Min(100, Max(0, Game.ImageBrightness));
   ContrastEdit.Value := Min(100, Max(0, Game.ImageContrast));
   SaturationEdit.Value := Min(50, Max(-50, Game.ImageSaturation));
-  SelectQualityCombo(ColorTemperatureComboBox, Game.ImageColorTemperature);
-  SelectQualityCombo(CompositeComboBox, Game.VideoComposite);
+  ReloadComboFromConfOpt(ColorTemperatureComboBox, FColorTemperatureConfOpt, False, FLoadedColorTemperature);
+  SelectQualityCombo(CompositeComboBox, FLoadedVideoComposite);
+  ReloadComboFromConfOpt(CompositeEraComboBox, FCompositeEraConfOpt, False, FLoadedCompositeEra);
+  ReloadComboFromConfOpt(MonochromeComboBox, FMonochromeConfOpt, False, FLoadedMonochrome);
+  ReloadComboFromConfOpt(MonitorEffectsComboBox, FMonitorEffectsConfOpt, False, FLoadedMonitorEffects);
+  if TryStrToInt(Trim(Game.CrtCurvature), I) and (I >= CrtCurvatureEdit.MinValue) and (I <= CrtCurvatureEdit.MaxValue) then
+    CrtCurvatureEdit.Value := I
+  else
+    CrtCurvatureEdit.Text := '';
+  if TryStrToInt(Trim(Game.CrtGlow), I) and (I >= CrtGlowEdit.MinValue) and (I <= CrtGlowEdit.MaxValue) then
+    CrtGlowEdit.Value := I
+  else
+    CrtGlowEdit.Text := '';
   ApplyKindEnable;
 end;
 
 procedure TModernProfileEditorImageQualityFrame.GetGame(const Game: TGame);
+var
+  I: Integer;
 begin
   if DeinterlacingComboBox.ItemIndex >= 0 then
     Game.Deinterlacing := Trim(DeinterlacingComboBox.Text);
@@ -264,6 +348,19 @@ begin
     Game.ImageColorTemperature := Trim(ColorTemperatureComboBox.Text);
   if (GetSelectedDosBoxKind in [dbkX, dbkRust]) and (CompositeComboBox.ItemIndex >= 0) then
     Game.VideoComposite := Trim(CompositeComboBox.Text);
+  if GetSelectedDosBoxKind = dbkRust then begin
+    if CompositeEraComboBox.ItemIndex >= 0 then
+      Game.CompositeEra := Trim(CompositeEraComboBox.Text);
+    if MonochromeComboBox.ItemIndex >= 0 then
+      Game.Monochrome := Trim(MonochromeComboBox.Text);
+    if MonitorEffectsComboBox.ItemIndex >= 0 then
+      Game.MonitorEffects := Trim(MonitorEffectsComboBox.Text);
+    Game.RecordShader := RecordShaderCheckBox.Checked;
+  end;
+  if CrtCurvatureEdit.Enabled and TryStrToInt(Trim(CrtCurvatureEdit.Text), I) and (I >= CrtCurvatureEdit.MinValue) and (I <= CrtCurvatureEdit.MaxValue) then
+    Game.CrtCurvature := IntToStr(I);
+  if CrtGlowEdit.Enabled and TryStrToInt(Trim(CrtGlowEdit.Text), I) and (I >= CrtGlowEdit.MinValue) and (I <= CrtGlowEdit.MaxValue) then
+    Game.CrtGlow := IntToStr(I);
 end;
 
 end.

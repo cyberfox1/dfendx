@@ -66,7 +66,7 @@ object ModernProfileEditorCPUFrame: TModernProfileEditorCPUFrame
     object CyclesAutoRadioButton: TRadioButton
       Left = 16
       Top = 32
-      Width = 113
+      Width = 77
       Height = 17
       Caption = 'Auto'
       TabOrder = 0
@@ -75,7 +75,7 @@ object ModernProfileEditorCPUFrame: TModernProfileEditorCPUFrame
     object CyclesMaxRadioButton: TRadioButton
       Left = 16
       Top = 56
-      Width = 113
+      Width = 77
       Height = 17
       Caption = 'Max'
       TabOrder = 1
@@ -84,7 +84,7 @@ object ModernProfileEditorCPUFrame: TModernProfileEditorCPUFrame
     object CyclesValueRadioButton: TRadioButton
       Left = 16
       Top = 80
-      Width = 113
+      Width = 77
       Height = 17
       Caption = 'Value'
       TabOrder = 3
@@ -144,6 +144,25 @@ object ModernProfileEditorCPUFrame: TModernProfileEditorCPUFrame
       TabOrder = 8
       OnChange = CyclesDownComboBoxChange
     end
+    object SpinEditTargetFPS: TSpinEdit
+      Left = 112
+      Top = 27
+      Width = 57
+      Height = 24
+      MaxValue = 120
+      MinValue = 10
+      TabOrder = 9
+      Value = 120
+    end
+    object CheckBoxTargetFPS: TCheckBox
+      Left = 175
+      Top = 30
+      Width = 95
+      Height = 17
+      Caption = 'Target FPS'
+      TabOrder = 10
+      OnClick = CPUCyclesChange
+    end
   end
   object CPUTypeComboBox: TComboBox
     Left = 312
@@ -160,6 +179,20 @@ object ModernProfileEditorCPUFrame: TModernProfileEditorCPUFrame
     Height = 128
     Caption = 'CPU Features'
     TabOrder = 3
+    object lblFPUType: TLabel
+      Left = 112
+      Top = 59
+      Width = 47
+      Height = 15
+      Caption = 'FPU type'
+    end
+    object lblBIOSPost: TLabel
+      Left = 112
+      Top = 91
+      Width = 57
+      Height = 15
+      Caption = 'BIOS POST'
+    end
     object cbEnableSSE2: TCheckBox
       Left = 16
       Top = 32
@@ -167,6 +200,22 @@ object ModernProfileEditorCPUFrame: TModernProfileEditorCPUFrame
       Height = 17
       Caption = 'Enable SSE2'
       TabOrder = 0
+    end
+    object cbFPUType: TComboBox
+      Left = 16
+      Top = 56
+      Width = 88
+      Height = 23
+      Style = csDropDownList
+      TabOrder = 1
+    end
+    object cbBIOSPost: TComboBox
+      Left = 16
+      Top = 88
+      Width = 88
+      Height = 23
+      Style = csDropDownList
+      TabOrder = 2
     end
   end
 end

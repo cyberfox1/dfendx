@@ -33,6 +33,24 @@ object ModernProfileEditorSerialPortFrame: TModernProfileEditorSerialPortFrame
       '11'
       '15')
   end
+  object UARTLabel: TLabel
+    Left = 312
+    Top = 8
+    Width = 31
+    Height = 13
+    Caption = 'UART:'
+  end
+  object UARTComboBox: TComboBox
+    Left = 312
+    Top = 27
+    Width = 81
+    Height = 21
+    Style = csDropDownList
+    Enabled = False
+    ItemHeight = 13
+    TabOrder = 5
+    OnChange = UARTComboBoxChange
+  end
   object DeviceTypeGroupBox: TGroupBox
     Left = 8
     Top = 8
@@ -136,6 +154,16 @@ object ModernProfileEditorSerialPortFrame: TModernProfileEditorSerialPortFrame
       Caption = 'Listen for connections'
       TabOrder = 2
       OnClick = DeviceTypeClick
+    end
+    object ModemTelnetCheckBox: TCheckBox
+      Left = 17
+      Top = 126
+      Width = 176
+      Height = 17
+      Anchors = [akLeft, akTop, akRight]
+      Caption = 'Telnet'
+      TabOrder = 3
+      OnClick = ModemTelnetCheckBoxClick
     end
   end
   object NullModemPanel: TPanel

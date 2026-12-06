@@ -10,6 +10,8 @@ type
   TModernProfileEditorSerialPortFrame = class(TFrame, IModernProfileEditorFrame)
     IRQLabel: TLabel;
     IRQComboBox: TComboBox;
+    UARTLabel: TLabel;
+    UARTComboBox: TComboBox;
     DeviceTypeGroupBox: TGroupBox;
     SerialTypeDisabledRadioButton: TRadioButton;
     SerialTypeDummyRadioButton: TRadioButton;
@@ -21,6 +23,7 @@ type
     ModemPortEdit: TSpinEdit;
     ModemPortLabel: TLabel;
     ModemListenCheckBox: TCheckBox;
+    ModemTelnetCheckBox: TCheckBox;
     NullModemPanel: TPanel;
     NullModemPortLabel: TLabel;
     NullModemPortEdit: TSpinEdit;
@@ -39,9 +42,12 @@ type
     DirectSerialRXDelayLabel: TLabel;
     DirectSerialPortEdit: TLabeledEdit;
     procedure DeviceTypeClick(Sender: TObject);
+    procedure UARTComboBoxChange(Sender: TObject);
+    procedure ModemTelnetCheckBoxClick(Sender: TObject);
   private
     { Private-Deklarationen }
     FTempGame : TGame;
+    FUARTConfOpt : String;
     procedure SetIRQ(const S: String);
     procedure ShowFrame(Sender : TObject);
   public
@@ -69,7 +75,23 @@ end;
 
 procedure TModernProfileEditorSerialPortFrame.ShowFrame(Sender: TObject);
 begin
+  If FTempGame<>nil then begin
+    ReloadComboFromConfOpt(UARTComboBox,FUARTConfOpt,False,FTempGame.SerialUART);
+    ModemTelnetCheckBox.Checked:=FTempGame.SerialModemTelnet;
+  end;
   DeviceTypeClick(Self);
+end;
+
+procedure TModernProfileEditorSerialPortFrame.UARTComboBoxChange(Sender: TObject);
+begin
+  If (FTempGame<>nil) and UARTComboBox.Enabled and (UARTComboBox.ItemIndex>=0) then
+    FTempGame.SerialUART:=UARTComboBox.Text;
+end;
+
+procedure TModernProfileEditorSerialPortFrame.ModemTelnetCheckBoxClick(Sender: TObject);
+begin
+  If (FTempGame<>nil) and ModemTelnetCheckBox.Enabled then
+    FTempGame.SerialModemTelnet:=ModemTelnetCheckBox.Checked;
 end;
 
 procedure TModernProfileEditorSerialPortFrame.InitGUI(var InitData : TModernProfileEditorInitData);
@@ -84,10 +106,12 @@ begin
   NoFlicker(SerialTypeNullmodemRadioButton);
   NoFlicker(SerialTypeDirectSerialRadioButton);
   NoFlicker(IRQComboBox);
+  NoFlicker(UARTComboBox);
   NoFlicker(ModemPanel);
   NoFlicker(ModemIPEdit);
   NoFlicker(ModemPortEdit);
   NoFlicker(ModemListenCheckBox);
+  NoFlicker(ModemTelnetCheckBox);
   NoFlicker(NullModemPanel);
   NoFlicker(NullModemPortEdit);
   NoFlicker(NullModemServerRadioButton);
@@ -112,9 +136,14 @@ begin
   IRQLabel.Caption:=LanguageSetup.SerialFormIRQ;
   IRQComboBox.Items[0]:=LanguageSetup.SerialFormIRQNone;
 
+  FUARTConfOpt:=InitData.GameDB.ConfOpt.SerialUARTRust;
+  UARTLabel.Caption:=LanguageSetup.SerialFormUART;
+  RebuildComboFromConfOpt(UARTComboBox,FUARTConfOpt,'');
+
   ModemIPEdit.EditLabel.Caption:=LanguageSetup.SerialFormModemServerIP;
   ModemPortLabel.Caption:=LanguageSetup.SerialFormModemPort;
   ModemListenCheckBox.Caption:=LanguageSetup.SerialFormModemListen;
+  ModemTelnetCheckBox.Caption:=LanguageSetup.SerialFormModemTelnet;
 
   NullModemPortLabel.Caption:=LanguageSetup.SerialFormNullModemPort;
   NullModemServerRadioButton.Caption:=LanguageSetup.SerialFormNullModemServerMode;
@@ -137,6 +166,12 @@ Var S,Key,DataKey,DataValue : String;
     I,J : Integer;
 begin
   IRQComboBox.ItemIndex:=0;
+  If FTempGame<>nil then begin
+    FTempGame.SerialUART:=Game.SerialUART;
+    FTempGame.SerialModemTelnet:=Game.SerialModemTelnet;
+  end;
+  ReloadComboFromConfOpt(UARTComboBox,FUARTConfOpt,False,Game.SerialUART);
+  ModemTelnetCheckBox.Checked:=Game.SerialModemTelnet;
 
   Case PortNr of
     1 : S:=Game.Serial1;
@@ -245,6 +280,8 @@ begin
   AllowLegacySerial:=(FTempGame=nil) or (not FTempGame.IsRustDOS);
   SerialTypeDirectSerialRadioButton.Enabled:=AllowLegacySerial;
   IRQComboBox.Enabled:=not SerialTypeDisabledRadioButton.Checked;
+  UARTLabel.Enabled:=(not AllowLegacySerial) and (not SerialTypeDisabledRadioButton.Checked);
+  UARTComboBox.Enabled:=UARTLabel.Enabled;
 
   ModemPanel.Visible:=False;
   NullModemPanel.Visible:=False;
@@ -256,6 +293,7 @@ begin
 
   ModemIPEdit.Enabled:=not ModemListenCheckBox.Checked;
   ModemPortEdit.Enabled:=ModemListenCheckBox.Checked;
+  ModemTelnetCheckBox.Enabled:=(not AllowLegacySerial) and SerialTypeModemRadioButton.Checked;
 
   NullModemPanel.Enabled:=AllowLegacySerial;
   NullModemServerAddressEdit.Enabled:=AllowLegacySerial and NullModemClientRadioButton.Checked;
@@ -306,6 +344,11 @@ begin
     3 : Game.Serial3:=S;
     4 : Game.Serial4:=S;
   end;
+
+  If UARTComboBox.Enabled and (UARTComboBox.ItemIndex>=0) then
+    Game.SerialUART:=UARTComboBox.Text;
+  If ModemTelnetCheckBox.Enabled then
+    Game.SerialModemTelnet:=ModemTelnetCheckBox.Checked;
 end;
 
 end.

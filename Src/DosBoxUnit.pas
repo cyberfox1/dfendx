@@ -893,7 +893,10 @@ begin
     end;
   end;
 
-  If Game.SecureMode and (not Game.IsRustDOS) then St.Add('Z:\config.com -securemode > nul');
+  If Game.SecureMode and (not Game.IsRustDOS) then begin
+    If Game.DosBoxKind=dbkX then St.Add('Z:\SYSTEM\config.com -securemode > nul')
+    else St.Add('Z:\config.com -securemode > nul');
+  end;
 
   St.Add(Prefix+T);
 end;
@@ -1015,8 +1018,13 @@ begin
   { A–C and Z already reserved. Also skip letters commonly pre-mounted by forks
     (e.g. Staging resources/drives/y) so free-letter mounts do not collide. }
   FreeDriveLetters:='---DEFGHIJKLMNOPQRSTUVWX--';
-  If Game.IsRustDOS and Game.GUS then
-    FreeDriveLetters[Ord('X')-Ord('A')+1]:='-';
+  If Game.IsRustDOS and Game.GUS then begin
+    T:=Trim(ExtUpperCase(Game.GUSDrive));
+    If T='' then
+      FreeDriveLetters[Ord('X')-Ord('A')+1]:='-'
+    else If (Length(T)=1) and (T[1] in ['D'..'Y']) then
+      FreeDriveLetters[Ord(T[1])-Ord('A')+1]:='-';
+  end;
   SpecialMountedCDDrives:=''; {CD drives mounted by ASK, NUMBER, LABEL, FOLDER or FILE -> for AutoMountCDs to avoid double mounting}
 
   If Game.IsRustDOS and (not Game.AutoexecOverrideMount) then begin
@@ -1216,7 +1224,10 @@ begin
     SpeedTestInfoOnly('Command: '+St[St.Count-1]);
   end else begin
     If Game.AutoexecOverrideGamestart then begin
-      If Game.SecureMode and (not Game.IsRustDOS) then St.Add('Z:\config.com -securemode > nul');
+      If Game.SecureMode and (not Game.IsRustDOS) then begin
+        If Game.DosBoxKind=dbkX then St.Add('Z:\SYSTEM\config.com -securemode > nul')
+        else St.Add('Z:\config.com -securemode > nul');
+      end;
     end else begin
       SpeedTestInfo('Selecting file to run');
       If RunExtraFile>=0 then begin

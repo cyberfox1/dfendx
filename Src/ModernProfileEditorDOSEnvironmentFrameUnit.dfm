@@ -126,11 +126,19 @@ object ModernProfileEditorDOSEnvironmentFrame: TModernProfileEditorDOSEnvironmen
   object utf8FileName: TCheckBox
     Left = 29
     Top = 80
-    Width = 496
+    Width = 244
     Height = 17
     Anchors = [akLeft, akTop, akRight]
     Caption = 'utf8FileName'
     TabOrder = 6
-    Visible = False
+  end
+  object cbAnsiSys: TCheckBox
+    Left = 279
+    Top = 80
+    Width = 244
+    Height = 17
+    Anchors = [akLeft, akTop, akRight]
+    Caption = 'Load ANSI.SYS'
+    TabOrder = 7
   end
 end

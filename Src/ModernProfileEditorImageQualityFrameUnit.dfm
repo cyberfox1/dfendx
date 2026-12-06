@@ -2,11 +2,11 @@ object ModernProfileEditorImageQualityFrame: TModernProfileEditorImageQualityFra
   Left = 0
   Top = 0
   Width = 621
-  Height = 520
+  Height = 576
   TabOrder = 0
   DesignSize = (
     621
-    520)
+    576)
   object DeinterlacingLabel: TLabel
     Left = 24
     Top = 16
@@ -48,6 +48,41 @@ object ModernProfileEditorImageQualityFrame: TModernProfileEditorImageQualityFra
     Width = 86
     Height = 15
     Caption = 'CompositeLabel'
+  end
+  object CompositeEraLabel: TLabel
+    Left = 280
+    Top = 379
+    Width = 77
+    Height = 15
+    Caption = 'Composite Era'
+  end
+  object MonochromeLabel: TLabel
+    Left = 24
+    Top = 443
+    Width = 107
+    Height = 15
+    Caption = 'Monochrome Mode'
+  end
+  object MonitorEffectsLabel: TLabel
+    Left = 282
+    Top = 443
+    Width = 81
+    Height = 15
+    Caption = 'Monitor Effects'
+  end
+  object CrtCurvatureLabel: TLabel
+    Left = 282
+    Top = 507
+    Width = 97
+    Height = 15
+    Caption = 'CRT Curvature (%)'
+  end
+  object CrtGlowLabel: TLabel
+    Left = 416
+    Top = 507
+    Width = 72
+    Height = 15
+    Caption = 'CRT Glow (%)'
   end
   object DeinterlacingComboBox: TComboBox
     Left = 24
@@ -92,12 +127,20 @@ object ModernProfileEditorImageQualityFrame: TModernProfileEditorImageQualityFra
   object ImageAdjustmentsCheckBox: TCheckBox
     Left = 24
     Top = 144
-    Width = 512
+    Width = 248
     Height = 17
-    Anchors = [akLeft, akTop, akRight]
     Caption = 'ImageAdjustmentsCheckBox'
     TabOrder = 5
     OnClick = ImageAdjustmentsCheckBoxClick
+  end
+  object RecordShaderCheckBox: TCheckBox
+    Left = 280
+    Top = 144
+    Width = 256
+    Height = 17
+    Anchors = [akLeft, akTop, akRight]
+    Caption = 'RecordShaderCheckBox'
+    TabOrder = 6
   end
   object ImageAdjustmentsGroupBox: TGroupBox
     Left = 24
@@ -105,7 +148,7 @@ object ModernProfileEditorImageQualityFrame: TModernProfileEditorImageQualityFra
     Width = 512
     Height = 185
     Anchors = [akLeft, akTop, akRight]
-    TabOrder = 6
+    TabOrder = 7
     object BrightnessLabel: TLabel
       Left = 16
       Top = 24
@@ -179,6 +222,50 @@ object ModernProfileEditorImageQualityFrame: TModernProfileEditorImageQualityFra
     Width = 160
     Height = 23
     Style = csDropDownList
-    TabOrder = 7
+    TabOrder = 8
+  end
+  object CompositeEraComboBox: TComboBox
+    Left = 280
+    Top = 400
+    Width = 160
+    Height = 23
+    Style = csDropDownList
+    TabOrder = 9
+  end
+  object MonochromeComboBox: TComboBox
+    Left = 24
+    Top = 464
+    Width = 160
+    Height = 23
+    Style = csDropDownList
+    TabOrder = 10
+  end
+  object MonitorEffectsComboBox: TComboBox
+    Left = 282
+    Top = 464
+    Width = 160
+    Height = 23
+    Style = csDropDownList
+    TabOrder = 11
+  end
+  object CrtCurvatureEdit: TSpinEdit
+    Left = 282
+    Top = 528
+    Width = 80
+    Height = 24
+    MaxValue = 100
+    MinValue = 0
+    TabOrder = 12
+    Value = 0
+  end
+  object CrtGlowEdit: TSpinEdit
+    Left = 416
+    Top = 528
+    Width = 80
+    Height = 24
+    MaxValue = 100
+    MinValue = 0
+    TabOrder = 13
+    Value = 0
   end
 end

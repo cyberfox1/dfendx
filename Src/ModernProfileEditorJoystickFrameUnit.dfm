@@ -14,6 +14,13 @@ object ModernProfileEditorJoystickFrame: TModernProfileEditorJoystickFrame
     Height = 13
     Caption = 'TypeLabel'
   end
+  object DeadzoneLabel: TLabel
+    Left = 192
+    Top = 24
+    Width = 72
+    Height = 13
+    Caption = 'Deadzone (%)'
+  end
   object WrapInfoLabel: TLabel
     Left = 42
     Top = 207
@@ -31,6 +38,16 @@ object ModernProfileEditorJoystickFrame: TModernProfileEditorJoystickFrame
     ItemHeight = 0
     TabOrder = 0
     Text = 'TypeComboBox'
+  end
+  object DeadzoneEdit: TSpinEdit
+    Left = 192
+    Top = 43
+    Width = 73
+    Height = 22
+    MaxValue = 90
+    MinValue = 0
+    TabOrder = 5
+    Value = 10
   end
   object TimedCheckBox: TCheckBox
     Left = 24

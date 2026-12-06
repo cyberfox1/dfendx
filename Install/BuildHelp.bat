@@ -9,22 +9,21 @@ setlocal EnableExtensions
 cd /d "%~dp0"
 
 REM Same FPC bin as test\runTests.bat (interactive shells often lack this on PATH)
-if exist "g:\dev\fpc322\bin\i386-win32\chmcmd.exe" (
-  set "PATH=g:\dev\fpc322\bin\i386-win32\;%PATH%"
+if exist "C:\Program Files (x86)\HTML Help Workshop\hhc.exe" (
+  set "PATH=C:\Program Files (x86)\HTML Help Workshop\;%PATH%"
 )
-if defined CHMCMD (
-  if exist "%CHMCMD%" (
-    for %%I in ("%CHMCMD%") do set "PATH=%%~dpI;%PATH%"
+if defined HHC (
+  if exist "%HHC%" (
+    for %%I in ("%HHC%") do set "PATH=%%~dpI;%PATH%"
   )
 )
 
-where chmcmd >nul 2>&1
+where hhc >nul 2>&1
 if errorlevel 1 (
-  where chmcmd.exe >nul 2>&1
+  where hhc.exe >nul 2>&1
   if errorlevel 1 (
-    echo ERROR: chmcmd.exe not found.
-    echo Put Free Pascal bin on PATH, set CHMCMD to full path of chmcmd.exe,
-    echo or install FPC at g:\dev\fpc322\bin\i386-win32\ ^(as used by test\runTests.bat^).
+    echo ERROR: hhc.exe not found.
+    echo Install HTML Help Workshop at C:\Program Files ^(x86^)\HTML Help Workshop\ or set HHC.
     exit /b 1
   )
 )

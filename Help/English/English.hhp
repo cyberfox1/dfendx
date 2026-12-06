@@ -107,6 +107,7 @@ ProfileEditProgramInformation.html
 ProfileEditProgramDirectories.html
 ProfileEditHelperPrograms.html
 ProfileEditDOSBox.html
+ProfileEditMiscSettings.html
 ProfileEditScummVM.html
 ProfileEditScummVMGame.html
 ProfileEditHardware.html
@@ -115,6 +116,7 @@ ProfileEditMemory.html
 ProfileEditGraphics.html
 ProfileEditImageQuality.html
 ProfileEditVideo.html
+ProfileEditGlide.html
 ProfileEditKeyboard.html
 ProfileEditKeyboardList.html
 ProfileEditMouse.html
@@ -130,6 +132,7 @@ ProfileEditSerialPorts.html
 ProfileEditNetwork.html
 ProfileEditPrinter.html
 ProfileEditDOSEnvironment.html
+ProfileEditWindowsSettings.html
 ProfileEditStarting.html
 ProfileCopy.html
 ProfileUninstall.html
@@ -281,6 +284,9 @@ GPL3.html
 #define ProfileEditSoundInnova 2127
 #define ProfileEditImageQuality 2128
 #define ProfileEditVideo 2129
+#define ProfileEditWindowsSettings 2130
+#define ProfileEditMiscSettings 2131
+#define ProfileEditGlide 2132
 
 #define ExtrasManageIcons 3001
 #define ExtrasViewHistory 3002

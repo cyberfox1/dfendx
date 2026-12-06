@@ -1,5 +1,14 @@
 DFendX Changelog
 
+Version 2.7.1 (12/06/2026)
+==========================
+- Massive uplift of RUST-DOS specific options.
+- Renamed Glide profile editor frame to Glide/3D.
+- Added new 3D chipsets: PowerVR, Verite, ToadForce.
+- New Windows profile editor frame for Win32 emu.
+- New Misc settings profile editor frame.
+
+
 Version 2.7.0 (11/29/2026)
 ==========================
 - (initial) RUST-DOS support.

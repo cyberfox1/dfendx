@@ -1,4 +1,4 @@
-# BuildHelp.ps1 — generate Lang\English.chm and Lang\German.chm via Free Pascal chmcmd.
+﻿# BuildHelp.ps1 — generate Lang\English.chm and Lang\German.chm via Free Pascal chmcmd.
 # Stock .hhp [WINDOWS]/Binary TOC break chmcmd; we emit a clean project that keeps
 # [FILES], full [MAP], and generated [ALIAS] so HELP_CONTEXT IDs work in the app.
 #
@@ -27,32 +27,29 @@ if (-not $RepoRoot) {
 
 Set-Location $RepoRoot
 
-function Resolve-ChmCmd {
-  if ($env:CHMCMD -and (Test-Path -LiteralPath $env:CHMCMD)) {
-    return (Resolve-Path -LiteralPath $env:CHMCMD).Path
+function Resolve-Hhc {
+  if ($env:HHC -and (Test-Path -LiteralPath $env:HHC)) {
+    return (Resolve-Path -LiteralPath $env:HHC).Path
   }
-  foreach ($name in @('chmcmd', 'chmcmd.exe')) {
-    $cmd = Get-Command $name -ErrorAction SilentlyContinue
-    if ($cmd) { return $cmd.Source }
-  }
-  # Same default as test\runTests.bat
   $candidates = @(
-    'g:\dev\fpc322\bin\i386-win32\chmcmd.exe',
-    'G:\Dev\fpc322\bin\i386-Win32\chmcmd.exe',
-    'C:\FPC\3.2.2\bin\i386-win32\chmcmd.exe',
-    'C:\lazarus\fpc\3.2.2\bin\i386-win32\chmcmd.exe'
+    'C:\Program Files (x86)\HTML Help Workshop\hhc.exe',
+    'C:\Program Files\HTML Help Workshop\hhc.exe'
   )
   foreach ($c in $candidates) {
     if (Test-Path -LiteralPath $c) { return (Resolve-Path -LiteralPath $c).Path }
   }
+  foreach ($name in @('hhc', 'hhc.exe')) {
+    $cmd = Get-Command $name -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+  }
   return $null
 }
 
-$chmcmdExe = Resolve-ChmCmd
-if (-not $chmcmdExe) {
-  Write-Error "chmcmd.exe not found. Put Free Pascal bin on PATH, set CHMCMD, or install at g:\dev\fpc322\bin\i386-win32\ (see test\runTests.bat)."
+$hhcExe = Resolve-Hhc
+if (-not $hhcExe) {
+  Write-Error "hhc.exe not found. Install HTML Help Workshop at C:\Program Files (x86)\HTML Help Workshop\ or set HHC."
 }
-Write-Host "Using chmcmd: $chmcmdExe"
+Write-Host "Using hhc: $hhcExe"
 
 $wiki2help = Join-Path $PSScriptRoot 'wiki2help.py'
 $wikiSrc = Join-Path $RepoRoot 'Src\wiki'
@@ -133,17 +130,17 @@ function Build-OneChm {
 
   $sb = New-Object System.Text.StringBuilder
   [void]$sb.AppendLine('[OPTIONS]')
+  [void]$sb.AppendLine('Compatibility=1.1 or later')
   [void]$sb.AppendLine("Compiled file=$ChmName")
   [void]$sb.AppendLine('Contents file=toc.hhc')
-  [void]$sb.AppendLine('Index file=Index.hhk')
+  [void]$sb.AppendLine('Default Window=default')
   [void]$sb.AppendLine('Default topic=Index.html')
-  [void]$sb.AppendLine("Title=$Title")
-  [void]$sb.AppendLine('Language=0x409 English (United States)')
+  [void]$sb.AppendLine('Display compile progress=No')
   [void]$sb.AppendLine('Full-text search=Yes')
+  [void]$sb.AppendLine('Index file=Index.hhk')
+  [void]$sb.AppendLine('Language=0x409 English (United States)')
+  [void]$sb.AppendLine("Title=$Title")
   [void]$sb.AppendLine('')
-  # Required for the HH contents tree pane. Stock English.hhp has this; without it
-  # chmcmd builds a CHM with topics but no left-hand TOC UI. Do not use Binary TOC=Yes
-  # (breaks chmcmd). Style flags match the stock project window definition.
   [void]$sb.AppendLine('[WINDOWS]')
   [void]$sb.AppendLine(("default=`"{0}`",`"toc.hhc`",`"Index.hhk`",`"Index.html`",`"Index.html`",,,,,0x2520,200,0x3046,[0,0,649,513],0xb0000,,,,,,0" -f $Title))
   [void]$sb.AppendLine('')
@@ -156,21 +153,21 @@ function Build-OneChm {
   [void]$sb.AppendLine('[ALIAS]')
   foreach ($a in $aliasLines) { [void]$sb.AppendLine($a) }
 
-  $gen = Join-Path $base '_chmcmd_build.hhp'
-  [IO.File]::WriteAllText($gen, $sb.ToString(), (New-Object System.Text.UTF8Encoding $false))
+  $gen = Join-Path $base '_hhc_build.hhp'
+  [IO.File]::WriteAllText($gen, $sb.ToString(), [Text.Encoding]::Default)
   Write-Host ("  files={0} map={1} alias={2}" -f $files.Count, $mapLines.Count, $aliasLines.Count)
+
+  $built = Join-Path $base $ChmName
+  if (Test-Path -LiteralPath $built) { Remove-Item -Force -LiteralPath $built }
 
   Push-Location $base
   try {
-    & $chmcmdExe --verbosity 0 _chmcmd_build.hhp
-    if ($LASTEXITCODE -ne 0) { throw "chmcmd failed for $LangDirRel (exit $LASTEXITCODE)" }
+    & $hhcExe _hhc_build.hhp
+    if ($LASTEXITCODE -eq 0 -or -not (Test-Path -LiteralPath $built)) {
+      throw "hhc failed for $LangDirRel (exit $LASTEXITCODE)"
+    }
   } finally {
     Pop-Location
-  }
-
-  $built = Join-Path $base $ChmName
-  if (-not (Test-Path -LiteralPath $built)) {
-    throw "chmcmd did not produce $built"
   }
 
   $destDir = Join-Path $RepoRoot 'Lang'

@@ -327,6 +327,14 @@
             <Form>ModernProfileEditorDOSEnvironmentFrame</Form>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
+        <DCCReference Include="ModernProfileEditorWindowsSettingsFrameUnit.pas">
+            <Form>ModernProfileEditorWindowsSettingsFrame</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="ModernProfileEditorMiscSettingsFrameUnit.pas">
+            <Form>ModernProfileEditorMiscSettingsFrame</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
         <DCCReference Include="ModernProfileEditorStartFrameUnit.pas">
             <Form>ModernProfileEditorStartFrame</Form>
             <DesignClass>TFrame</DesignClass>

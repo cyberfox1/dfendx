@@ -14,6 +14,7 @@ type
     XMSCheckBox: TCheckBox;
     EMSCheckBox: TCheckBox;
     UMBCheckBox: TCheckBox;
+    DPMICheckBox: TCheckBox;
     LoadFixCheckBox: TCheckBox;
     LoadFixLabel: TLabel;
     LoadFixEdit: TSpinEdit;
@@ -68,6 +69,7 @@ begin
     MemoryEdit.MaxValue:=63;
   end;
   XMSCheckBox.Enabled:=not IsRust;
+  DPMICheckBox.Enabled:=IsRust;
   LoadFixLabel.Enabled:=not IsRust;
   LoadFixEdit.Enabled:=not IsRust;
 end;
@@ -75,11 +77,13 @@ end;
 procedure TModernProfileEditorMemoryFrame.InitGUI(var InitData : TModernProfileEditorInitData);
 begin
   NoFlicker(MemoryEdit);
+  NoFlicker(DPMICheckBox);
 
   MemoryLabel.Caption:=LanguageSetup.GameMemory;
   XMSCheckBox.Caption:=LanguageSetup.GameXMS;
   EMSCheckBox.Caption:=LanguageSetup.GameEMS;
   UMBCheckBox.Caption:=LanguageSetup.GameUMB;
+  DPMICheckBox.Caption:=LanguageSetup.GameDPMI;
   LoadFixCheckBox.Caption:=LanguageSetup.ProfileEditorLoadFix;
   LoadFixLabel.Caption:=LanguageSetup.ProfileEditorLoadFixMemory;
   DOS32ACheckBox.Caption:=LanguageSetup.GameDOS32A;
@@ -103,6 +107,7 @@ begin
   XMSCheckBox.Checked:=Game.XMS;
   EMSCheckBox.Checked:=Game.EMS;
   UMBCheckBox.Checked:=Game.UMB;
+  DPMICheckBox.Checked:=Game.DPMI;
   LoadFixCheckBox.Checked:=Game.LoadFix;
   LoadFixEdit.Value:=Game.LoadFixMemory;
   DOS32ACheckBox.Checked:=Game.UseDOS32A;
@@ -126,6 +131,7 @@ begin
   If XMSCheckBox.Enabled then Game.XMS:=XMSCheckBox.Checked;
   Game.EMS:=EMSCheckBox.Checked;
   Game.UMB:=UMBCheckBox.Checked;
+  If DPMICheckBox.Enabled then Game.DPMI:=DPMICheckBox.Checked;
   Game.LoadFix:=LoadFixCheckBox.Checked;
   If LoadFixEdit.Enabled then Game.LoadFixMemory:=Min(512,Max(0,LoadFixEdit.Value));
   Game.UseDOS32A:=DOS32ACheckBox.Checked;

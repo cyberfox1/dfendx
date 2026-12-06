@@ -125,6 +125,7 @@ object ModernProfileEditorSoundBlasterFrame: TModernProfileEditorSoundBlasterFra
     Height = 23
     Style = csDropDownList
     TabOrder = 5
+    OnChange = OplModeComboBoxChange
   end
   object OplSampleRateComboBox: TComboBox
     Left = 216
@@ -239,12 +240,12 @@ object ModernProfileEditorSoundBlasterFrame: TModernProfileEditorSoundBlasterFra
     Left = 253
     Top = 43
     Width = 281
-    Height = 105
+    Height = 128
     Caption = 'Extra Features'
     TabOrder = 12
     DesignSize = (
       281
-      105)
+      128)
     object UseMixerCheckBox: TCheckBox
       Left = 16
       Top = 27
@@ -273,6 +274,16 @@ object ModernProfileEditorSoundBlasterFrame: TModernProfileEditorSoundBlasterFra
       Anchors = [akLeft, akTop, akRight]
       Caption = 'Activate Goldplay'
       TabOrder = 2
+      ExplicitWidth = 177
+    end
+    object AdlibGoldSurroundCheckBox: TCheckBox
+      Left = 16
+      Top = 96
+      Width = 225
+      Height = 17
+      Anchors = [akLeft, akTop, akRight]
+      Caption = 'Adlib Gold Surround'
+      TabOrder = 3
       ExplicitWidth = 177
     end
   end

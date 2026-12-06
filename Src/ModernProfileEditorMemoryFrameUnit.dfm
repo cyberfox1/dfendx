@@ -72,7 +72,7 @@ object ModernProfileEditorMemoryFrame: TModernProfileEditorMemoryFrame
   end
   object EMSCheckBox: TCheckBox
     Left = 24
-    Top = 104
+    Top = 100
     Width = 401
     Height = 17
     Anchors = [akLeft, akTop, akRight]
@@ -81,12 +81,21 @@ object ModernProfileEditorMemoryFrame: TModernProfileEditorMemoryFrame
   end
   object UMBCheckBox: TCheckBox
     Left = 24
-    Top = 136
+    Top = 128
     Width = 401
     Height = 17
     Anchors = [akLeft, akTop, akRight]
     Caption = 'UMBCheckBox'
     TabOrder = 3
+  end
+  object DPMICheckBox: TCheckBox
+    Left = 24
+    Top = 156
+    Width = 401
+    Height = 17
+    Anchors = [akLeft, akTop, akRight]
+    Caption = 'DPMICheckBox'
+    TabOrder = 4
   end
   object LoadFixCheckBox: TCheckBox
     Left = 24
@@ -95,7 +104,7 @@ object ModernProfileEditorMemoryFrame: TModernProfileEditorMemoryFrame
     Height = 17
     Anchors = [akLeft, akTop, akRight]
     Caption = 'LoadFixCheckBox'
-    TabOrder = 4
+    TabOrder = 5
     OnClick = LoadFixCheckBoxClick
   end
   object LoadFixEdit: TSpinEdit
@@ -105,7 +114,7 @@ object ModernProfileEditorMemoryFrame: TModernProfileEditorMemoryFrame
     Height = 22
     MaxValue = 512
     MinValue = 1
-    TabOrder = 5
+    TabOrder = 6
     Value = 64
     OnChange = LoadFixEditChange
   end
@@ -116,7 +125,7 @@ object ModernProfileEditorMemoryFrame: TModernProfileEditorMemoryFrame
     Height = 17
     Anchors = [akLeft, akTop, akRight]
     Caption = 'DOS32ACheckBox'
-    TabOrder = 6
+    TabOrder = 7
   end
   object Timer: TTimer
     Enabled = False

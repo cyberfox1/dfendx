@@ -136,6 +136,7 @@ implementation
 uses ShellAPI, Math, VistaToolsUnit, LanguageSetupUnit,
      ModernProfileEditorBaseFrameUnit, ModernProfileEditorGameInfoFrameUnit,
      ModernProfileEditorDirectoryFrameUnit, ModernProfileEditorDOSBoxFrameUnit,
+     ModernProfileEditorMiscSettingsFrameUnit,
      ModernProfileEditorHardwareFrameUnit, ModernProfileEditorCPUFrameUnit,
      ModernProfileEditorMemoryFrameUnit, ModernProfileEditorGraphicsFrameUnit,
      ModernProfileEditorImageQualityFrameUnit, ModernProfileEditorVideoFrameUnit, ModernProfileEditorGlideFrameUnit,
@@ -145,7 +146,7 @@ uses ShellAPI, Math, VistaToolsUnit, LanguageSetupUnit,
      ModernProfileEditorMIDIFrameUnit, ModernProfileEditorJoystickFrameUnit,
      ModernProfileEditorDrivesFrameUnit, ModernProfileEditorSerialPortsFrameUnit,
      ModernProfileEditorSerialPortFrameUnit, ModernProfileEditorNetworkFrameUnit,
-     ModernProfileEditorDOSEnvironmentFrameUnit, ModernProfileEditorStartFrameUnit,
+     ModernProfileEditorDOSEnvironmentFrameUnit, ModernProfileEditorWindowsSettingsFrameUnit, ModernProfileEditorStartFrameUnit,
      ModernProfileEditorScummVMGraphicsFrameUnit, ModernProfileEditorScummVMFrameUnit,
      ModernProfileEditorScummVMSoundFrameUnit, ModernProfileEditorPrinterFrameUnit,
      ModernProfileEditorHelperProgramsFrameUnit,
@@ -543,6 +544,7 @@ begin
         F:=TModernProfileEditorDirectoryFrame.Create(self); AddTreeNode(N,F,TModernProfileEditorDirectoryFrame(F),LanguageSetup.ProfileEditorGameDirectorySheet,0,8);
         F:=TModernProfileEditorHelperProgramsFrame.Create(self); AddTreeNode(N,F,TModernProfileEditorHelperProgramsFrame(F),LanguageSetup.ProfileEditorHelperProgramsSheet,0,0);
         F:=TModernProfileEditorDOSBoxFrame.Create(self); AddTreeNode(nil,F,TModernProfileEditorDOSBoxFrame(F),LanguageSetup.ProfileEditorGeneralSheet,2,2);
+        F:=TModernProfileEditorMiscSettingsFrame.Create(self); AddTreeNode(nil,F,TModernProfileEditorMiscSettingsFrame(F),LanguageSetup.ProfileEditorMiscSettingsSheet,2,28);
         F:=TModernProfileEditorHardwareFrame.Create(self); N:=AddTreeNode(nil,F,TModernProfileEditorHardwareFrame(F),LanguageSetup.ProfileEditorHardwareSheet,3,3);
         F:=TModernProfileEditorCPUFrame.Create(self); AddTreeNode(N,F,TModernProfileEditorCPUFrame(F),LanguageSetup.ProfileEditorCPUSheet,3,9);
         F:=TModernProfileEditorMemoryFrame.Create(self); AddTreeNode(N,F,TModernProfileEditorMemoryFrame(F),LanguageSetup.ProfileEditorMemorySheet,4,10);
@@ -572,6 +574,7 @@ begin
           F:=TModernProfileEditorPrinterFrame.Create(self); AddTreeNode(N,F,TModernProfileEditorPrinterFrame(F),LanguageSetup.ProfileEditorPrinterSheet,3,17);
         end;
         F:=TModernProfileEditorDOSEnvironmentFrame.Create(self); AddTreeNode(nil,F,TModernProfileEditorDOSEnvironmentFrame(F),LanguageSetup.ProfileEditorDOSEnvironmentSheet,7,22);
+        F:=TModernProfileEditorWindowsSettingsFrame.Create(self); AddTreeNode(nil,F,TModernProfileEditorWindowsSettingsFrame(F),LanguageSetup.ProfileEditorWindowsSettingsSheet,7,27);
         F:=TModernProfileEditorStartFrame.Create(self); AddTreeNode(nil,F,TModernProfileEditorStartFrame(F),LanguageSetup.ProfileEditorStartingSheet,6,6);
         StartFrame:=F;
       end;
@@ -603,7 +606,7 @@ begin
 
   InitGUI;
 
-  UserIconLoader.AddEmptyImages(ImageList,nil,26);
+  UserIconLoader.AddEmptyImages(ImageList,nil,28);
   UserIconLoader.DirectLoad(ImageList,'ModernProfileEditor');
 
   If (Game=nil) and (LoadTemplate<>nil) then begin

@@ -170,11 +170,12 @@ end;
 
 procedure TModernProfileEditorMouseFrame.ApplyStagingMouseVisible;
 var
-  Vis: Boolean;
+  Vis, ShowModel: Boolean;
 begin
   Vis := IsNewStaging;
-  MouseDriverModelLabel.Visible := Vis;
-  MouseDriverModelComboBox.Visible := Vis;
+  ShowModel := Vis or (GetSelectedDosBoxKind = dbkRust);
+  MouseDriverModelLabel.Visible := ShowModel;
+  MouseDriverModelComboBox.Visible := ShowModel;
   MouseMoveThresholdLabel.Visible := Vis;
   MouseMoveThresholdComboBox.Visible := Vis;
   MouseDriverOptionsGroupBox.Visible := Vis;

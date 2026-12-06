@@ -19,12 +19,14 @@ type
     CustomSetsEnvDel: TBitBtn;
     Use4DOSInfoLabel: TLabel;
     utf8FileName: TCheckBox;
+    cbAnsiSys: TCheckBox;
     procedure ButtonWork(Sender: TObject);
   private
     FTempGame : TGame;
     Procedure ShowFrame(Sender : TObject);
     Procedure Invalidate(Sender : TObject);
     Procedure ApplyLFNVisible;
+    Procedure ApplyAnsiSysEnabled;
   public
     Constructor Create(AOwner : TComponent); override;
     Procedure InitGUI(var InitData : TModernProfileEditorInitData);
@@ -54,6 +56,7 @@ begin
   NoFlicker(LFNComboBox);
   NoFlicker(Use4DOSCheckBox);
   NoFlicker(utf8FileName);
+  NoFlicker(cbAnsiSys);
   NoFlicker(CustomSetsValueListEditor);
   NoFlicker(CustomSetsEnvAdd);
   NoFlicker(CustomSetsEnvDel);
@@ -66,6 +69,7 @@ begin
   InitData.OnInvalidate:=Invalidate;
   Use4DOSCheckBox.Caption:=LanguageSetup.ProfileEditorAutoexecUse4DOS;
   utf8FileName.Caption:=LanguageSetup.GameUTF8FileNames;
+  cbAnsiSys.Caption:=LanguageSetup.GameAnsiSys;
   Use4DOSInfoLabel.Caption:=LanguageSetup.ProfileEditorNeedFreeDOS;
   If DirectoryExists(IncludeTrailingPathDelimiter(MakeAbsPath(PrgSetup.PathToFREEDOS,PrgSetup.BaseDir))) then begin
     Use4DOSInfoLabel.Font.Color:=clGrayText;
@@ -93,17 +97,24 @@ begin
   Vis:=(FTempGame<>nil) and (FTempGame.DosBoxKind=dbkX);
   LFNLabel.Visible:=Vis;
   LFNComboBox.Visible:=Vis;
-  utf8FileName.Visible:=Vis;
+  utf8FileName.Enabled:=Vis;
+end;
+
+procedure TModernProfileEditorDOSEnvironmentFrame.ApplyAnsiSysEnabled;
+begin
+  cbAnsiSys.Enabled:=(FTempGame<>nil) and FTempGame.IsRustDOS;
 end;
 
 procedure TModernProfileEditorDOSEnvironmentFrame.ShowFrame(Sender : TObject);
 begin
   ApplyLFNVisible;
+  ApplyAnsiSysEnabled;
 end;
 
 procedure TModernProfileEditorDOSEnvironmentFrame.Invalidate(Sender : TObject);
 begin
   ApplyLFNVisible;
+  ApplyAnsiSysEnabled;
 end;
 
 procedure TModernProfileEditorDOSEnvironmentFrame.SetGame(const Game: TGame; const LoadFromTemplate: Boolean);
@@ -113,7 +124,9 @@ begin
   ReportedDOSVersionComboBox.Text:=Game.ReportedDOSVersion;
   LFNComboBox.Text:=Game.LFN;
   utf8FileName.Checked:=Game.DOSUTF8FileNames;
+  cbAnsiSys.Checked:=Game.AnsiSys;
   ApplyLFNVisible;
+  ApplyAnsiSysEnabled;
   Use4DOSCheckBox.Checked:=Game.Use4DOS;
   CustomSetsValueListEditor.Strings.Clear;
   If (Game.Environment='') and LoadFromTemplate then begin
@@ -143,7 +156,8 @@ Var St : TStringList;
 begin
   Game.ReportedDOSVersion:=ReportedDOSVersionComboBox.Text;
   If LFNComboBox.Visible then Game.LFN:=LFNComboBox.Text;
-  If utf8FileName.Visible then Game.DOSUTF8FileNames:=utf8FileName.Checked;
+  If utf8FileName.Enabled then Game.DOSUTF8FileNames:=utf8FileName.Checked;
+  If cbAnsiSys.Enabled then Game.AnsiSys:=cbAnsiSys.Checked;
   Game.Use4DOS:=Use4DOSCheckBox.Checked;
   St:=TStringList.Create;
   try

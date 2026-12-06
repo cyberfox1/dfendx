@@ -21,12 +21,18 @@ type
     CyclesMaxLimitCheckBox: TCheckBox;
     GroupBox1: TGroupBox;
     cbEnableSSE2: TCheckBox;
+    cbFPUType: TComboBox;
+    lblFPUType: TLabel;
+    cbBIOSPost: TComboBox;
+    lblBIOSPost: TLabel;
     CyclesUpLabel: TLabel;
     CyclesDownEdit: TSpinEdit;
     CyclesUpComboBox: TComboBox;
     CyclesDownLabel: TLabel;
     CyclesUpEdit: TSpinEdit;
     CyclesDownComboBox: TComboBox;
+    SpinEditTargetFPS: TSpinEdit;
+    CheckBoxTargetFPS: TCheckBox;
     procedure CPUCyclesChange(Sender: TObject);
     procedure CyclesUpComboBoxChange(Sender: TObject);
     procedure CyclesDownComboBoxChange(Sender: TObject);
@@ -37,10 +43,13 @@ type
     FTempGame : TGame;
     FCoreConfOpt, FCoreRustConfOpt : String;
     FCPUTypeConfOpt, FCPUTypeStagingConfOpt, FCPUTypeXConfOpt, FCPUTypePureConfOpt, FCPUTypeRustConfOpt : String;
-    FLoadedCore, FLoadedCPUType : String;
+    FLoadedCore, FLoadedCPUType, FLoadedFPU, FLoadedBIOSPost : String;
+    FFPURustConfOpt, FBIOSPostRustConfOpt : String;
     Procedure CheckValue(Sender : TObject; var OK : Boolean);
     Procedure ApplyLists;
     Procedure ApplySSE2Enabled;
+    Procedure ApplyFPUEnabled;
+    Procedure ApplyBIOSPostEnabled;
     Procedure ShowFrame(Sender : TObject);
     Procedure Invalidate(Sender : TObject);
   public
@@ -83,8 +92,12 @@ begin
   NoFlicker(CyclesDownComboBox);
   NoFlicker(CPUTypeComboBox);
   NoFlicker(CyclesMaxLimitCheckBox);
+  NoFlicker(CheckBoxTargetFPS);
+  NoFlicker(SpinEditTargetFPS);
   NoFlicker(GroupBox1);
   NoFlicker(cbEnableSSE2);
+  NoFlicker(cbFPUType);
+  NoFlicker(cbBIOSPost);
 
   CPUCoreRadioGroup.Caption:=LanguageSetup.GameCore;
   CPUCyclesGroupBox.Caption:=LanguageSetup.GameCycles;
@@ -128,6 +141,8 @@ begin
   InfoLabel.Caption:=LanguageSetup.GameCPUInfo;
   GroupBox1.Caption:=LanguageSetup.GameCPUFeatures;
   cbEnableSSE2.Caption:=LanguageSetup.GameCPUEnableSSE2;
+  lblFPUType.Caption:=LanguageSetup.GameCPUFPUType;
+  lblBIOSPost.Caption:=LanguageSetup.GameCPUBIOSPost;
   CPUTypeComboBox.OnChange:=CPUTypeComboBoxChange;
 
   FCPUTypeConfOpt:=InitData.GameDB.ConfOpt.CPUType;
@@ -135,6 +150,10 @@ begin
   FCPUTypeXConfOpt:=InitData.GameDB.ConfOpt.CPUTypeX;
   FCPUTypePureConfOpt:=InitData.GameDB.ConfOpt.CPUTypePure;
   FCPUTypeRustConfOpt:=InitData.GameDB.ConfOpt.CPUTypeRust;
+  FFPURustConfOpt:=InitData.GameDB.ConfOpt.FPURust;
+  RebuildComboFromConfOpt(cbFPUType,FFPURustConfOpt,'');
+  FBIOSPostRustConfOpt:=InitData.GameDB.ConfOpt.BIOSPostRust;
+  RebuildComboFromConfOpt(cbBIOSPost,FBIOSPostRustConfOpt,'');
   InitData.OnShowFrame:=ShowFrame;
   InitData.OnInvalidate:=Invalidate;
 
@@ -145,6 +164,7 @@ end;
 
 procedure TModernProfileEditorCPUFrame.SetGame(const Game: TGame; const LoadFromTemplate: Boolean);
 Var S,T : String;
+    I : Integer;
 begin
   FLoadedCore:=Trim(Game.Core);
   CPUCoreRadioGroup.ItemIndex:=-1;
@@ -169,6 +189,14 @@ begin
     CyclesValueRadioButton.Checked:=True;
     CyclesComboBox.Text:=Game.Cycles;
   end;
+  S:=Trim(Game.AutoFPS);
+  If TryStrToInt(S,I) and (I>=SpinEditTargetFPS.MinValue) and (I<=SpinEditTargetFPS.MaxValue) then begin
+    CheckBoxTargetFPS.Checked:=True;
+    SpinEditTargetFPS.Value:=I;
+  end else begin
+    CheckBoxTargetFPS.Checked:=False;
+    SpinEditTargetFPS.Text:='';
+  end;
   CPUCyclesChange(self);
 
   If Game.CyclesUp<100 then CyclesUpComboBox.ItemIndex:=1 else CyclesUpComboBox.ItemIndex:=0;
@@ -179,6 +207,8 @@ begin
   CyclesDownEdit.Value:=Game.CyclesDown;
 
   FLoadedCPUType:=Trim(Game.CPUType);
+  FLoadedFPU:=Trim(Game.FPU);
+  FLoadedBIOSPost:=Trim(Game.BIOSPost);
   cbEnableSSE2.Checked:=Game.EnableSSE2;
   ShowFrame(nil);
 end;
@@ -229,11 +259,37 @@ begin
   cbEnableSSE2.Enabled:=FTempGame.IsDBX and ((S='PENTIUM_III') or (S='EXPERIMENTAL'));
 end;
 
+procedure TModernProfileEditorCPUFrame.ApplyFPUEnabled;
+Var OnRust : Boolean;
+begin
+  OnRust:=FTempGame.IsRustDOS;
+  cbFPUType.Enabled:=OnRust;
+  lblFPUType.Enabled:=OnRust;
+  if not OnRust then
+    SetComboNoSelect(cbFPUType)
+  else
+    ReloadComboFromConfOpt(cbFPUType,FFPURustConfOpt,True,FLoadedFPU);
+end;
+
+procedure TModernProfileEditorCPUFrame.ApplyBIOSPostEnabled;
+Var OnRust : Boolean;
+begin
+  OnRust:=FTempGame.IsRustDOS;
+  cbBIOSPost.Enabled:=OnRust;
+  lblBIOSPost.Enabled:=OnRust;
+  if not OnRust then
+    SetComboNoSelect(cbBIOSPost)
+  else
+    ReloadComboFromConfOpt(cbBIOSPost,FBIOSPostRustConfOpt,True,FLoadedBIOSPost);
+end;
+
 procedure TModernProfileEditorCPUFrame.ShowFrame(Sender: TObject);
 Var AllowCycleStep : Boolean;
 begin
   ApplyLists;
   ApplySSE2Enabled;
+  ApplyFPUEnabled;
+  ApplyBIOSPostEnabled;
   CPUCyclesChange(nil);
   AllowCycleStep:=not FTempGame.IsRustDOS;
   CyclesUpLabel.Enabled:=AllowCycleStep;
@@ -280,10 +336,14 @@ begin
 end;
 
 procedure TModernProfileEditorCPUFrame.CPUCyclesChange(Sender: TObject);
+Var CyclesAuto : Boolean;
 begin
   CyclesMaxLimitCheckBox.Visible:=CyclesMaxRadioButton.Checked;
   CyclesMaxLimitCheckBox.Enabled:=not FTempGame.IsRustDOS;
   CyclesComboBox.Enabled:=CyclesValueRadioButton.Checked or (CyclesMaxLimitCheckBox.Visible and CyclesMaxLimitCheckBox.Enabled and CyclesMaxLimitCheckBox.Checked);
+  CyclesAuto:=CyclesAutoRadioButton.Checked and FTempGame.IsRustDOS;
+  CheckBoxTargetFPS.Enabled:=CyclesAuto;
+  SpinEditTargetFPS.Enabled:=CyclesAuto and CheckBoxTargetFPS.Checked;
 end;
 
 procedure TModernProfileEditorCPUFrame.CyclesUpComboBoxChange(Sender: TObject);
@@ -305,6 +365,7 @@ begin
 end;
 
 procedure TModernProfileEditorCPUFrame.GetGame(const Game: TGame);
+Var I : Integer;
 begin
   If (CPUCoreRadioGroup.ItemIndex>=0) and (CPUCoreRadioGroup.ItemIndex<CPUCoreRadioGroup.Items.Count) then
     Game.Core:=CPUCoreRadioGroup.Items[CPUCoreRadioGroup.ItemIndex];
@@ -323,6 +384,15 @@ begin
   If CPUTypeComboBox.ItemIndex>=0 then
     Game.CPUType:=CPUTypeComboBox.Text;
   Game.EnableSSE2:=cbEnableSSE2.Checked;
+  if cbFPUType.Enabled and (cbFPUType.ItemIndex>=0) then
+    Game.FPU:=Trim(cbFPUType.Text);
+  if cbBIOSPost.Enabled and (cbBIOSPost.ItemIndex>=0) then
+    Game.BIOSPost:=Trim(cbBIOSPost.Text);
+  if CheckBoxTargetFPS.Enabled and CheckBoxTargetFPS.Checked then begin
+    if TryStrToInt(Trim(SpinEditTargetFPS.Text),I) and (I>=SpinEditTargetFPS.MinValue) and (I<=SpinEditTargetFPS.MaxValue) then
+      Game.AutoFPS:=IntToStr(I);
+  end else if FTempGame.IsRustDOS then
+    Game.AutoFPS:='';
 end;
 
 end.

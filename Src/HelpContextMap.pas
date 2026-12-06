@@ -111,6 +111,9 @@ begin
  2127 : Result := 'ProfileEditSoundInnova.html';
  2128 : Result := 'ProfileEditImageQuality.html';
  2129 : Result := 'ProfileEditVideo.html';
+ 2130 : Result := 'ProfileEditWindowsSettings.html';
+ 2131 : Result := 'ProfileEditMiscSettings.html';
+ 2132 : Result := 'ProfileEditGlide.html';
  3001 : Result := 'ExtrasManageIcons.html';
  3002 : Result := 'ExtrasViewHistory.html';
  3003 : Result := 'ExtrasOpenGamesFolder.html';

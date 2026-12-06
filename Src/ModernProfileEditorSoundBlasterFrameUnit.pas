@@ -38,7 +38,9 @@ type
     UseMixerCheckBox: TCheckBox;
     ActivateCMSCheckBox: TCheckBox;
     GoldplayCheckBox: TCheckBox;
+    AdlibGoldSurroundCheckBox: TCheckBox;
     procedure TypeComboBoxChange(Sender: TObject);
+    procedure OplModeComboBoxChange(Sender: TObject);
     procedure AWE32RomFileButtonClick(Sender: TObject);
   private
     { Private-Deklarationen }
@@ -92,6 +94,7 @@ begin
   NoFlicker(UseMixerCheckBox);
   NoFlicker(ActivateCMSCheckBox);
   NoFlicker(GoldplayCheckBox);
+  NoFlicker(AdlibGoldSurroundCheckBox);
   NoFlicker(FilterComboBox);
   NoFlicker(FilterAlwaysOnCheckBox);
   NoFlicker(WarmupEdit);
@@ -143,6 +146,7 @@ begin
   UseMixerCheckBox.Caption:=LanguageSetup.ProfileEditorSoundSBUseMixer;
   ActivateCMSCheckBox.Caption:=LanguageSetup.ProfileEditorSoundSBCMS;
   GoldplayCheckBox.Caption:=LanguageSetup.ProfileEditorSoundSBGoldplay;
+  AdlibGoldSurroundCheckBox.Caption:=LanguageSetup.ProfileEditorSoundSBAdlibGoldSurround;
   FilterLabel.Caption:=LanguageSetup.ProfileEditorSoundSBFilter;
   FilterAlwaysOnCheckBox.Caption:=LanguageSetup.ProfileEditorSoundSBFilterAlwaysOn;
   WarmupLabel.Caption:=LanguageSetup.ProfileEditorSoundSBWarmup;
@@ -246,7 +250,7 @@ begin
   OplSampleRateComboBox.Visible:=ShowOplExtras;
   UseMixerCheckBox.Enabled:=not Rust;
   ActivateCMSCheckBox.Visible:=ShowCMS;
-  GoldplayCheckBox.Visible:=ShowGoldplay;
+  GoldplayCheckBox.Enabled:=ShowGoldplay;
   FilterLabel.Visible:=ShowFilter;
   FilterComboBox.Visible:=ShowFilter;
   FilterAlwaysOnCheckBox.Visible:=Staging;
@@ -254,6 +258,12 @@ begin
   WarmupEdit.Visible:=Staging;
   emu8kSettings.Visible:=SameText(Trim(TypeComboBox.Text),'awe32');
   If not ShowFilter then SetComboNoSelect(FilterComboBox);
+  AdlibGoldSurroundCheckBox.Enabled:=Rust and SameText(Trim(OplModeComboBox.Text),'opl3gold');
+end;
+
+procedure TModernProfileEditorSoundBlasterFrame.OplModeComboBoxChange(Sender: TObject);
+begin
+  ApplyVisibility;
 end;
 
 procedure TModernProfileEditorSoundBlasterFrame.TypeComboBoxChange(Sender: TObject);
@@ -301,6 +311,7 @@ begin
   UseMixerCheckBox.Checked:=Game.SBMixer;
   ActivateCMSCheckBox.Checked:=Game.SBCMS;
   GoldplayCheckBox.Checked:=Game.SBGoldplay;
+  AdlibGoldSurroundCheckBox.Checked:=Game.SBAdlibGoldSurround;
   FilterAlwaysOnCheckBox.Checked:=Game.SBFilterAlwaysOn;
   WarmupEdit.Value:=Game.SBWarmup;
   FLoadedAWE32MemSize:=Trim(Game.AWE32MemorySize);
@@ -332,8 +343,10 @@ begin
     Game.SBMixer:=UseMixerCheckBox.Checked;
   If FTempGame.IsStaging or FTempGame.IsDBX or FTempGame.IsRustDOS then
     Game.SBCMS:=ActivateCMSCheckBox.Checked;
-  If FTempGame.IsDBX then
+  If GoldplayCheckBox.Enabled then
     Game.SBGoldplay:=GoldplayCheckBox.Checked;
+  If AdlibGoldSurroundCheckBox.Enabled then
+    Game.SBAdlibGoldSurround:=AdlibGoldSurroundCheckBox.Checked;
   If FTempGame.IsStaging or FTempGame.IsRustDOS then begin
     If FilterComboBox.ItemIndex>=0 then
       Game.SBFilter:=FilterComboBox.Text;

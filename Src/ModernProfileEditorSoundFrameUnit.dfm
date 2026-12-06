@@ -9,42 +9,42 @@ object ModernProfileEditorSoundFrame: TModernProfileEditorSoundFrame
     541)
   object PCSpeakerSampleRateLabel: TLabel
     Left = 24
-    Top = 277
+    Top = 317
     Width = 146
     Height = 15
     Caption = 'PCSpeakerSampleRateLabel'
   end
   object TandySampleRateLabel: TLabel
     Left = 384
-    Top = 248
+    Top = 288
     Width = 122
     Height = 15
     Caption = 'TandySampleRateLabel'
   end
   object LptDacLabel: TLabel
     Left = 208
-    Top = 398
+    Top = 443
     Width = 65
     Height = 15
     Caption = 'LptDacLabel'
   end
   object LptDacFilterLabel: TLabel
     Left = 208
-    Top = 343
+    Top = 390
     Width = 91
     Height = 15
     Caption = 'LptDacFilterLabel'
   end
   object PS1AudioRateLabel: TLabel
     Left = 24
-    Top = 374
+    Top = 427
     Width = 102
     Height = 15
     Caption = 'PS1AudioRateLabel'
   end
   object ActivatePS1AudioCheckBox: TCheckBox
     Left = 24
-    Top = 343
+    Top = 397
     Width = 178
     Height = 17
     Caption = 'Activate PS/1 audio'
@@ -64,7 +64,7 @@ object ModernProfileEditorSoundFrame: TModernProfileEditorSoundFrame
     Left = 40
     Top = 56
     Width = 505
-    Height = 177
+    Height = 217
     Caption = 'MixerGroupBox'
     TabOrder = 1
     object SampleRateLabel: TLabel
@@ -108,6 +108,20 @@ object ModernProfileEditorSoundFrame: TModernProfileEditorSoundFrame
       Width = 66
       Height = 15
       Caption = 'ChorusLabel'
+    end
+    object lblChorusMix: TLabel
+      Left = 358
+      Top = 160
+      Width = 60
+      Height = 15
+      Caption = 'Chorus Mix'
+    end
+    object lblReverbMix: TLabel
+      Left = 184
+      Top = 160
+      Width = 58
+      Height = 15
+      Caption = 'Reverb Mix'
     end
     object SampleRateComboBox: TComboBox
       Left = 16
@@ -178,6 +192,7 @@ object ModernProfileEditorSoundFrame: TModernProfileEditorSoundFrame
       Height = 23
       Style = csDropDownList
       TabOrder = 8
+      OnChange = MixComboChange
     end
     object ChorusComboBox: TComboBox
       Left = 358
@@ -186,11 +201,32 @@ object ModernProfileEditorSoundFrame: TModernProfileEditorSoundFrame
       Height = 23
       Style = csDropDownList
       TabOrder = 9
+      OnChange = MixComboChange
+    end
+    object spinReverbMix: TSpinEdit
+      Left = 184
+      Top = 181
+      Width = 82
+      Height = 24
+      MaxValue = 0
+      MinValue = 0
+      TabOrder = 10
+      Value = 0
+    end
+    object spinChorusMix: TSpinEdit
+      Left = 358
+      Top = 181
+      Width = 82
+      Height = 24
+      MaxValue = 0
+      MinValue = 0
+      TabOrder = 11
+      Value = 0
     end
   end
   object ActivatePCSpeakerCheckBox: TCheckBox
     Left = 24
-    Top = 248
+    Top = 288
     Width = 193
     Height = 17
     Anchors = [akLeft, akTop, akRight]
@@ -200,7 +236,7 @@ object ModernProfileEditorSoundFrame: TModernProfileEditorSoundFrame
   end
   object PCSpeakerSampleRateComboBox: TComboBox
     Left = 24
-    Top = 298
+    Top = 338
     Width = 82
     Height = 23
     Style = csDropDownList
@@ -208,7 +244,7 @@ object ModernProfileEditorSoundFrame: TModernProfileEditorSoundFrame
   end
   object TandyRadioGroup: TRadioGroup
     Left = 208
-    Top = 248
+    Top = 288
     Width = 150
     Height = 89
     Caption = 'TandyRadioGroup'
@@ -221,7 +257,7 @@ object ModernProfileEditorSoundFrame: TModernProfileEditorSoundFrame
   end
   object TandyComboBox: TComboBox
     Left = 384
-    Top = 269
+    Top = 309
     Width = 82
     Height = 23
     Style = csDropDownList
@@ -229,7 +265,7 @@ object ModernProfileEditorSoundFrame: TModernProfileEditorSoundFrame
   end
   object ActivateDisneyCheckBox: TCheckBox
     Left = 24
-    Top = 474
+    Top = 514
     Width = 169
     Height = 17
     Anchors = [akLeft, akTop, akRight]
@@ -238,7 +274,7 @@ object ModernProfileEditorSoundFrame: TModernProfileEditorSoundFrame
   end
   object LptDacComboBox: TComboBox
     Left = 208
-    Top = 419
+    Top = 464
     Width = 82
     Height = 23
     Style = csDropDownList
@@ -246,7 +282,7 @@ object ModernProfileEditorSoundFrame: TModernProfileEditorSoundFrame
   end
   object LptDacFilterComboBox: TComboBox
     Left = 208
-    Top = 364
+    Top = 411
     Width = 82
     Height = 23
     Style = csDropDownList
@@ -254,7 +290,7 @@ object ModernProfileEditorSoundFrame: TModernProfileEditorSoundFrame
   end
   object PS1AudioRateComboBox: TComboBox
     Left = 24
-    Top = 395
+    Top = 448
     Width = 82
     Height = 23
     Style = csDropDownList
@@ -262,11 +298,19 @@ object ModernProfileEditorSoundFrame: TModernProfileEditorSoundFrame
   end
   object cbWSSEnable: TCheckBox
     Left = 24
-    Top = 436
+    Top = 484
     Width = 169
     Height = 17
     Anchors = [akLeft, akTop, akRight]
     Caption = 'Activate WSS'
     TabOrder = 11
+  end
+  object cbPitTimer: TCheckBox
+    Left = 24
+    Top = 367
+    Width = 178
+    Height = 17
+    Caption = 'Activate PIT Timer'
+    TabOrder = 12
   end
 end
