@@ -207,6 +207,8 @@ Type TPrgSetup=class(TBasePrgSetup)
     { Log verbosity INI string: OFF|INFO|WARNING|CRITICAL (see LogLevel* consts / TLogLevel). }
     property LogLevel : String index 52 read GetString write SetString;
     property LastNotifiedUpdateVersion : String index 53 read GetString write SetString;
+    property IGDBClientID : String index 54 read GetString write SetString;
+    property IGDBClientSecret : String index 55 read GetString write SetString;
 
     property LinuxRemap[DriveLetter : Char] : String read GetDriveLetter write SetDriveLetter;
 
@@ -832,6 +834,8 @@ begin
   AddStringRec(51,'ProgramSets','TheGamesDBAPIKey','');
   AddStringRec(52,'ProgramSets','LogLevel',LogLevelOff);
   AddStringRec(53,'ProgramSets','LastNotifiedUpdateVersion','');
+  AddStringRec(54,'ProgramSets','IGDBClientID','');
+  AddStringRec(55,'ProgramSets','IGDBClientSecret','');
 
   For I:=0 to 25 do AddStringRec(450+I,'WineSupport',chr(ord('A')+I),'');
 

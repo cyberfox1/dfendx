@@ -1,5 +1,14 @@
 DFendX Changelog
 
+Version 2.7.2 (12/13/2026)
+==========================
+- Printer device/fontdir (Rust)
+- CD speed options (Rust)
+- IGDB game metadata support
+- Window viewport options (Staging)
+- [Fix] Drive options labels corrected
+
+
 Version 2.7.1 (12/06/2026)
 ==========================
 - Massive uplift of RUST-DOS specific options.

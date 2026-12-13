@@ -13,6 +13,12 @@ type
     WindowResolutionComboBox: TComboBox;
     FullscreenResolutionLabel: TLabel;
     FullscreenResolutionComboBox: TComboBox;
+    WindowViewportLabel: TLabel;
+    WindowViewportComboBox: TComboBox;
+    WindowViewportParam1Label: TLabel;
+    WindowViewportParam2Label: TLabel;
+    WindowViewportParam1Edit: TEdit;
+    WindowViewportParam2Edit: TEdit;
     StartFullscreenCheckBox: TCheckBox;
     DoublebufferingCheckBox: TCheckBox;
     KeepAspectRatioCheckBox: TCheckBox;
@@ -24,7 +30,6 @@ type
     VideoRamComboBox: TComboBox;
     VGASettingsLabel: TLabel;
     FullscreenInfoLabel: TLabel;
-    ResolutionInfoLabel: TLabel;
     VSyncComboBox: TComboBox;
     VSyncLabel: TLabel;
     rgScreenInactive: TRadioGroup;
@@ -49,6 +54,7 @@ type
     procedure PixelShaderComboBoxKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure ShaderPresetComboBoxChange(Sender: TObject);
     procedure ShaderPresetComboBoxKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure WindowViewportComboBoxChange(Sender: TObject);
   private
     { Private-Deklarationen }
     FGame : TGame;
@@ -60,6 +66,8 @@ type
     FScaleRustConfOpt : String;
     FResolutionWindowConfOpt : String;
     FResolutionWindowRustConfOpt : String;
+    FWindowViewportStagingConfOpt : String;
+    FWindowViewportMode : String;
     FShaderPureConfOpt : String;
     FShaderRustConfOpt : String;
     FVideoConfOpt : String;
@@ -115,6 +123,8 @@ type
     Procedure Invalidate(Sender : TObject);
     Procedure ClearDisabledControls;
     Procedure RenderComboBoxChange(Sender : TObject);
+    Procedure SaveCurrentWindowViewportInputs;
+    Procedure UpdateWindowViewportInputs;
   public
     { Public-Deklarationen }
     Constructor Create(AOwner : TComponent); override;
@@ -127,7 +137,8 @@ type
 implementation
 
 uses Math, VistaToolsUnit, LanguageSetupUnit, CommonHelpers, CommonTools, PrgSetupUnit,
-     HelpConsts, GameDBToolsUnit, GameDBToolsHelpers, GameDBHelpers, DOSBoxUnitHelpers;
+     HelpConsts, GameDBToolsUnit, GameDBToolsHelpers, GameDBHelpers, DOSBoxUnitHelpers,
+     ModernProfileEditorFormHelpers;
 
 {$R *.dfm}
 
@@ -222,6 +233,9 @@ begin
 
   NoFlicker(WindowResolutionComboBox);
   NoFlicker(FullscreenResolutionComboBox);
+  NoFlicker(WindowViewportComboBox);
+  NoFlicker(WindowViewportParam1Edit);
+  NoFlicker(WindowViewportParam2Edit);
   NoFlicker(StartFullscreenCheckBox);
   NoFlicker(DoublebufferingCheckBox);
   NoFlicker(KeepAspectRatioCheckBox);
@@ -242,12 +256,14 @@ begin
 
   WindowResolutionLabel.Caption:=LanguageSetup.GameWindowResolution;
   FullscreenResolutionLabel.Caption:=LanguageSetup.GameFullscreenResolution;
+  WindowViewportLabel.Caption:=LanguageSetup.GameWindowViewport;
   FResolutionWindowConfOpt:=InitData.GameDB.ConfOpt.ResolutionWindow;
   FResolutionWindowRustConfOpt:=InitData.GameDB.ConfOpt.ResolutionWindowRust;
+  FWindowViewportStagingConfOpt:=InitData.GameDB.ConfOpt.WindowViewportStaging;
   RebuildComboFromConfOpt(WindowResolutionComboBox,FResolutionWindowConfOpt,'');
+  RebuildComboFromConfOpt(WindowViewportComboBox,FWindowViewportStagingConfOpt,'');
   St:=ValueToList(InitData.GameDB.ConfOpt.ResolutionFullscreen,';,');
   try FullscreenResolutionComboBox.Items.AddStrings(St); finally St.Free; end;
-  ResolutionInfoLabel.Caption:=LanguageSetup.GameResolutionInfo;
   StartFullscreenCheckBox.Caption:=LanguageSetup.GameStartFullscreen;
   FullscreenInfoLabel.Caption:='('+LanguageSetup.GameStartFullscreenInfo+')';
   DoublebufferingCheckBox.Caption:=LanguageSetup.GameUseDoublebuffering;
@@ -313,8 +329,11 @@ begin
   ShaderPresetComboBox.OnKeyDown:=ShaderPresetComboBoxKeyDown;
   ShaderPresetComboBox.Enabled:=False;
 
-  AddDefaultValueHint(WindowResolutionComboBox);
-  AddDefaultValueHint(FullscreenResolutionComboBox);
+  WindowResolutionComboBox.Hint:=FormatMultiLineHint(LanguageSetup.GameWindowResolutionInfo);
+  WindowResolutionComboBox.ShowHint:=True;
+  FullscreenResolutionComboBox.Hint:=FormatMultiLineHint(LanguageSetup.GameResolutionInfo);
+  FullscreenResolutionComboBox.ShowHint:=True;
+  AddDefaultValueHint(WindowViewportComboBox);
   AddDefaultValueHint(RenderComboBox);
   AddDefaultValueHint(VideoCardComboBox);
   AddDefaultValueHint(VGAChipsetComboBox);
@@ -955,6 +974,9 @@ Var I : Integer;
 begin
   FGame:=Game;
   WindowResolutionComboBox.ItemIndex:=-1;
+  WindowViewportComboBox.ItemIndex:=-1;
+  FWindowViewportMode:='';
+  UpdateWindowViewportInputs;
 
   S:=Trim(ExtUpperCase(Game.FullscreenResolution));
   FullscreenResolutionComboBox.ItemIndex:=0;
@@ -1016,7 +1038,10 @@ end;
 
 procedure TModernProfileEditorGraphicsFrame.Invalidate(Sender : TObject);
 begin
+  SaveCurrentWindowViewportInputs;
   WindowResolutionComboBox.ItemIndex:=-1;
+  WindowViewportComboBox.ItemIndex:=-1;
+  UpdateWindowViewportInputs;
   rgScreenInactive.ItemIndex:=-1;
   VSyncComboBox.ItemIndex:=-1;
   cbPresMode.ItemIndex:=-1;
@@ -1032,6 +1057,10 @@ end;
 procedure TModernProfileEditorGraphicsFrame.ClearDisabledControls;
 begin
   If not FullscreenResolutionComboBox.Enabled then FullscreenResolutionComboBox.ItemIndex:=-1;
+  If not WindowViewportComboBox.Enabled then begin
+    WindowViewportComboBox.ItemIndex:=-1;
+    UpdateWindowViewportInputs;
+  end;
   If not DoublebufferingCheckBox.Enabled then DoublebufferingCheckBox.Checked:=False;
   If not RenderComboBox.Enabled then RenderComboBox.ItemIndex:=-1;
   If not VSyncComboBox.Enabled then VSyncComboBox.ItemIndex:=-1;
@@ -1132,6 +1161,17 @@ begin
     ReloadComboFromConfOpt(WindowResolutionComboBox,FResolutionWindowConfOpt,True,S);
   end;
 
+  SaveCurrentWindowViewportInputs;
+  S:='';
+  if Assigned(FGame) then S:=FGame.WindowViewport;
+  WindowViewportLabel.Enabled:=GetSelectedDosBoxKind=dbkStaging;
+  WindowViewportComboBox.Enabled:=GetSelectedDosBoxKind=dbkStaging;
+  if WindowViewportComboBox.Enabled then
+    ReloadComboFromConfOpt(WindowViewportComboBox,FWindowViewportStagingConfOpt,True,S)
+  else
+    SetComboNoSelect(WindowViewportComboBox);
+  UpdateWindowViewportInputs;
+
   ShowRateControls:=(FTempGame<>nil) and (FTempGame.IsNewStaging or FTempGame.IsRustDOS);
   cbPresMode.Visible:=ShowRateControls;
   lblPresMode.Visible:=ShowRateControls;
@@ -1195,13 +1235,88 @@ begin
   ClearDisabledControls;
 end;
 
+procedure TModernProfileEditorGraphicsFrame.SaveCurrentWindowViewportInputs;
+begin
+  if FWindowViewportMode='fixed' then begin
+    FTempGame.WindowViewportFixedWidth:=Trim(WindowViewportParam1Edit.Text);
+    FTempGame.WindowViewportFixedHeight:=Trim(WindowViewportParam2Edit.Text);
+  end else if FWindowViewportMode='percent' then begin
+    FTempGame.WindowViewportPercent:=Trim(WindowViewportParam1Edit.Text);
+  end else if FWindowViewportMode='relative' then begin
+    FTempGame.WindowViewportRelativeWidth:=Trim(WindowViewportParam1Edit.Text);
+    FTempGame.WindowViewportRelativeHeight:=Trim(WindowViewportParam2Edit.Text);
+  end;
+end;
+
+procedure TModernProfileEditorGraphicsFrame.UpdateWindowViewportInputs;
+Var Mode : String;
+begin
+  if WindowViewportComboBox.Enabled and (WindowViewportComboBox.ItemIndex>=0) then
+    Mode:=Trim(ExtLowerCase(WindowViewportComboBox.Text))
+  else
+    Mode:='';
+  FWindowViewportMode:=Mode;
+
+  if Mode='fixed' then begin
+    WindowViewportParam1Label.Caption:=LanguageSetup.GameWindowViewportWidth;
+    WindowViewportParam2Label.Caption:=LanguageSetup.GameWindowViewportHeight;
+    WindowViewportParam1Edit.Text:=FTempGame.WindowViewportFixedWidth;
+    WindowViewportParam2Edit.Text:=FTempGame.WindowViewportFixedHeight;
+    WindowViewportParam1Label.Visible:=True;
+    WindowViewportParam1Edit.Visible:=True;
+    WindowViewportParam2Label.Visible:=True;
+    WindowViewportParam2Edit.Visible:=True;
+  end else if Mode='percent' then begin
+    WindowViewportParam1Label.Caption:=LanguageSetup.GameWindowViewportAmount+' (%)';
+    WindowViewportParam1Edit.Text:=FTempGame.WindowViewportPercent;
+    WindowViewportParam1Label.Visible:=True;
+    WindowViewportParam1Edit.Visible:=True;
+    WindowViewportParam2Label.Visible:=False;
+    WindowViewportParam2Edit.Visible:=False;
+  end else if Mode='relative' then begin
+    WindowViewportParam1Label.Caption:=LanguageSetup.GameWindowViewportWidth+' (%)';
+    WindowViewportParam2Label.Caption:=LanguageSetup.GameWindowViewportHeight+' (%)';
+    WindowViewportParam1Edit.Text:=FTempGame.WindowViewportRelativeWidth;
+    WindowViewportParam2Edit.Text:=FTempGame.WindowViewportRelativeHeight;
+    WindowViewportParam1Label.Visible:=True;
+    WindowViewportParam1Edit.Visible:=True;
+    WindowViewportParam2Label.Visible:=True;
+    WindowViewportParam2Edit.Visible:=True;
+  end else begin
+    WindowViewportParam1Label.Visible:=False;
+    WindowViewportParam1Edit.Visible:=False;
+    WindowViewportParam2Label.Visible:=False;
+    WindowViewportParam2Edit.Visible:=False;
+  end;
+end;
+
+procedure TModernProfileEditorGraphicsFrame.WindowViewportComboBoxChange(Sender: TObject);
+begin
+  SaveCurrentWindowViewportInputs;
+  UpdateWindowViewportInputs;
+end;
+
 procedure TModernProfileEditorGraphicsFrame.GetGame(const Game: TGame);
 Var S : String;
 begin
+  SaveCurrentWindowViewportInputs;
   If WindowResolutionComboBox.ItemIndex>=0 then
     Game.WindowResolution:=WindowResolutionComboBox.Text;
   If FullscreenResolutionComboBox.Enabled and (FullscreenResolutionComboBox.ItemIndex>=0) then
     Game.FullscreenResolution:=FullscreenResolutionComboBox.Text;
+  If WindowViewportComboBox.Enabled then begin
+    If WindowViewportComboBox.ItemIndex>=0 then
+      Game.WindowViewport:=WindowViewportComboBox.Text;
+    if FWindowViewportMode='fixed' then begin
+      Game.WindowViewportFixedWidth:=Trim(WindowViewportParam1Edit.Text);
+      Game.WindowViewportFixedHeight:=Trim(WindowViewportParam2Edit.Text);
+    end else if FWindowViewportMode='percent' then begin
+      Game.WindowViewportPercent:=Trim(WindowViewportParam1Edit.Text);
+    end else if FWindowViewportMode='relative' then begin
+      Game.WindowViewportRelativeWidth:=Trim(WindowViewportParam1Edit.Text);
+      Game.WindowViewportRelativeHeight:=Trim(WindowViewportParam2Edit.Text);
+    end;
+  end;
 
   Game.StartFullscreen:=StartFullscreenCheckBox.Checked;
   If DoublebufferingCheckBox.Enabled then

@@ -62,6 +62,20 @@ object ModernProfileEditorPrinterFrame: TModernProfileEditorPrinterFrame
     Caption = 'MultiPageInfoLabel'
     WordWrap = True
   end
+  object PrinterDeviceLabel: TLabel
+    Left = 16
+    Top = 336
+    Width = 90
+    Height = 13
+    Caption = 'PrinterDeviceLabel'
+  end
+  object PrinterFontPathLabel: TLabel
+    Left = 16
+    Top = 388
+    Width = 100
+    Height = 13
+    Caption = 'PrinterFontPathLabel'
+  end
   object EnablePrinterEmulationCheckBox: TCheckBox
     Left = 16
     Top = 16
@@ -70,6 +84,7 @@ object ModernProfileEditorPrinterFrame: TModernProfileEditorPrinterFrame
     Anchors = [akLeft, akTop, akRight]
     Caption = 'EnablePrinterEmulationCheckBox'
     TabOrder = 0
+    OnClick = EnablePrinterEmulationCheckBoxClick
   end
   object ResolutionEdit: TSpinEdit
     Left = 16
@@ -109,6 +124,7 @@ object ModernProfileEditorPrinterFrame: TModernProfileEditorPrinterFrame
     Style = csDropDownList
     ItemHeight = 0
     TabOrder = 4
+    OnChange = OutputFormatComboBoxChange
   end
   object MultiPageCheckBox: TCheckBox
     Left = 16
@@ -118,5 +134,31 @@ object ModernProfileEditorPrinterFrame: TModernProfileEditorPrinterFrame
     Anchors = [akLeft, akTop, akRight]
     Caption = 'MultiPageCheckBox'
     TabOrder = 5
+  end
+  object PrinterDeviceComboBox: TComboBox
+    Left = 16
+    Top = 352
+    Width = 601
+    Height = 21
+    Anchors = [akLeft, akTop, akRight]
+    ItemHeight = 0
+    TabOrder = 6
+  end
+  object PrinterFontPathEdit: TEdit
+    Left = 16
+    Top = 404
+    Width = 569
+    Height = 21
+    Anchors = [akLeft, akTop, akRight]
+    TabOrder = 7
+  end
+  object PrinterFontPathButton: TBitBtn
+    Left = 591
+    Top = 402
+    Width = 26
+    Height = 25
+    Anchors = [akTop, akRight]
+    TabOrder = 8
+    OnClick = PrinterFontPathButtonClick
   end
 end

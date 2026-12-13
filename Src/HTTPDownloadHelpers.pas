@@ -47,7 +47,7 @@ type
     property OnProgress: THTTPProgressEvent read FOnProgress write FOnProgress;
     property OnCancelQuery: THTTPCancelQuery read FOnCancelQuery write FOnCancelQuery;
 
-    { --- core HTTP (only THTTPClient.Get for document/API/fetch paths) --- }
+    { --- core HTTP (THTTPClient.Get, plus HTTPPostToString for POST bodies) --- }
     class function BuildRequestURL(const URL: string; QueryArgs: TStrings): string; static;
     class function HTTPRequestToStream(
       const Method, URL: string;
@@ -62,6 +62,13 @@ type
       const Method, URL: string;
       QueryArgs: TStrings;
       const UserAgent, Referer: string;
+      ConnectionTimeoutMS, ResponseTimeoutMS: Integer;
+      out Body: string;
+      out StatusCode: Integer
+    ): Boolean; static;
+    class function HTTPPostToString(
+      const URL, RequestBody, ContentType, UserAgent: string;
+      ExtraHeaders: TStrings;
       ConnectionTimeoutMS, ResponseTimeoutMS: Integer;
       out Body: string;
       out StatusCode: Integer
@@ -379,6 +386,60 @@ begin
     Body := SS.DataString;
   finally
     SS.Free;
+  end;
+end;
+
+class function THTTPDownloadHelper.HTTPPostToString(
+  const URL, RequestBody, ContentType, UserAgent: string;
+  ExtraHeaders: TStrings;
+  ConnectionTimeoutMS, ResponseTimeoutMS: Integer;
+  out Body: string;
+  out StatusCode: Integer
+): Boolean;
+var
+  HTTP: THTTPClient;
+  Resp: IHTTPResponse;
+  Src, Dst: TStringStream;
+  I: Integer;
+begin
+  Result := False;
+  Body := '';
+  StatusCode := -1;
+  Src := TStringStream.Create(RequestBody, TEncoding.UTF8);
+  Dst := TStringStream.Create('', TEncoding.UTF8);
+  HTTP := THTTPClient.Create;
+  try
+    HTTP.UserAgent := UserAgent;
+    HTTP.HandleRedirects := True;
+    HTTP.ConnectionTimeout := ConnectionTimeoutMS;
+    HTTP.ResponseTimeout := ResponseTimeoutMS;
+    if Trim(ContentType) <> '' then
+      HTTP.ContentType := ContentType;
+    if ExtraHeaders <> nil then
+      for I := 0 to ExtraHeaders.Count - 1 do
+        if ExtraHeaders.Names[I] <> '' then
+          HTTP.CustomHeaders[ExtraHeaders.Names[I]] := ExtraHeaders.ValueFromIndex[I];
+    LogInfo('HTTPRequest: User-Agent="'+UserAgent+'" method=POST url="'+URL+'"');
+    try
+      Resp := HTTP.Post(URL, Src, Dst);
+      if Resp <> nil then StatusCode := Resp.StatusCode else StatusCode := -1;
+      if not HTTPStatusOK(StatusCode) then begin
+        LogInfo('HTTPRequest: bad status url="'+URL+'" status='+IntToStr(StatusCode));
+        Exit;
+      end;
+      Body := Dst.DataString;
+      Result := True;
+    except
+      on E: Exception do begin
+        LogInfo('HTTPRequest: exception url="'+URL+'" '+E.ClassName+': '+E.Message);
+        StatusCode := -1;
+        Result := False;
+      end;
+    end;
+  finally
+    HTTP.Free;
+    Src.Free;
+    Dst.Free;
   end;
 end;
 

@@ -853,6 +853,7 @@
         <DCCReference Include="NewScreenshotsCacheUnit.pas"/>
         <DCCReference Include="DataReaderBaseUnit.pas"/>
         <DCCReference Include="DataReaderTheGamesDBUnit.pas"/>
+        <DCCReference Include="DataReaderIGDBUnit.pas"/>
         <DCCReference Include="DataReaderExoDOSUnit.pas"/>
         <DCCReference Include="ToggleSwitchExUnit.pas"/>
         <BuildConfiguration Include="Base">

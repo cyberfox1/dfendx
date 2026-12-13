@@ -209,6 +209,7 @@ Type TConfOptH=class(TBasePrgSetup)
     property ToadForceMemRust : String index 195 read GetString write SetString;
     property ToadForceRendererRust : String index 196 read GetString write SetString;
     property ToadForceIdentityRust : String index 197 read GetString write SetString;
+    property WindowViewportStaging : String index 198 read GetString write SetString;
 end;
 
 const NR_Name=1;
@@ -618,6 +619,15 @@ const NR_Name=1;
       NR_Win32FontsDir=554;
       NR_Rewind=555;
       NR_RewindMemory=556;
+      NR_WindowViewport=557;
+      NR_WindowViewportFixedWidth=558;
+      NR_WindowViewportFixedHeight=559;
+      NR_WindowViewportPercent=560;
+      NR_WindowViewportRelativeWidth=561;
+      NR_WindowViewportRelativeHeight=562;
+      NR_PrinterDevice=563;
+      NR_PrinterFontPath=564;
+      NR_CDSpeed=565;
 
 
 const ScummVMSettings : Array[0..45] of Integer =(
@@ -745,6 +755,7 @@ Type TGameDBH=class;
     property Ps2ReportRate : String index NR_Ps2ReportRate read GetString write SetString;
     property HardDiskSpeed : String index NR_HardDiskSpeed read GetString write SetString;
     property FloppyDiskSpeed : String index NR_FloppyDiskSpeed read GetString write SetString;
+    property CDSpeed : String index NR_CDSpeed read GetString write SetString;
     property HardDiskNoise : String index NR_HardDiskNoise read GetString write SetString;
     property FloppyDiskNoise : String index NR_FloppyDiskNoise read GetString write SetString;
     property Render : String index NR_Render read GetString write SetString;
@@ -1086,6 +1097,14 @@ Type TGameDBH=class;
     property CrtGlow : String index NR_CrtGlow read GetString write SetString;
     property Rewind : Boolean index NR_Rewind read GetBoolean write SetBoolean;
     property RewindMemory : String index NR_RewindMemory read GetString write SetString;
+    property WindowViewport : String index NR_WindowViewport read GetString write SetString;
+    property WindowViewportFixedWidth : String index NR_WindowViewportFixedWidth read GetString write SetString;
+    property WindowViewportFixedHeight : String index NR_WindowViewportFixedHeight read GetString write SetString;
+    property WindowViewportPercent : String index NR_WindowViewportPercent read GetString write SetString;
+    property WindowViewportRelativeWidth : String index NR_WindowViewportRelativeWidth read GetString write SetString;
+    property WindowViewportRelativeHeight : String index NR_WindowViewportRelativeHeight read GetString write SetString;
+    property PrinterDevice : String index NR_PrinterDevice read GetString write SetString;
+    property PrinterFontPath : String index NR_PrinterFontPath read GetString write SetString;
 end;
 
      TGameDBH=class
@@ -1377,6 +1396,7 @@ begin
   AddStringRec(195,'ToadForceMemRust','value',DefaultValuesToadForceMemRust);
   AddStringRec(196,'ToadForceRendererRust','value',DefaultValuesToadForceRendererRust);
   AddStringRec(197,'ToadForceIdentityRust','value',DefaultValuesToadForceIdentityRust);
+  AddStringRec(198,'WindowViewportStaging','value',DefaultValuesWindowViewportStaging);
 
   CacheAllStrings;
 end;
@@ -1512,6 +1532,7 @@ begin
   AddStringRec(NR_Ps2ReportRate,'mouse','ps2_report_rate','');
   AddStringRec(NR_HardDiskSpeed,'dosbox','hard_disk_speed','');
   AddStringRec(NR_FloppyDiskSpeed,'dosbox','floppy_disk_speed','');
+  AddStringRec(NR_CDSpeed,'dosbox','cd_speed','');
   AddStringRec(NR_HardDiskNoise,'disknoise','hard_disk_noise','');
   AddStringRec(NR_FloppyDiskNoise,'disknoise','floppy_disk_noise','');
   AddStringRec(NR_Render,'sdl','output','surface');
@@ -1843,6 +1864,14 @@ begin
   AddStringRec(NR_CrtGlow,'video','crt_glow','');
   AddBooleanRec(NR_Rewind,'emulator','rewind',False);
   AddStringRec(NR_RewindMemory,'emulator','rewind_memory','');
+  AddStringRec(NR_WindowViewport,'render','windowviewport','');
+  AddStringRec(NR_WindowViewportFixedWidth,'render','windowviewportfixedwidth','');
+  AddStringRec(NR_WindowViewportFixedHeight,'render','windowviewportfixedheight','');
+  AddStringRec(NR_WindowViewportPercent,'render','windowviewportpercent','');
+  AddStringRec(NR_WindowViewportRelativeWidth,'render','windowviewportrelativewidth','');
+  AddStringRec(NR_WindowViewportRelativeHeight,'render','windowviewportrelativeheight','');
+  AddStringRec(NR_PrinterDevice,'printer','device','');
+  AddStringRec(NR_PrinterFontPath,'printer','fontpath','');
 
   FastAddRecDone;
 end;

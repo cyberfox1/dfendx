@@ -5,7 +5,7 @@ interface
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms, 
   Dialogs, StdCtrls, Buttons, ComCtrls, GameDBUnit, ModernProfileEditorFormUnit,
-  Menus, ImgList, System.ImageList;
+  Menus, ImgList, System.ImageList, Vcl.Samples.Spin;
 
 type
   TModernProfileEditorDrivesFrame = class(TFrame, IModernProfileEditorFrame)
@@ -32,6 +32,9 @@ type
     PopupEdit: TMenuItem;
     PopupDelete: TMenuItem;
     ImageList: TImageList;
+    GroupBox1: TGroupBox;
+    lblCDSpeed: TLabel;
+    spCDSpeed: TSpinEdit;
     procedure ButtonWork(Sender: TObject);
     procedure MountingListViewDblClick(Sender: TObject);
     procedure MountingListViewKeyDown(Sender: TObject; var Key: Word;
@@ -48,7 +51,9 @@ type
     Procedure LoadMountingList;
     function CanReachFile(const FileName: String): Boolean;
     function IsNewStaging: Boolean;
+    function IsRust: Boolean;
     procedure SelectDiskCombo(Combo: TComboBox; const GameValue: String);
+    procedure SelectCDSpeed(const GameValue: String);
     procedure ApplyKindEnable;
     procedure ShowFrame(Sender: TObject);
     procedure Invalidate(Sender: TObject);
@@ -93,6 +98,7 @@ begin
   NoFlicker(FloppyDiskSpeedComboBox);
   NoFlicker(HardDiskNoiseComboBox);
   NoFlicker(FloppyDiskNoiseComboBox);
+  NoFlicker(spCDSpeed);
 
   MountingAddButton.Caption:=LanguageSetup.ProfileEditorMountingAdd;
   MountingEditButton.Caption:=LanguageSetup.ProfileEditorMountingEdit;
@@ -104,6 +110,8 @@ begin
   SecureModeCheckBox.Caption:=LanguageSetup.ProfileEditorMountingSecureMode;
   HardDiskOptionsGroupBox.Caption:=LanguageSetup.ProfileEditorMountingHardDiskOptions;
   FloppyOptionsGroupBox.Caption:=LanguageSetup.ProfileEditorMountingFloppyOptions;
+  GroupBox1.Caption:=LanguageSetup.ProfileEditorMountingCDOptions;
+  lblCDSpeed.Caption:=LanguageSetup.ProfileEditorMountingCDSpeed;
   HardDiskSpeedLabel.Caption:=LanguageSetup.ProfileEditorMountingHardDiskSpeed;
   FloppyDiskSpeedLabel.Caption:=LanguageSetup.ProfileEditorMountingFloppyDiskSpeed;
   HardDiskNoiseLabel.Caption:=LanguageSetup.ProfileEditorMountingHardDiskNoise;
@@ -154,6 +162,7 @@ begin
   SelectDiskCombo(FloppyDiskSpeedComboBox,Game.FloppyDiskSpeed);
   SelectDiskCombo(HardDiskNoiseComboBox,Game.HardDiskNoise);
   SelectDiskCombo(FloppyDiskNoiseComboBox,Game.FloppyDiskNoise);
+  SelectCDSpeed(Game.CDSpeed);
   ApplyKindEnable;
 end;
 
@@ -289,6 +298,9 @@ begin
     Game.HardDiskNoise:=Trim(HardDiskNoiseComboBox.Text);
   if FloppyDiskNoiseComboBox.ItemIndex>=0 then
     Game.FloppyDiskNoise:=Trim(FloppyDiskNoiseComboBox.Text);
+  if spCDSpeed.Enabled then begin
+    if spCDSpeed.Value<=0 then Game.CDSpeed:='' else Game.CDSpeed:=IntToStr(spCDSpeed.Value)+'x';
+  end;
 end;
 
 procedure TModernProfileEditorDrivesFrame.SelectDiskCombo(Combo: TComboBox; const GameValue: String);
@@ -304,18 +316,42 @@ begin
   Result:=(FTempGame<>nil) and FTempGame.IsNewStaging;
 end;
 
+function TModernProfileEditorDrivesFrame.IsRust: Boolean;
+begin
+  Result:=(FTempGame<>nil) and FTempGame.IsRustDOS;
+end;
+
+procedure TModernProfileEditorDrivesFrame.SelectCDSpeed(const GameValue: String);
+Var T: String;
+    N: Integer;
+begin
+  T:=Trim(ExtLowerCase(GameValue));
+  N:=0;
+  if (T<>'') and (T<>'max') and (T<>'maximum') then begin
+    if (T<>'') and (T[length(T)]='x') then SetLength(T,length(T)-1);
+    if TryStrToInt(T,N) then begin
+      if N<1 then N:=0 else if N>72 then N:=72;
+    end else N:=0;
+  end;
+  spCDSpeed.Value:=N;
+end;
+
 procedure TModernProfileEditorDrivesFrame.ApplyKindEnable;
 var
-  AllowDiskOptions: Boolean;
-  CapColor: TColor;
+  AllowDiskOptions, AllowCDSpeed: Boolean;
+  CapColor, CDCapColor: TColor;
 begin
-  AllowDiskOptions:=IsNewStaging or ((FTempGame<>nil) and FTempGame.IsRustDOS);
+  AllowDiskOptions:=IsNewStaging or IsRust;
+  AllowCDSpeed:=IsRust;
   SecureModeCheckBox.Enabled:=(FTempGame=nil) or (not FTempGame.IsRustDOS);
   if AllowDiskOptions then CapColor:=clWindowText else CapColor:=clGrayText;
+  if AllowCDSpeed then CDCapColor:=clWindowText else CDCapColor:=clGrayText;
   HardDiskOptionsGroupBox.Enabled:=AllowDiskOptions;
   HardDiskOptionsGroupBox.Font.Color:=CapColor;
   FloppyOptionsGroupBox.Enabled:=AllowDiskOptions;
   FloppyOptionsGroupBox.Font.Color:=CapColor;
+  GroupBox1.Enabled:=AllowCDSpeed;
+  GroupBox1.Font.Color:=CDCapColor;
   HardDiskSpeedLabel.Enabled:=AllowDiskOptions;
   HardDiskSpeedComboBox.Enabled:=AllowDiskOptions;
   FloppyDiskSpeedLabel.Enabled:=AllowDiskOptions;
@@ -339,6 +375,12 @@ begin
     if FloppyDiskNoiseComboBox.ItemIndex<0 then
       SelectDiskCombo(FloppyDiskNoiseComboBox,FTempGame.FloppyDiskNoise);
   end;
+  if not AllowCDSpeed then
+    spCDSpeed.Value:=0
+  else if (FTempGame<>nil) and (not spCDSpeed.Enabled) then
+    SelectCDSpeed(FTempGame.CDSpeed);
+  lblCDSpeed.Enabled:=AllowCDSpeed;
+  spCDSpeed.Enabled:=AllowCDSpeed;
 end;
 
 procedure TModernProfileEditorDrivesFrame.ShowFrame(Sender: TObject);

@@ -42,7 +42,7 @@ begin
 end;
 
 Procedure GenerateGraphicsConf(const Game: TGame; const Dest: TStrings);
-Var S, OutputVal, ShaderVal: String;
+Var S, W, H, OutputVal, ShaderVal: String;
     I: Integer;
 begin
   OutputVal:=Trim(Game.Render);
@@ -96,6 +96,33 @@ begin
       Dest.Add('saturation='+IntToStr(Game.ImageSaturation));
       S:=Trim(Game.ImageColorTemperature);
       If S<>'' then Dest.Add('color_temperature='+S);
+    end;
+  end;
+
+  If Game.IsStaging then begin
+    S:=Trim(ExtLowerCase(Game.WindowViewport));
+    If S='fit' then
+      Dest.Add('viewport=fit')
+    else If S='fixed' then begin
+      W:=Trim(Game.WindowViewportFixedWidth);
+      H:=Trim(Game.WindowViewportFixedHeight);
+      If (W<>'') and (H<>'') then
+        Dest.Add('viewport='+W+'x'+H);
+    end else If S='percent' then begin
+      W:=Trim(Game.WindowViewportPercent);
+      If (W<>'') and (W[Length(W)]='%') then Delete(W,Length(W),1);
+      W:=Trim(W);
+      If W<>'' then
+        Dest.Add('viewport='+W+'%');
+    end else If S='relative' then begin
+      W:=Trim(Game.WindowViewportRelativeWidth);
+      H:=Trim(Game.WindowViewportRelativeHeight);
+      If (W<>'') and (W[Length(W)]='%') then Delete(W,Length(W),1);
+      If (H<>'') and (H[Length(H)]='%') then Delete(H,Length(H),1);
+      W:=Trim(W);
+      H:=Trim(H);
+      If (W<>'') and (H<>'') then
+        Dest.Add('viewport=relative '+W+'% '+H+'%');
     end;
   end;
 

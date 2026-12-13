@@ -259,6 +259,7 @@ uses
   NewScreenshotsCacheUnit in 'NewScreenshotsCacheUnit.pas',
   DataReaderBaseUnit in 'DataReaderBaseUnit.pas',
   DataReaderTheGamesDBUnit in 'DataReaderTheGamesDBUnit.pas',
+  DataReaderIGDBUnit in 'DataReaderIGDBUnit.pas',
   DataReaderExoDOSUnit in 'DataReaderExoDOSUnit.pas',
   ToggleSwitchExUnit in 'ToggleSwitchExUnit.pas';
 

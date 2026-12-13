@@ -241,6 +241,8 @@ begin
   If S<>'' then Dest.Add('hard_disk_speed='+ExtLowerCase(S));
   S:=Trim(Game.FloppyDiskSpeed);
   If S<>'' then Dest.Add('floppy_disk_speed='+ExtLowerCase(S));
+  S:=Trim(Game.CDSpeed);
+  If S<>'' then Dest.Add('cd_speed='+ExtLowerCase(S));
 
   S:=Trim(Game.GameFixes);
   If SameText(S,'None') then
@@ -506,6 +508,18 @@ begin
     T:=UnmapDrive(MakeAbsPath(Game.CaptureFolder,PrgSetup.BaseDir),ptScreenshot);
     If BuildForArchivePackage then T:=MakeRelPath(T,PrgDataDir);
     If Trim(T)<>'' then Dest.Add('docpath='+T);
+    If S='printer' then begin
+      T:=Trim(Game.PrinterDevice);
+      If T<>'' then Dest.Add('device='+T);
+    end;
+    If S<>'file' then begin
+      T:=Trim(Game.PrinterFontPath);
+      If T<>'' then begin
+        T:=MakeAbsPath(T,PrgSetup.BaseDir);
+        If BuildForArchivePackage then T:=MakeRelPath(T,PrgDataDir);
+        Dest.Add('fontpath='+T);
+      end;
+    end;
   end else
     Dest.Add('output=none');
 end;

@@ -18,6 +18,29 @@ object ModernProfileEditorGraphicsFrame: TModernProfileEditorGraphicsFrame
     Height = 15
     Caption = 'FullscreenResolutionLabel'
   end
+  object WindowViewportLabel: TLabel
+    Left = 24
+    Top = 63
+    Width = 92
+    Height = 15
+    Caption = 'WindowViewportLabel'
+  end
+  object WindowViewportParam1Label: TLabel
+    Left = 184
+    Top = 63
+    Width = 88
+    Height = 15
+    Caption = 'WindowViewportParam1Label'
+    Visible = False
+  end
+  object WindowViewportParam2Label: TLabel
+    Left = 280
+    Top = 63
+    Width = 88
+    Height = 15
+    Caption = 'WindowViewportParam2Label'
+    Visible = False
+  end
   object FullscreenInfoLabel: TLabel
     Left = 40
     Top = 138
@@ -25,16 +48,6 @@ object ModernProfileEditorGraphicsFrame: TModernProfileEditorGraphicsFrame
     Height = 35
     AutoSize = False
     Caption = 'FullscreenInfoLabel'
-    WordWrap = True
-  end
-  object ResolutionInfoLabel: TLabel
-    Left = 24
-    Top = 59
-    Width = 357
-    Height = 46
-    AutoSize = False
-    Caption = 'ResolutionInfoLabel'
-    Constraints.MinWidth = 357
     WordWrap = True
   end
   object VSyncLabel: TLabel
@@ -74,13 +87,40 @@ object ModernProfileEditorGraphicsFrame: TModernProfileEditorGraphicsFrame
     Style = csDropDownList
     TabOrder = 1
   end
+  object WindowViewportComboBox: TComboBox
+    Left = 24
+    Top = 82
+    Width = 145
+    Height = 23
+    Style = csDropDownList
+    TabOrder = 3
+    OnChange = WindowViewportComboBoxChange
+  end
+  object WindowViewportParam1Edit: TEdit
+    Left = 184
+    Top = 82
+    Width = 88
+    Height = 23
+    NumbersOnly = True
+    TabOrder = 4
+    Visible = False
+  end
+  object WindowViewportParam2Edit: TEdit
+    Left = 280
+    Top = 82
+    Width = 88
+    Height = 23
+    NumbersOnly = True
+    TabOrder = 5
+    Visible = False
+  end
   object StartFullscreenCheckBox: TCheckBox
     Left = 24
     Top = 120
     Width = 344
     Height = 12
     Caption = 'StartFullscreenCheckBox'
-    TabOrder = 2
+    TabOrder = 6
   end
   object DoublebufferingCheckBox: TCheckBox
     Left = 24
@@ -88,7 +128,7 @@ object ModernProfileEditorGraphicsFrame: TModernProfileEditorGraphicsFrame
     Width = 217
     Height = 17
     Caption = 'DoublebufferingCheckBox'
-    TabOrder = 3
+    TabOrder = 7
   end
   object KeepAspectRatioCheckBox: TCheckBox
     Left = 24
@@ -96,7 +136,7 @@ object ModernProfileEditorGraphicsFrame: TModernProfileEditorGraphicsFrame
     Width = 217
     Height = 17
     Caption = 'KeepAspectRatioCheckBox'
-    TabOrder = 4
+    TabOrder = 8
   end
   object TextModeLinesRadioGroup: TRadioGroup
     Left = 3
@@ -109,7 +149,7 @@ object ModernProfileEditorGraphicsFrame: TModernProfileEditorGraphicsFrame
       '25'
       '28'
       '50')
-    TabOrder = 6
+    TabOrder = 13
     Visible = False
   end
   object VGASettingsGroupBox: TGroupBox
@@ -118,7 +158,7 @@ object ModernProfileEditorGraphicsFrame: TModernProfileEditorGraphicsFrame
     Width = 364
     Height = 105
     Caption = 'VGASettingsGroupBox'
-    TabOrder = 8
+    TabOrder = 14
     Visible = False
     object VGAChipsetLabel: TLabel
       Left = 16
@@ -168,7 +208,7 @@ object ModernProfileEditorGraphicsFrame: TModernProfileEditorGraphicsFrame
     Width = 161
     Height = 23
     Style = csDropDownList
-    TabOrder = 5
+    TabOrder = 9
   end
   object rgScreenInactive: TRadioGroup
     Left = 387
@@ -180,7 +220,7 @@ object ModernProfileEditorGraphicsFrame: TModernProfileEditorGraphicsFrame
       'Do nothing'
       'Mute'
       'Pause')
-    TabOrder = 7
+    TabOrder = 2
   end
   object GroupBox1: TGroupBox
     Left = 3
@@ -188,7 +228,7 @@ object ModernProfileEditorGraphicsFrame: TModernProfileEditorGraphicsFrame
     Width = 545
     Height = 210
     Caption = 'Render Options'
-    TabOrder = 9
+    TabOrder = 12
     object RenderLabel: TLabel
       Left = 17
       Top = 29

@@ -129,7 +129,7 @@ object ModernProfileEditorDrivesFrame: TModernProfileEditorDrivesFrame
   object HardDiskOptionsGroupBox: TGroupBox
     Left = 12
     Top = 396
-    Width = 269
+    Width = 205
     Height = 70
     Anchors = [akLeft, akBottom]
     Caption = 'HardDiskOptionsGroupBox'
@@ -137,38 +137,38 @@ object ModernProfileEditorDrivesFrame: TModernProfileEditorDrivesFrame
     object HardDiskSpeedLabel: TLabel
       Left = 12
       Top = 18
-      Width = 108
+      Width = 77
       Height = 15
-      Caption = 'HardDiskSpeedLabel'
+      Caption = 'HDSpeedLabel'
     end
     object HardDiskNoiseLabel: TLabel
-      Left = 140
+      Left = 111
       Top = 18
-      Width = 106
+      Width = 75
       Height = 15
-      Caption = 'HardDiskNoiseLabel'
+      Caption = 'HDNoiseLabel'
     end
     object HardDiskSpeedComboBox: TComboBox
       Left = 12
       Top = 36
-      Width = 120
+      Width = 93
       Height = 23
       Style = csDropDownList
       TabOrder = 0
     end
     object HardDiskNoiseComboBox: TComboBox
-      Left = 140
+      Left = 111
       Top = 36
-      Width = 120
+      Width = 84
       Height = 23
       Style = csDropDownList
       TabOrder = 1
     end
   end
   object FloppyOptionsGroupBox: TGroupBox
-    Left = 287
-    Top = 396
-    Width = 269
+    Left = 225
+    Top = 395
+    Width = 205
     Height = 70
     Anchors = [akLeft, akBottom]
     Caption = 'FloppyOptionsGroupBox'
@@ -176,29 +176,29 @@ object ModernProfileEditorDrivesFrame: TModernProfileEditorDrivesFrame
     object FloppyDiskSpeedLabel: TLabel
       Left = 12
       Top = 18
-      Width = 118
+      Width = 74
       Height = 15
-      Caption = 'FloppyDiskSpeedLabel'
+      Caption = 'FDSpeedLabel'
     end
     object FloppyDiskNoiseLabel: TLabel
-      Left = 140
+      Left = 112
       Top = 18
-      Width = 116
+      Width = 72
       Height = 15
-      Caption = 'FloppyDiskNoiseLabel'
+      Caption = 'FDNoiseLabel'
     end
     object FloppyDiskSpeedComboBox: TComboBox
       Left = 12
       Top = 36
-      Width = 120
+      Width = 93
       Height = 23
       Style = csDropDownList
       TabOrder = 0
     end
     object FloppyDiskNoiseComboBox: TComboBox
-      Left = 140
+      Left = 112
       Top = 36
-      Width = 120
+      Width = 84
       Height = 23
       Style = csDropDownList
       TabOrder = 1
@@ -212,6 +212,32 @@ object ModernProfileEditorDrivesFrame: TModernProfileEditorDrivesFrame
     Anchors = [akLeft, akRight, akBottom]
     Caption = 'Disable mounting of drives after DOSBox start'
     TabOrder = 7
+  end
+  object GroupBox1: TGroupBox
+    Left = 438
+    Top = 395
+    Width = 118
+    Height = 70
+    Anchors = [akLeft, akBottom]
+    Caption = 'CDOptionsGroupBox'
+    TabOrder = 10
+    object lblCDSpeed: TLabel
+      Left = 11
+      Top = 18
+      Width = 51
+      Height = 15
+      Caption = 'CD Speed'
+    end
+    object spCDSpeed: TSpinEdit
+      Left = 11
+      Top = 36
+      Width = 78
+      Height = 24
+      MaxValue = 72
+      MinValue = 0
+      TabOrder = 0
+      Value = 0
+    end
   end
   object PopupMenu: TPopupMenu
     Images = ImageList

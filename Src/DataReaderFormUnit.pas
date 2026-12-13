@@ -66,7 +66,7 @@ implementation
 uses Math, LanguageSetupUnit, CommonHelpers, CommonTools, VistaToolsUnit,
      InternetDataWaitFormUnit, PrgSetupUnit, PrgConsts, IconLoaderUnit,
      GameDBToolsUnit, GameDBToolsHelpers, DataReaderTheGamesDBUnit,
-     DataReaderHelpers, DataReaderExoDOSUnit, DataReaderThreadsUnit;
+     DataReaderIGDBUnit, DataReaderHelpers, DataReaderExoDOSUnit, DataReaderThreadsUnit;
 
 {$R *.dfm}
 
@@ -86,6 +86,7 @@ begin
 
   if PrgSetup.HasValidExoInstallation then
     SourceComboBox.Items.Add('eXoDOS ('+Trim(PrgSetup.ExoDOSDir)+')');
+  SourceComboBox.Items.Add('IGDB (igdb.com)');
 end;
 
 procedure TDataReaderForm.FormShow(Sender: TObject);
@@ -93,6 +94,8 @@ Var S : String;
 begin
   SetVistaFonts(self);
   Font.Charset:=CharsetNameToFontCharSet(LanguageSetup.CharsetName);
+
+  IGDBResetToken;
 
   NameLabel.Font.Style:=[fsBold];
   GenreLabel.Font.Style:=[fsBold];
@@ -219,6 +222,10 @@ begin
       MessageDlg(LanguageSetup.DataReaderAPIKeyMissing,mtError,[mbOK],0);
       exit;
     end;
+    if (DataReader is TIGDBDataReader) and ((Trim(PrgSetup.IGDBClientID)='') or (Trim(PrgSetup.IGDBClientSecret)='')) then begin
+      MessageDlg(LanguageSetup.DataReaderIGDBCredentialsMissing,mtError,[mbOK],0);
+      exit;
+    end;
 
     ListSuccess:=False;
     Enabled:=False;
@@ -255,13 +262,18 @@ begin
 end;
 
 procedure TDataReaderForm.SourceComboBoxChange(Sender: TObject);
+var
+  S: String;
 begin
   if DataReader<>nil then FreeAndNil(DataReader);
 
-  Case SourceComboBox.ItemIndex of
-    0 : DataReader:=TTheGamesDBDataReader.Create;
-    1 : DataReader:=TExoDOSDataReader.Create;
-  end;
+  if SourceComboBox.ItemIndex>=0 then S:=SourceComboBox.Items[SourceComboBox.ItemIndex] else S:='';
+  if Copy(S,1,4)='IGDB' then
+    DataReader:=TIGDBDataReader.Create
+  else if Copy(S,1,6)='eXoDOS' then
+    DataReader:=TExoDOSDataReader.Create
+  else
+    DataReader:=TTheGamesDBDataReader.Create;
 
   ListBox.Items.Clear;
   GenreSt.Clear;
@@ -295,10 +307,72 @@ begin
   NameCheckBox.Checked:=(DataReader is TExoDOSDataReader);
 end;
 
+function AskIGDBCredentials(var ClientID, ClientSecret: String): Boolean;
+var
+  F: TForm;
+  IDEdit, SecretEdit: TLabeledEdit;
+  OKBtn, CancelBtn: TButton;
+begin
+  F:=TForm.CreateNew(nil);
+  try
+    SetVistaFonts(F);
+    F.Font.Charset:=CharsetNameToFontCharSet(LanguageSetup.CharsetName);
+    F.Caption:=LanguageSetup.DataReaderSetAPIKey;
+    F.BorderStyle:=bsDialog;
+    F.Position:=poScreenCenter;
+    F.ClientWidth:=360;
+    F.ClientHeight:=148;
+    IDEdit:=TLabeledEdit.Create(F);
+    IDEdit.Parent:=F;
+    IDEdit.Left:=12;
+    IDEdit.Top:=28;
+    IDEdit.Width:=336;
+    IDEdit.EditLabel.Caption:=LanguageSetup.DataReaderIGDBClientID;
+    IDEdit.Text:=ClientID;
+    SecretEdit:=TLabeledEdit.Create(F);
+    SecretEdit.Parent:=F;
+    SecretEdit.Left:=12;
+    SecretEdit.Top:=76;
+    SecretEdit.Width:=336;
+    SecretEdit.EditLabel.Caption:=LanguageSetup.DataReaderIGDBClientSecret;
+    SecretEdit.Text:=ClientSecret;
+    SecretEdit.PasswordChar:='*';
+    OKBtn:=TButton.Create(F);
+    OKBtn.Parent:=F;
+    OKBtn.Caption:=LanguageSetup.OK;
+    OKBtn.ModalResult:=mrOK;
+    OKBtn.Default:=True;
+    OKBtn.SetBounds(196,112,75,25);
+    CancelBtn:=TButton.Create(F);
+    CancelBtn.Parent:=F;
+    CancelBtn.Caption:=LanguageSetup.Cancel;
+    CancelBtn.ModalResult:=mrCancel;
+    CancelBtn.Cancel:=True;
+    CancelBtn.SetBounds(276,112,75,25);
+    Result:=F.ShowModal=mrOK;
+    if Result then begin
+      ClientID:=Trim(IDEdit.Text);
+      ClientSecret:=Trim(SecretEdit.Text);
+    end;
+  finally
+    F.Free;
+  end;
+end;
+
 procedure TDataReaderForm.btnSetDataReaderAPIKeyClick(Sender: TObject);
-Var S: String;
+Var S, ID, Secret: String;
 begin
   if DataReader is TExoDOSDataReader then exit;
+  if DataReader is TIGDBDataReader then begin
+    ID:=PrgSetup.IGDBClientID;
+    Secret:=PrgSetup.IGDBClientSecret;
+    if not AskIGDBCredentials(ID,Secret) then exit;
+    PrgSetup.IGDBClientID:=ID;
+    PrgSetup.IGDBClientSecret:=Secret;
+    PrgSetup.UpdateFile;
+    IGDBResetToken;
+    exit;
+  end;
   S:='';
   If not InputQuery(LanguageSetup.DataReaderSetAPIKey,LanguageSetup.DataReaderSetAPIKeyPrompt,S) then exit;
   if DataReader is TTheGamesDBDataReader then begin
@@ -336,7 +410,7 @@ begin
     Enabled:=False;
     try
       If ShowCompleted then O:=self else O:=Owner;
-      DataReaderGameDataThread:=ShowDataReaderInternetDataWaitDialog(O,DataReader,Nr,DataReader is TTheGamesDBDataReader,LanguageSetup.DataReaderDownloadCaption,LanguageSetup.DataReaderDownloadInfo,LanguageSetup.DataReaderDownloadError);
+      DataReaderGameDataThread:=ShowDataReaderInternetDataWaitDialog(O,DataReader,Nr,(DataReader is TTheGamesDBDataReader) or (DataReader is TIGDBDataReader),LanguageSetup.DataReaderDownloadCaption,LanguageSetup.DataReaderDownloadInfo,LanguageSetup.DataReaderDownloadError);
     finally
       Enabled:=True;
     end;
@@ -403,7 +477,7 @@ begin
     ForceDirectories(CaptureDir);
     If DownloadCoverAllCheckBox.Checked then begin
       {Get URLs of all images}
-      if DataReader is TTheGamesDBDataReader then begin
+      if (DataReader is TTheGamesDBDataReader) or (DataReader is TIGDBDataReader) then begin
         S:=CoverSt[ListBox.ItemIndex];
       end else begin
         S:='';

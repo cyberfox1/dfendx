@@ -24,6 +24,7 @@ Const DefaultValuesResolutionFullscreen='original,320x200,320x240,640x400,640x43
       DefaultValuesCrtColorProfileStaging='auto,none,ebu,p22,smpte-c,philips,trinitron';
       DefaultValuesColorSpaceStaging='srgb,display-p3,dci-p3,dci-p3-d65,modern-p3,adobe-rgb,rec-2020';
       DefaultValuesIntegerScalingStaging='auto,vertical,horizontal,off';
+      DefaultValuesWindowViewportStaging='off,fit,fixed,percent,relative';
       DefaultValuesColorTemperatureStaging='auto,3000,4000,5000,5500,6500,7500,9300,10000';
       DefaultValuesDiskSpeedStaging='maximum,fast,medium,slow';
       DefaultValuesDiskNoiseStaging='off,seek-only,on';

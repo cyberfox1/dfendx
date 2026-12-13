@@ -269,7 +269,7 @@ object DataReaderForm: TDataReaderForm
   end
   object SearchTypeCheckBox: TCheckBox
     Left = 8
-    Top = 94
+    Top = 99
     Width = 473
     Height = 17
     Anchors = [akLeft, akTop, akRight]
