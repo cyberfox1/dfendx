@@ -58,10 +58,14 @@ begin
 end;
 
 procedure TModernProfileEditorMemoryFrame.ShowFrame(Sender: TObject);
-Var IsRust : Boolean;
+Var IsRust, OnGeardox : Boolean;
 begin
   IsRust:=Assigned(FTempGame) and FTempGame.IsRustDOS;
-  if IsRust then begin
+  OnGeardox:=Assigned(FTempGame) and FTempGame.IsGeardox;
+  if OnGeardox then begin
+    MemoryEdit.MinValue:=1;
+    MemoryEdit.MaxValue:=128;
+  end else if IsRust then begin
     MemoryEdit.MinValue:=2;
     MemoryEdit.MaxValue:=512;
   end else begin
@@ -124,7 +128,9 @@ end;
 
 procedure TModernProfileEditorMemoryFrame.GetGame(const Game: TGame);
 begin
-  If Game.IsRustDOS then
+  If Game.IsGeardox then
+    Game.Memory:=Min(128,Max(1,MemoryEdit.Value))
+  else If Game.IsRustDOS then
     Game.Memory:=Min(512,Max(2,MemoryEdit.Value))
   else
     Game.Memory:=Min(63,Max(1,MemoryEdit.Value));

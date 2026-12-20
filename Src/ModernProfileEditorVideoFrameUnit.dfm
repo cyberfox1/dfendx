@@ -60,4 +60,27 @@ object ModernProfileEditorVideoFrame: TModernProfileEditorVideoFrame
       TabOrder = 2
     end
   end
+  object VideoForWindowsGroupBox: TGroupBox
+    Left = 24
+    Top = 112
+    Width = 489
+    Height = 81
+    Caption = 'VideoForWindowsGroupBox'
+    TabOrder = 1
+    object Indeo3DitherLabel: TLabel
+      Left = 16
+      Top = 24
+      Width = 115
+      Height = 15
+      Caption = 'Indeo3DitherLabel'
+    end
+    object Indeo3DitherComboBox: TComboBox
+      Left = 16
+      Top = 40
+      Width = 145
+      Height = 23
+      Style = csDropDownList
+      TabOrder = 0
+    end
+  end
 end

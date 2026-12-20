@@ -2,7 +2,7 @@
 interface
 
 type
-  TDOSBoxKind = (dbkNone, dbkStandard, dbkX, dbkStaging, dbkPure, dbkRust, dbkUnknown);
+  TDOSBoxKind = (dbkNone, dbkStandard, dbkX, dbkStaging, dbkPure, dbkRust, dbkGeardox, dbkUnknown);
   { Media extension type aliases — reserved for future use }
 
   { Staging [sdl] inactive-window behaviour (profile + UI radio). }
@@ -42,6 +42,7 @@ const
   DosBoxKindStaging  = 'staging';
   DosBoxKindPure     = 'pure';
   DosBoxKindRust     = 'rust';
+  DosBoxKindGeardox  = 'geardox';
   DosBoxKindUnknown  = 'unknown';
 
   { User-facing labels (e.g. Format(SetupFormDOSBoxDetected, [...])). }
@@ -50,6 +51,7 @@ const
   DosBoxKindDisplayStaging  = 'DOSBox Staging';
   DosBoxKindDisplayPure     = 'DOSBox Pure';
   DosBoxKindDisplayRust     = 'Rust-DOS';
+  DosBoxKindDisplayGeardox  = 'Geardox';
   DosBoxKindDisplayUnknown  = 'Unknown';
 
   { DOSBox Staging shader resource subdirs (under resource parents). }
@@ -76,6 +78,8 @@ const DosBoxFileName='DOSBOX.EXE';
       DosBoxConfFileName='DOSBOX.CONF';
       RustDosFileName='rust-dos.exe';
       RustDosConfFileName='rust-dos.conf';
+      GeardoxFileName='Geardox.exe';
+      GeardoxConfFileName='geardox.gdox';
       MakeDOSFilesystemFileName='mkdosfs.exe';
 
       ConfOptFile='ConfOpt.dat';

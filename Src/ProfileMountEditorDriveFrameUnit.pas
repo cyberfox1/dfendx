@@ -40,7 +40,7 @@ type
 implementation
 
 uses LanguageSetupUnit, CommonHelpers, CommonTools, PrgSetupUnit, IconLoaderUnit,
-     ModernProfileEditorBaseFrameUnit, ZipFormHelpers, ZipInfoFormUnit, PrgConsts, System.UITypes;
+     ModernProfileEditorFormUnit, ModernProfileEditorBaseFrameUnit, ZipFormHelpers, ZipInfoFormUnit, PrgConsts, System.UITypes;
 
 {$R *.dfm}
 
@@ -54,6 +54,13 @@ Var C : Char;
 begin
   InfoData:=AInfoData;
   SpecialSettings:='';
+
+  If (InfoData.BaseGameFrame<>nil) and (InfoData.BaseGameFrame.Owner is TModernProfileEditorForm) and
+     (TModernProfileEditorForm(InfoData.BaseGameFrame.Owner).TempGame<>nil) and
+     TModernProfileEditorForm(InfoData.BaseGameFrame.Owner).TempGame.IsGeardox then begin
+    FolderFreeSpaceTrackBar.Min:=16;
+    FolderFreeSpaceTrackBar.Max:=1024;
+  end;
 
   FolderFreeSpaceTrackBar.Position:=DefaultFreeHDSize;
 
@@ -91,7 +98,7 @@ begin
       end;
       If St.Count>=6 then begin
         try I:=StrToInt(St[5]); except I:=0; end;
-        If (I>=10) and (I<=4000) then FolderFreeSpaceTrackBar.Position:=I;
+        If (I>=FolderFreeSpaceTrackBar.Min) and (I<=FolderFreeSpaceTrackBar.Max) then FolderFreeSpaceTrackBar.Position:=I;
       end;
     end else begin
       result:=False;

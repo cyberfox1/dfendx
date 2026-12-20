@@ -41,6 +41,8 @@ type
     FGame: TGame;
     FTempGame: TGame;
     FMouseDriverModelConfOpt: String;
+    FMouseDriverModelGeardoxConfOpt: String;
+    FLoadedMouseModel: String;
     FMouseMoveThresholdConfOpt: String;
     FPs2ModelStagingConfOpt: String;
     FPs2ModelXConfOpt: String;
@@ -138,7 +140,10 @@ begin
   MouseDriverModelComboBox.Items.BeginUpdate;
   try
     MouseDriverModelComboBox.Items.Clear;
-    St := ValueToList(FMouseDriverModelConfOpt, ',');
+    if GetSelectedDosBoxKind = dbkGeardox then
+      St := ValueToList(FMouseDriverModelGeardoxConfOpt, ',')
+    else
+      St := ValueToList(FMouseDriverModelConfOpt, ',');
     try
       for I := 0 to St.Count - 1 do begin
         Tok := Trim(St[I]);
@@ -173,7 +178,7 @@ var
   Vis, ShowModel: Boolean;
 begin
   Vis := IsNewStaging;
-  ShowModel := Vis or (GetSelectedDosBoxKind = dbkRust);
+  ShowModel := Vis or (GetSelectedDosBoxKind in [dbkRust, dbkGeardox]);
   MouseDriverModelLabel.Visible := ShowModel;
   MouseDriverModelComboBox.Visible := ShowModel;
   MouseMoveThresholdLabel.Visible := Vis;
@@ -277,6 +282,8 @@ end;
 procedure TModernProfileEditorMouseFrame.ShowFrame(Sender: TObject);
 begin
   ApplyStagingMouseVisible;
+  FillMouseModelCombo;
+  SelectMouseModel(FLoadedMouseModel);
   ApplyMouseAxisEnable;
   ApplyPs2Enable;
   ReloadPs2Combos(True);
@@ -286,6 +293,8 @@ end;
 procedure TModernProfileEditorMouseFrame.Invalidate(Sender: TObject);
 begin
   ApplyStagingMouseVisible;
+  FillMouseModelCombo;
+  SelectMouseModel(FLoadedMouseModel);
   ApplyMouseAxisEnable;
   ApplyPs2Enable;
   ReloadPs2Combos(True);
@@ -314,6 +323,7 @@ begin
   SwapButtonsCheckBox.OnClick := Force2ButtonsCheckBoxClick;
 
   FMouseDriverModelConfOpt := InitData.GameDB.ConfOpt.MouseDriverModelStaging;
+  FMouseDriverModelGeardoxConfOpt := InitData.GameDB.ConfOpt.MouseDriverModelGeardox;
   FMouseMoveThresholdConfOpt := InitData.GameDB.ConfOpt.MouseMoveThresholdStaging;
   FPs2ModelStagingConfOpt := InitData.GameDB.ConfOpt.Ps2MouseModelStaging;
   FPs2ModelXConfOpt := InitData.GameDB.ConfOpt.Ps2MouseModelX;
@@ -374,6 +384,7 @@ var
   S: String;
 begin
   FGame := Game;
+  FLoadedMouseModel := Game.MouseDriverModel;
   FLoadedMouseAxis := Game.DisableMouseAxis;
   LockMouseCheckBox.Checked := Game.AutoLockMouse;
   MouseSensitivityEdit.Value := Game.MouseSensitivity;

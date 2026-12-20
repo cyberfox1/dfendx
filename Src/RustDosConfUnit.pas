@@ -143,6 +143,8 @@ begin
       Dest.Add('win32_fonts='+ExtLowerCase(S));
     S:=RustDosWin32LocaleFromKeyboardLayout(T);
     If S<>'' then Dest.Add('win32_locale='+S);
+    S:=Trim(Game.Win32Indeo3Dither);
+    If S<>'' then Dest.Add('win32_indeo3_dither='+ExtLowerCase(S));
   end else
     Dest.Add('win32=false');
 

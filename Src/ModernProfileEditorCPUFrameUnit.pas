@@ -42,9 +42,10 @@ type
     SaveCycles : String;
     FTempGame : TGame;
     FCoreConfOpt, FCoreRustConfOpt : String;
-    FCPUTypeConfOpt, FCPUTypeStagingConfOpt, FCPUTypeXConfOpt, FCPUTypePureConfOpt, FCPUTypeRustConfOpt : String;
+    FCyclesConfOpt, FCyclesGeardoxConfOpt : String;
+    FCPUTypeConfOpt, FCPUTypeStagingConfOpt, FCPUTypeXConfOpt, FCPUTypePureConfOpt, FCPUTypeRustConfOpt, FCPUTypeGeardoxConfOpt : String;
     FLoadedCore, FLoadedCPUType, FLoadedFPU, FLoadedBIOSPost : String;
-    FFPURustConfOpt, FBIOSPostRustConfOpt : String;
+    FFPURustConfOpt, FFPUGeardoxConfOpt, FBIOSPostRustConfOpt : String;
     Procedure CheckValue(Sender : TObject; var OK : Boolean);
     Procedure ApplyLists;
     Procedure ApplySSE2Enabled;
@@ -108,10 +109,12 @@ begin
 
   FCoreConfOpt:=InitData.GameDB.ConfOpt.Core;
   FCoreRustConfOpt:=InitData.GameDB.ConfOpt.CoreRust;
+  FCyclesConfOpt:=InitData.GameDB.ConfOpt.Cycles;
+  FCyclesGeardoxConfOpt:=InitData.GameDB.ConfOpt.CyclesGeardox;
   St:=ValueToList(FCoreConfOpt,';,'); try CPUCoreRadioGroup.Items.AddStrings(St); finally St.Free; end;
   CPUCoreRadioGroup.ItemIndex:=0;
 
-  St:=ValueToList(InitData.GameDB.ConfOpt.Cycles,';,');
+  St:=ValueToList(FCyclesConfOpt,';,');
   try
     For I:=0 to St.Count-1 do begin
       S:=Trim(ExtUpperCase(St[I]));
@@ -150,7 +153,9 @@ begin
   FCPUTypeXConfOpt:=InitData.GameDB.ConfOpt.CPUTypeX;
   FCPUTypePureConfOpt:=InitData.GameDB.ConfOpt.CPUTypePure;
   FCPUTypeRustConfOpt:=InitData.GameDB.ConfOpt.CPUTypeRust;
+  FCPUTypeGeardoxConfOpt:=InitData.GameDB.ConfOpt.CPUTypeGeardox;
   FFPURustConfOpt:=InitData.GameDB.ConfOpt.FPURust;
+  FFPUGeardoxConfOpt:=InitData.GameDB.ConfOpt.FPUGeardox;
   RebuildComboFromConfOpt(cbFPUType,FFPURustConfOpt,'');
   FBIOSPostRustConfOpt:=InitData.GameDB.ConfOpt.BIOSPostRust;
   RebuildComboFromConfOpt(cbBIOSPost,FBIOSPostRustConfOpt,'');
@@ -215,7 +220,7 @@ end;
 
 procedure TModernProfileEditorCPUFrame.ApplyLists;
 Var Kind : TDOSBoxKind;
-    TypeList, CoreList, SavedCore : String;
+    TypeList, CoreList, SavedCore, CycleList, SavedCycle, S : String;
     St : TStringList;
     I : Integer;
 begin
@@ -225,9 +230,32 @@ begin
     dbkX:       TypeList:=FCPUTypeXConfOpt;
     dbkPure:    TypeList:=FCPUTypePureConfOpt;
     dbkRust:    TypeList:=FCPUTypeRustConfOpt;
+    dbkGeardox: TypeList:=FCPUTypeGeardoxConfOpt;
     else        TypeList:=FCPUTypeConfOpt;
   end;
   ReloadComboFromConfOpt(CPUTypeComboBox,TypeList,True,FLoadedCPUType);
+
+  if Kind=dbkGeardox then CycleList:=FCyclesGeardoxConfOpt else CycleList:=FCyclesConfOpt;
+  if CyclesComboBox.ItemIndex>=0 then SavedCycle:=Trim(CyclesComboBox.Text)
+  else SavedCycle:=Trim(SaveCycles);
+  CyclesComboBox.Items.Clear;
+  St:=ValueToList(CycleList,';,');
+  try
+    For I:=0 to St.Count-1 do begin
+      S:=Trim(ExtUpperCase(St[I]));
+      If (S='AUTO') or (S='MAX') then continue;
+      CyclesComboBox.Items.Add(St[I]);
+    end;
+  finally
+    St.Free;
+  end;
+  if SavedCycle<>'' then
+    For I:=0 to CyclesComboBox.Items.Count-1 do
+      If SameText(Trim(CyclesComboBox.Items[I]),SavedCycle) then begin
+        CyclesComboBox.ItemIndex:=I;
+        CyclesComboBox.Text:=CyclesComboBox.Items[I];
+        break;
+      end;
 
   if Kind=dbkRust then CoreList:=FCoreRustConfOpt else CoreList:=FCoreConfOpt;
   if (CPUCoreRadioGroup.ItemIndex>=0) and (CPUCoreRadioGroup.ItemIndex<CPUCoreRadioGroup.Items.Count) then
@@ -260,15 +288,18 @@ begin
 end;
 
 procedure TModernProfileEditorCPUFrame.ApplyFPUEnabled;
-Var OnRust : Boolean;
+Var OnRust, OnGeardox : Boolean;
 begin
   OnRust:=FTempGame.IsRustDOS;
-  cbFPUType.Enabled:=OnRust;
-  lblFPUType.Enabled:=OnRust;
-  if not OnRust then
-    SetComboNoSelect(cbFPUType)
+  OnGeardox:=FTempGame.IsGeardox;
+  cbFPUType.Enabled:=OnRust or OnGeardox;
+  lblFPUType.Enabled:=OnRust or OnGeardox;
+  if OnGeardox then
+    ReloadComboFromConfOpt(cbFPUType,FFPUGeardoxConfOpt,True,FLoadedFPU)
+  else if OnRust then
+    ReloadComboFromConfOpt(cbFPUType,FFPURustConfOpt,True,FLoadedFPU)
   else
-    ReloadComboFromConfOpt(cbFPUType,FFPURustConfOpt,True,FLoadedFPU);
+    SetComboNoSelect(cbFPUType);
 end;
 
 procedure TModernProfileEditorCPUFrame.ApplyBIOSPostEnabled;
@@ -291,7 +322,13 @@ begin
   ApplyFPUEnabled;
   ApplyBIOSPostEnabled;
   CPUCyclesChange(nil);
-  AllowCycleStep:=not FTempGame.IsRustDOS;
+  CyclesMaxRadioButton.Enabled:=not FTempGame.IsGeardox;
+  if FTempGame.IsGeardox then begin
+    CyclesMaxLimitCheckBox.Visible:=False;
+    if CyclesMaxRadioButton.Checked then
+      CyclesValueRadioButton.Checked:=True;
+  end;
+  AllowCycleStep:=not FTempGame.IsRustDOS and not FTempGame.IsGeardox;
   CyclesUpLabel.Enabled:=AllowCycleStep;
   CyclesUpComboBox.Enabled:=AllowCycleStep;
   CyclesUpEdit.Enabled:=AllowCycleStep;
@@ -339,7 +376,7 @@ procedure TModernProfileEditorCPUFrame.CPUCyclesChange(Sender: TObject);
 Var CyclesAuto : Boolean;
 begin
   CyclesMaxLimitCheckBox.Visible:=CyclesMaxRadioButton.Checked;
-  CyclesMaxLimitCheckBox.Enabled:=not FTempGame.IsRustDOS;
+  CyclesMaxLimitCheckBox.Enabled:=not FTempGame.IsRustDOS and not FTempGame.IsGeardox;
   CyclesComboBox.Enabled:=CyclesValueRadioButton.Checked or (CyclesMaxLimitCheckBox.Visible and CyclesMaxLimitCheckBox.Enabled and CyclesMaxLimitCheckBox.Checked);
   CyclesAuto:=CyclesAutoRadioButton.Checked and FTempGame.IsRustDOS;
   CheckBoxTargetFPS.Enabled:=CyclesAuto;

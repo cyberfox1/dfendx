@@ -1,5 +1,11 @@
 DFendX Changelog
 
+Version 2.7.3 (12/20/2026)
+==========================
+- (Preview) Geardox emulator support
+- Video for Windows options on Video frame
+
+
 Version 2.7.2 (12/13/2026)
 ==========================
 - Printer device/fontdir (Rust)

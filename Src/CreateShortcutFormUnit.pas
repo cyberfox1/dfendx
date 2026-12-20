@@ -157,7 +157,10 @@ begin
     SaveDialog.Title:=LanguageSetup.CreateShortcutForm;
     If not SaveDialog.Execute then exit;
 
-    ConfFile:=IncludeTrailingPathDelimiter(ExtractFilePath(SaveDialog.FileName))+ExtractFileName(MakeAbsPath(ChangeFileExt(Game.SetupFile,'.conf'),PrgSetup.BaseDir));
+    If Game.IsGeardox then
+      ConfFile:=IncludeTrailingPathDelimiter(ExtractFilePath(SaveDialog.FileName))+ExtractFileName(MakeAbsPath(ChangeFileExt(Game.SetupFile,'.gdox'),PrgSetup.BaseDir))
+    else
+      ConfFile:=IncludeTrailingPathDelimiter(ExtractFilePath(SaveDialog.FileName))+ExtractFileName(MakeAbsPath(ChangeFileExt(Game.SetupFile,'.conf'),PrgSetup.BaseDir));
     St:=TStringList.Create;
     try
       St2:=BuildConfFile(Game,False,False,-1,nil,false);
@@ -176,6 +179,8 @@ begin
       S:=Game.GetDBInstallPath;
       if Game.IsRustDOS then
         St.Add(UnmapDrive(S+RustDosFileName,ptDOSBox)+' -c "'+UnmapDrive(ConfFile,ptDOSBox)+'"')
+      else if Game.IsGeardox then
+        St.Add(UnmapDrive(S+GeardoxFileName,ptDOSBox)+' "'+UnmapDrive(ConfFile,ptDOSBox)+'"')
       else
         St.Add(UnmapDrive(S+DosBoxFileName,ptDOSBox)+' -conf "'+UnmapDrive(ConfFile,ptDOSBox)+'"');
       try

@@ -24,6 +24,7 @@ function IsDBStaging(const Info: TExeInfoFields; out Version: String): Boolean;
 function IsDBPure(const Info: TExeInfoFields; out Version: String): Boolean;
 function IsDBStandard(const Info: TExeInfoFields; const ExeName: String; out Version: String): Boolean;
 function IsRustDOS(const Info: TExeInfoFields; const ExeName: String; out Version: String): Boolean;
+function IsGeardox(const Info: TExeInfoFields; const ExeName: String; out Version: String): Boolean;
 function DetermineDosBoxKind(const Path: String; out Version: String): TDOSBoxKind;
 function DOSBoxKindToDisplay(Kind: TDOSBoxKind): String;
 function DOSBoxKindToIconFileName(Kind: TDOSBoxKind): String;
@@ -360,6 +361,26 @@ begin
     Version := '';
 end;
 
+function IsGeardox(const Info: TExeInfoFields; const ExeName: String; out Version: String): Boolean;
+var
+  UpperDesc, UpperProd: String;
+begin
+  Result := False;
+  Version := '';
+  if not SameText(ExeName, GeardoxFileName) then
+    Exit;
+  UpperDesc := ExtUpperCase(Info.FileDescription);
+  UpperProd := ExtUpperCase(Info.ProductName);
+  if (Pos('GEARDOX', UpperDesc) = 0) and (Pos('GEARDOX', UpperProd) = 0) then
+    Exit;
+  if ValidPEVersion(Info.ProductVersion, Version) then
+    Result := True
+  else
+    Result := ValidPEVersion(Info.BinaryProductVersion, Version);
+  if not Result then
+    Version := '';
+end;
+
 function DetermineDosBoxKind(const Path: String; out Version: String): TDOSBoxKind;
 var
   AbsDir, ExePath: String;
@@ -419,6 +440,17 @@ begin
     end;
   end;
 
+  ExePath := AbsDir + GeardoxFileName;
+  if FileExists(ExePath) then
+  begin
+    Info := GetExeInfoFields(ExePath);
+    if IsGeardox(Info, GeardoxFileName, Version) then
+    begin
+      Result := dbkGeardox;
+      Exit;
+    end;
+  end;
+
   Version := '';
   Result := dbkUnknown;
 end;
@@ -431,6 +463,7 @@ begin
     dbkStaging:  Result := DosBoxKindDisplayStaging;
     dbkPure:     Result := DosBoxKindDisplayPure;
     dbkRust:     Result := DosBoxKindDisplayRust;
+    dbkGeardox:  Result := DosBoxKindDisplayGeardox;
     dbkUnknown:  Result := DosBoxKindDisplayUnknown;
   else
     Result := '';
@@ -445,6 +478,7 @@ begin
     dbkStaging:  Result := 'dosbox-staging.ico';
     dbkPure:     Result := 'dosbox-pure.ico';
     dbkRust:     Result := 'dosbox-rust.ico';
+    dbkGeardox:  Result := 'dosbox-geardox.ico';
   else
     { dbkNone, dbkUnknown }
     Result := 'dosbox-unknown.ico';
@@ -459,6 +493,7 @@ begin
     dbkStaging:  Result := 'dosbox-staging.png';
     dbkPure:     Result := 'dosbox-pure.png';
     dbkRust:     Result := 'dosbox-rust.png';
+    dbkGeardox:  Result := 'dosbox-geardox.png';
   else
     Result := 'dosbox-unknown.png';
   end;

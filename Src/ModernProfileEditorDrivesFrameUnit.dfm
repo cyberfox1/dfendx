@@ -228,15 +228,13 @@ object ModernProfileEditorDrivesFrame: TModernProfileEditorDrivesFrame
       Height = 15
       Caption = 'CD Speed'
     end
-    object spCDSpeed: TSpinEdit
+    object cbCDSpeed: TComboBox
       Left = 11
       Top = 36
-      Width = 78
-      Height = 24
-      MaxValue = 72
-      MinValue = 0
+      Width = 93
+      Height = 23
+      Style = csDropDownList
       TabOrder = 0
-      Value = 0
     end
   end
   object PopupMenu: TPopupMenu

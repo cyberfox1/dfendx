@@ -114,14 +114,19 @@ begin
   AddString(P1+LanguageSetup.GameCPUType+' ('+DosBoxKindDisplayX+')',GameDB.ConfOpt.CPUTypeX);
   AddString(P1+LanguageSetup.GameCPUType+' ('+DosBoxKindDisplayPure+')',GameDB.ConfOpt.CPUTypePure);
   AddString(P1+LanguageSetup.GameCPUType+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.CPUTypeRust);
+  AddString(P1+LanguageSetup.GameCPUType+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.CPUTypeGeardox);
+  AddString(P1+LanguageSetup.GameCPUFPUType+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.FPUGeardox);
   AddString(P1+LanguageSetup.GameCycles,GameDB.ConfOpt.Cycles);
+  AddString(P1+LanguageSetup.GameCycles+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.CyclesGeardox);
   AddString(P1+LanguageSetup.GameCyclesDown,GameDB.ConfOpt.CyclesDown);
   AddString(P1+LanguageSetup.GameCyclesUp,GameDB.ConfOpt.CyclesUp);
 
   AddString(P1+LanguageSetup.GameVideo,GameDB.ConfOpt.Video);
   AddString(P1+LanguageSetup.GameVideo+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.VideoRust);
+  AddString(P1+LanguageSetup.GameVideo+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.VideoGeardox);
   AddString(P1+LanguageSetup.GameMemory,GameDB.ConfOpt.Memory);
   AddString(P1+LanguageSetup.GameMemory+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.MemoryRust);
+  AddString(P1+LanguageSetup.GameMemory+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.MemoryGeardox);
   AddString(P1+LanguageSetup.GameFrameskip,GameDB.ConfOpt.Frameskip);
   AddString(P1+LanguageSetup.GameWindowResolution,GameDB.ConfOpt.ResolutionWindow);
   AddString(P1+LanguageSetup.GameWindowResolutionScale+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.ResolutionWindowRust);
@@ -138,9 +143,12 @@ begin
   AddString(P1+LanguageSetup.GameGlideEmulationLFB,GameDB.ConfOpt.GlideEmulationLFB);
 
   AddString(P1+LanguageSetup.GameKeyboardLayout,GameDB.ConfOpt.KeyboardLayout);
+  AddString(P1+LanguageSetup.GameKeyboardLayout+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.KeyboardLayoutGeardox);
+  AddString(P1+LanguageSetup.ProfileEditorMouseDriverModel+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.MouseDriverModelGeardox);
   AddString(P1+LanguageSetup.GameKeyboardCodepage,GameDB.ConfOpt.Codepage);
   AddString(P1+LanguageSetup.GameMouseSensitivity,GameDB.ConfOpt.MouseSensitivity);
   AddString(P1+LanguageSetup.GameReportedDOSVersion,GameDB.ConfOpt.ReportedDOSVersion);
+  AddString(P1+LanguageSetup.GameReportedDOSVersion+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.ReportedDOSVersionGeardox);
   AddString(P1+LanguageSetup.GameLFN+' ('+DosBoxKindDisplayX+')',GameDB.ConfOpt.LFNX);
 
   AddString(P1+LanguageSetup.ProfileEditorSoundSampleRate,GameDB.ConfOpt.Rate);
@@ -154,8 +162,10 @@ begin
   AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBAddress+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.SBBaseRust);
   AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBIRQ,GameDB.ConfOpt.IRQ);
   AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBIRQ+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.IRQRust);
+  AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBIRQ+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.IRQGeardox);
   AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBDMA,GameDB.ConfOpt.Dma);
   AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBDMA+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.DMARust);
+  AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBDMA+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.DMAGeardox);
   AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBHDMA,GameDB.ConfOpt.HDMA);
   AddString(P1+S1+LanguageSetup.ProfileEditorSoundSBHDMA+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.HDMARust);
   AddString(P1+LanguageSetup.GameOplmode,GameDB.ConfOpt.Oplmode);
@@ -163,6 +173,7 @@ begin
   AddString(P1+LanguageSetup.GameSblaster+' ('+DosBoxKindDisplayStaging+')',GameDB.ConfOpt.SblasterStaging);
   AddString(P1+LanguageSetup.GameSblaster+' ('+DosBoxKindDisplayX+')',GameDB.ConfOpt.SblasterX);
   AddString(P1+LanguageSetup.GameSblaster+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.SblasterRust);
+  AddString(P1+LanguageSetup.GameSblaster+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.SblasterGeardox);
   AddString(P1+LanguageSetup.GameOplmode+' ('+DosBoxKindDisplayStaging+')',GameDB.ConfOpt.OplmodeStaging);
   AddString(P1+LanguageSetup.GameOplmode+' ('+DosBoxKindDisplayX+')',GameDB.ConfOpt.OplmodeX);
   AddString(P1+LanguageSetup.GameOplmode+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.OplmodeRust);
@@ -200,7 +211,10 @@ begin
 
   AddString(P1+LanguageSetup.ProfileEditorSoundMIDIDevice,GameDB.ConfOpt.MIDIDevice);
   AddString(P1+LanguageSetup.ProfileEditorSoundMIDIDevice+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.MIDIDeviceRust);
+  AddString(P1+LanguageSetup.ProfileEditorSoundMIDIDevice+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.MIDIDeviceGeardox);
   AddString(P1+S3+LanguageSetup.ProfileEditorSoundMIDIType,GameDB.ConfOpt.MPU401);
+  AddString(P1+S3+LanguageSetup.ProfileEditorSoundMIDIType+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.MPU401Geardox);
+  AddString(P1+S3+LanguageSetup.ProfileEditorSoundMIDIMT32+' '+LanguageSetup.ProfileEditorSoundMIDIMT32Mode+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.MT32ModelGeardox);
   AddString(P1+S3+LanguageSetup.ProfileEditorSoundMIDIMT32+' '+LanguageSetup.ProfileEditorSoundMIDIMT32Mode,GameDB.ConfOpt.MT32ReverbMode);
   AddString(P1+S3+LanguageSetup.ProfileEditorSoundMIDIMT32+' '+LanguageSetup.ProfileEditorSoundMIDIMT32Time,GameDB.ConfOpt.MT32ReverbTime);
   AddString(P1+S3+LanguageSetup.ProfileEditorSoundMIDIMT32+' '+LanguageSetup.ProfileEditorSoundMIDIMT32Level,GameDB.ConfOpt.MT32ReverbLevel);
@@ -225,11 +239,17 @@ begin
   AddString(P1+LanguageSetup.ProfileEditorSoundMiscTandyRate,GameDB.ConfOpt.TandyRate);
   AddString(P1+LanguageSetup.GameJoysticks,GameDB.ConfOpt.Joysticks);
   AddString(P1+LanguageSetup.GameJoysticks+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.JoysticksRust);
+  AddString(P1+LanguageSetup.GameJoysticks+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.JoysticksGeardox);
 
   AddString(P1+S4+LanguageSetup.GameNE2000BaseAddress,GameDB.ConfOpt.NE2000EmulationBaseAddress);
   AddString(P1+S4+LanguageSetup.GameNE2000BaseAddress+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.NE2000BaseRust);
+  AddString(P1+S4+LanguageSetup.GameNE2000BaseAddress+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.NE2000BaseGeardox);
   AddString(P1+S4+LanguageSetup.GameNE2000Interrupt,GameDB.ConfOpt.NE2000EmulationInterrupt);
   AddString(P1+S4+LanguageSetup.GameNE2000Interrupt+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.NE2000IRQRust);
+  AddString(P1+S4+LanguageSetup.GameNE2000Interrupt+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.NE2000IRQGeardox);
+  AddString(P1+LanguageSetup.ProfileEditorMountingHardDiskSpeed+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.DiskSpeedGeardox);
+  AddString(P1+LanguageSetup.ProfileEditorMountingCDSpeed+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.CDSpeedRust);
+  AddString(P1+LanguageSetup.ProfileEditorMountingCDSpeed+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.CDSpeedGeardox);
   AddString(P1+LanguageSetup.GamePrinterOutputFormat,GameDB.ConfOpt.PrinterOutputFormat);
   AddString(P1+LanguageSetup.GamePrinterOutputFormat+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.PrinterOutputFormatRust);
   AddString(P1+LanguageSetup.ProfileEditorWindowsVersion+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.Win32VersionRust);
@@ -292,14 +312,19 @@ begin
   GameDB.ConfOpt.CPUTypeX:=GetString;
   GameDB.ConfOpt.CPUTypePure:=GetString;
   GameDB.ConfOpt.CPUTypeRust:=GetString;
+  GameDB.ConfOpt.CPUTypeGeardox:=GetString;
+  GameDB.ConfOpt.FPUGeardox:=GetString;
   GameDB.ConfOpt.Cycles:=GetString;
+  GameDB.ConfOpt.CyclesGeardox:=GetString;
   GameDB.ConfOpt.CyclesDown:=GetString;
   GameDB.ConfOpt.CyclesUp:=GetString;
 
   GameDB.ConfOpt.Video:=GetString;
   GameDB.ConfOpt.VideoRust:=GetString;
+  GameDB.ConfOpt.VideoGeardox:=GetString;
   GameDB.ConfOpt.Memory:=GetString;
   GameDB.ConfOpt.MemoryRust:=GetString;
+  GameDB.ConfOpt.MemoryGeardox:=GetString;
   GameDB.ConfOpt.Frameskip:=GetString;
   GameDB.ConfOpt.ResolutionWindow:=GetString;
   GameDB.ConfOpt.ResolutionWindowRust:=GetString;
@@ -316,9 +341,12 @@ begin
   GameDB.ConfOpt.GlideEmulationLFB:=GetString;
 
   GameDB.ConfOpt.KeyboardLayout:=GetString;
+  GameDB.ConfOpt.KeyboardLayoutGeardox:=GetString;
+  GameDB.ConfOpt.MouseDriverModelGeardox:=GetString;
   GameDB.ConfOpt.Codepage:=GetString;
   GameDB.ConfOpt.MouseSensitivity:=GetString;
   GameDB.ConfOpt.ReportedDOSVersion:=GetString;
+  GameDB.ConfOpt.ReportedDOSVersionGeardox:=GetString;
   GameDB.ConfOpt.LFNX:=GetString;
 
   GameDB.ConfOpt.Rate:=GetString;
@@ -332,8 +360,10 @@ begin
   GameDB.ConfOpt.SBBaseRust:=GetString;
   GameDB.ConfOpt.IRQ:=GetString;
   GameDB.ConfOpt.IRQRust:=GetString;
+  GameDB.ConfOpt.IRQGeardox:=GetString;
   GameDB.ConfOpt.Dma:=GetString;
   GameDB.ConfOpt.DMARust:=GetString;
+  GameDB.ConfOpt.DMAGeardox:=GetString;
   GameDB.ConfOpt.HDMA:=GetString;
   GameDB.ConfOpt.HDMARust:=GetString;
   GameDB.ConfOpt.Oplmode:=GetString;
@@ -341,6 +371,7 @@ begin
   GameDB.ConfOpt.SblasterStaging:=GetString;
   GameDB.ConfOpt.SblasterX:=GetString;
   GameDB.ConfOpt.SblasterRust:=GetString;
+  GameDB.ConfOpt.SblasterGeardox:=GetString;
   GameDB.ConfOpt.OplmodeStaging:=GetString;
   GameDB.ConfOpt.OplmodeX:=GetString;
   GameDB.ConfOpt.OplmodeRust:=GetString;
@@ -378,7 +409,10 @@ begin
 
   GameDB.ConfOpt.MIDIDevice:=GetString;
   GameDB.ConfOpt.MIDIDeviceRust:=GetString;
+  GameDB.ConfOpt.MIDIDeviceGeardox:=GetString;
   GameDB.ConfOpt.MPU401:=GetString;
+  GameDB.ConfOpt.MPU401Geardox:=GetString;
+  GameDB.ConfOpt.MT32ModelGeardox:=GetString;
   GameDB.ConfOpt.MT32ReverbMode:=GetString;
   GameDB.ConfOpt.MT32ReverbTime:=GetString;
   GameDB.ConfOpt.MT32ReverbLevel:=GetString;
@@ -403,11 +437,17 @@ begin
   GameDB.ConfOpt.TandyRate:=GetString;
   GameDB.ConfOpt.Joysticks:=GetString;
   GameDB.ConfOpt.JoysticksRust:=GetString;
+  GameDB.ConfOpt.JoysticksGeardox:=GetString;
 
   GameDB.ConfOpt.NE2000EmulationBaseAddress:=GetString;
   GameDB.ConfOpt.NE2000BaseRust:=GetString;
+  GameDB.ConfOpt.NE2000BaseGeardox:=GetString;
   GameDB.ConfOpt.NE2000EmulationInterrupt:=GetString;
   GameDB.ConfOpt.NE2000IRQRust:=GetString;
+  GameDB.ConfOpt.NE2000IRQGeardox:=GetString;
+  GameDB.ConfOpt.DiskSpeedGeardox:=GetString;
+  GameDB.ConfOpt.CDSpeedRust:=GetString;
+  GameDB.ConfOpt.CDSpeedGeardox:=GetString;
   GameDB.ConfOpt.PrinterOutputFormat:=GetString;
   GameDB.ConfOpt.PrinterOutputFormatRust:=GetString;
   GameDB.ConfOpt.Win32VersionRust:=GetString;
@@ -486,14 +526,19 @@ begin
   Work(DefaultValuesCPUTypeX);
   Work(DefaultValuesCPUTypePure);
   Work(DefaultValuesCPUTypeRust);
+  Work(DefaultValuesCPUTypeGeardox);
+  Work(DefaultValuesFPUGeardox);
   Work(DefaultValueCycles);
+  Work(DefaultValueCyclesGeardox);
   Work(DefaultValuesCyclesDown);
   Work(DefaultValuesCyclesUp);
 
   Work(DefaultValuesVideo);
   Work(DefaultValuesVideoRust);
+  Work(DefaultValuesVideoGeardox);
   Work(DefaultValuesMemory);
   Work(DefaultValuesMemoryRust);
+  Work(DefaultValuesMemoryGeardox);
   Work(DefaultValuesFrameSkip);
   Work(DefaultValuesResolutionWindow);
   Work(DefaultValuesResolutionWindowRust);
@@ -510,9 +555,12 @@ begin
   Work(DefaultValuesGlideEmulationLFB);
 
   Work(DefaultValuesKeyboardLayout);
+  Work(DefaultValuesKeyboardLayoutGeardox);
+  Work(DefaultValuesMouseDriverModelGeardox);
   Work(DefaultValuesCodepage);
   Work(DefaultValuesMouseSensitivity);
   Work(DefaultValuesReportedDOSVersion);
+  Work(DefaultValuesReportedDOSVersionGeardox);
   Work(DefaultValuesLFNX);
 
   Work(DefaultValuesRate);
@@ -526,8 +574,10 @@ begin
   Work(DefaultValuesSBBaseRust);
   Work(DefaultValuesIRQ);
   Work(DefaultValuesIRQRust);
+  Work(DefaultValuesIRQGeardox);
   Work(DefaultValuesDMA);
   Work(DefaultValuesDMARust);
+  Work(DefaultValuesDMAGeardox);
   Work(DefaultValuesHDMA);
   Work(DefaultValuesHDMARust);
   Work(DefaultValuesOPLModes);
@@ -535,6 +585,7 @@ begin
   Work(DefaultValuesSBlasterStaging);
   Work(DefaultValuesSBlasterX);
   Work(DefaultValuesSBlasterRust);
+  Work(DefaultValuesSBlasterGeardox);
   Work(DefaultValuesOPLModesStaging);
   Work(DefaultValuesOPLModesX);
   Work(DefaultValuesOPLModesRust);
@@ -572,7 +623,10 @@ begin
 
   Work(DefaultValuesMIDIDevice);
   Work(DefaultValuesMIDIDeviceRust);
+  Work(DefaultValuesMIDIDeviceGeardox);
   Work(DefaultValuesMPU401);
+  Work(DefaultValuesMPU401Geardox);
+  Work(DefaultValuesMT32ModelGeardox);
   Work(DefaultValuesMT32ReverbMode);
   Work(DefaultValuesMT32ReverbTime);
   Work(DefaultValuesMT32ReverbLevel);
@@ -597,11 +651,17 @@ begin
   Work(DefaultValuesTandyRate);
   Work(DefaultValuesJoysticks);
   Work(DefaultValuesJoysticksRust);
+  Work(DefaultValuesJoysticksGeardox);
 
   Work(DefaultValuesNE2000EmulationBaseAddress);
   Work(DefaultValuesNE2000BaseRust);
+  Work(DefaultValuesNE2000BaseGeardox);
   Work(DefaultValuesNE2000EmulationInterrupt);
   Work(DefaultValuesNE2000IRQRust);
+  Work(DefaultValuesNE2000IRQGeardox);
+  Work(DefaultValuesDiskSpeedGeardox);
+  Work(DefaultValuesCDSpeedRust);
+  Work(DefaultValuesCDSpeedGeardox);
   Work(DefaultValuesPrinterOutputFormat);
   Work(DefaultValuesPrinterOutputFormatRust);
   Work(DefaultValuesWin32VersionRust);

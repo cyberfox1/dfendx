@@ -71,7 +71,7 @@ type
     FShaderPureConfOpt : String;
     FShaderRustConfOpt : String;
     FVideoConfOpt : String;
-    FVideoRustConfOpt : String;
+    FVideoRustConfOpt, FVideoGeardoxConfOpt : String;
     FRenderConfOpt : String;
     FRenderStagingConfOpt : String;
     FRenderXConfOpt : String;
@@ -287,6 +287,7 @@ begin
   FShaderRustConfOpt:=InitData.GameDB.ConfOpt.ShaderRust;
   FVideoConfOpt:=InitData.GameDB.ConfOpt.Video;
   FVideoRustConfOpt:=InitData.GameDB.ConfOpt.VideoRust;
+  FVideoGeardoxConfOpt:=InitData.GameDB.ConfOpt.VideoGeardox;
   RenderComboBox.OnChange:=RenderComboBoxChange;
   VideoCardLabel.Caption:=LanguageSetup.GameVideoCard;
   St:=ValueToList(FVideoConfOpt,';,'); try VideoCardComboBox.Items.AddStrings(St); finally St.Free; end;
@@ -637,7 +638,9 @@ begin
     If Pos('(',Want)>0 then Want:=Trim(Copy(Want,1,Pos('(',Want)-1));
   end;
   SelTok:=Trim(ExtUpperCase(Want));
-  if Kind=dbkRust then ListSrc:=FVideoRustConfOpt else ListSrc:=FVideoConfOpt;
+  if Kind=dbkGeardox then ListSrc:=FVideoGeardoxConfOpt
+  else if Kind=dbkRust then ListSrc:=FVideoRustConfOpt
+  else ListSrc:=FVideoConfOpt;
   St:=ValueToList(ListSrc,';,');
   try
     VideoCardComboBox.Items.BeginUpdate;
@@ -652,7 +655,7 @@ begin
   end;
   { X-only machine tokens (also in DefaultValuesVideo). Strip then re-append so
     order is always classic list, then PC98, DOS/V, olivetti, pc3270. }
-  if Kind<>dbkRust then begin
+  if not (Kind in [dbkRust,dbkGeardox]) then begin
     RemoveVideoListMachineToken(VideoCardComboBox.Items,'PC98');
     RemoveVideoListMachineToken(VideoCardComboBox.Items,'DOS/V');
     RemoveVideoListMachineToken(VideoCardComboBox.Items,'olivetti');

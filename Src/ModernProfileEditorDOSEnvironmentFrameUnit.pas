@@ -23,6 +23,8 @@ type
     procedure ButtonWork(Sender: TObject);
   private
     FTempGame : TGame;
+    FReportedDOSVersionConfOpt, FReportedDOSVersionGeardoxConfOpt : String;
+    FLoadedReportedDOSVersion : String;
     Procedure ShowFrame(Sender : TObject);
     Procedure Invalidate(Sender : TObject);
     Procedure ApplyLFNVisible;
@@ -62,7 +64,9 @@ begin
   NoFlicker(CustomSetsEnvDel);
 
   ReportedDOSVersionLabel.Caption:=LanguageSetup.GameReportedDOSVersion;
-  St:=ValueToList(InitData.GameDB.ConfOpt.ReportedDOSVersion,';,'); try ReportedDOSVersionComboBox.Items.AddStrings(St); finally St.Free; end;
+  FReportedDOSVersionConfOpt:=InitData.GameDB.ConfOpt.ReportedDOSVersion;
+  FReportedDOSVersionGeardoxConfOpt:=InitData.GameDB.ConfOpt.ReportedDOSVersionGeardox;
+  St:=ValueToList(FReportedDOSVersionConfOpt,';,'); try ReportedDOSVersionComboBox.Items.AddStrings(St); finally St.Free; end;
   LFNLabel.Caption:=LanguageSetup.GameLFN;
   St:=ValueToList(InitData.GameDB.ConfOpt.LFNX,';,'); try LFNComboBox.Items.AddStrings(St); finally St.Free; end;
   InitData.OnShowFrame:=ShowFrame;
@@ -107,6 +111,10 @@ end;
 
 procedure TModernProfileEditorDOSEnvironmentFrame.ShowFrame(Sender : TObject);
 begin
+  If (FTempGame<>nil) and FTempGame.IsGeardox then
+    ReloadComboFromConfOpt(ReportedDOSVersionComboBox,FReportedDOSVersionGeardoxConfOpt,True,FLoadedReportedDOSVersion)
+  else
+    ReloadComboFromConfOpt(ReportedDOSVersionComboBox,FReportedDOSVersionConfOpt,True,FLoadedReportedDOSVersion);
   ApplyLFNVisible;
   ApplyAnsiSysEnabled;
 end;
@@ -121,6 +129,7 @@ procedure TModernProfileEditorDOSEnvironmentFrame.SetGame(const Game: TGame; con
 Var St : TStringList;
     I : Integer;
 begin
+  FLoadedReportedDOSVersion:=Trim(Game.ReportedDOSVersion);
   ReportedDOSVersionComboBox.Text:=Game.ReportedDOSVersion;
   LFNComboBox.Text:=Game.LFN;
   utf8FileName.Checked:=Game.DOSUTF8FileNames;

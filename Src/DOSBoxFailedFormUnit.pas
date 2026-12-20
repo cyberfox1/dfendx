@@ -80,7 +80,7 @@ begin
   UserIconLoader.DialogImage(DI_OK,OKButton);
 
   LoadSettings;
-  If Game.IsRustDOS then begin
+  If Game.IsRustDOS or Game.IsGeardox then begin
     ShowConsoleCheckBox.Enabled:=False;
     RenderLabel.Enabled:=False;
     RenderComboBox.Enabled:=False;

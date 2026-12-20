@@ -5,7 +5,7 @@ interface
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms, 
   Dialogs, StdCtrls, Buttons, ComCtrls, GameDBUnit, ModernProfileEditorFormUnit,
-  Menus, ImgList, System.ImageList, Vcl.Samples.Spin;
+  Menus, ImgList, System.ImageList;
 
 type
   TModernProfileEditorDrivesFrame = class(TFrame, IModernProfileEditorFrame)
@@ -34,7 +34,7 @@ type
     ImageList: TImageList;
     GroupBox1: TGroupBox;
     lblCDSpeed: TLabel;
-    spCDSpeed: TSpinEdit;
+    cbCDSpeed: TComboBox;
     procedure ButtonWork(Sender: TObject);
     procedure MountingListViewDblClick(Sender: TObject);
     procedure MountingListViewKeyDown(Sender: TObject; var Key: Word;
@@ -46,14 +46,15 @@ type
     ProfileExe, ProfileSetup, ProfileName : PString;
     FGetFrame : TGetFrameFunction;
     GameDB : TGameDB;
-    FDiskSpeedConfOpt : String;
+    FDiskSpeedConfOpt, FDiskSpeedGeardoxConfOpt : String;
     FDiskNoiseConfOpt : String;
+    FCDSpeedRustConfOpt, FCDSpeedGeardoxConfOpt : String;
     Procedure LoadMountingList;
     function CanReachFile(const FileName: String): Boolean;
     function IsNewStaging: Boolean;
     function IsRust: Boolean;
+    function IsGeardox: Boolean;
     procedure SelectDiskCombo(Combo: TComboBox; const GameValue: String);
-    procedure SelectCDSpeed(const GameValue: String);
     procedure ApplyKindEnable;
     procedure ShowFrame(Sender: TObject);
     procedure Invalidate(Sender: TObject);
@@ -98,7 +99,7 @@ begin
   NoFlicker(FloppyDiskSpeedComboBox);
   NoFlicker(HardDiskNoiseComboBox);
   NoFlicker(FloppyDiskNoiseComboBox);
-  NoFlicker(spCDSpeed);
+  NoFlicker(cbCDSpeed);
 
   MountingAddButton.Caption:=LanguageSetup.ProfileEditorMountingAdd;
   MountingEditButton.Caption:=LanguageSetup.ProfileEditorMountingEdit;
@@ -117,11 +118,15 @@ begin
   HardDiskNoiseLabel.Caption:=LanguageSetup.ProfileEditorMountingHardDiskNoise;
   FloppyDiskNoiseLabel.Caption:=LanguageSetup.ProfileEditorMountingFloppyDiskNoise;
   FDiskSpeedConfOpt:=InitData.GameDB.ConfOpt.DiskSpeedStaging;
+  FDiskSpeedGeardoxConfOpt:=InitData.GameDB.ConfOpt.DiskSpeedGeardox;
   FDiskNoiseConfOpt:=InitData.GameDB.ConfOpt.DiskNoiseStaging;
+  FCDSpeedRustConfOpt:=InitData.GameDB.ConfOpt.CDSpeedRust;
+  FCDSpeedGeardoxConfOpt:=InitData.GameDB.ConfOpt.CDSpeedGeardox;
   RebuildComboFromConfOpt(HardDiskSpeedComboBox,FDiskSpeedConfOpt,'');
   RebuildComboFromConfOpt(FloppyDiskSpeedComboBox,FDiskSpeedConfOpt,'');
   RebuildComboFromConfOpt(HardDiskNoiseComboBox,FDiskNoiseConfOpt,'');
   RebuildComboFromConfOpt(FloppyDiskNoiseComboBox,FDiskNoiseConfOpt,'');
+  RebuildComboFromConfOpt(cbCDSpeed,FCDSpeedRustConfOpt,'');
   InitData.OnShowFrame:=ShowFrame;
   InitData.OnInvalidate:=Invalidate;
   UserIconLoader.DialogImage(DI_Add,MountingAddButton);
@@ -162,7 +167,10 @@ begin
   SelectDiskCombo(FloppyDiskSpeedComboBox,Game.FloppyDiskSpeed);
   SelectDiskCombo(HardDiskNoiseComboBox,Game.HardDiskNoise);
   SelectDiskCombo(FloppyDiskNoiseComboBox,Game.FloppyDiskNoise);
-  SelectCDSpeed(Game.CDSpeed);
+  if Game.IsGeardox then
+    ReloadComboFromConfOpt(cbCDSpeed,FCDSpeedGeardoxConfOpt,False,Game.CDSpeed)
+  else
+    ReloadComboFromConfOpt(cbCDSpeed,FCDSpeedRustConfOpt,False,Game.CDSpeed);
   ApplyKindEnable;
 end;
 
@@ -298,9 +306,8 @@ begin
     Game.HardDiskNoise:=Trim(HardDiskNoiseComboBox.Text);
   if FloppyDiskNoiseComboBox.ItemIndex>=0 then
     Game.FloppyDiskNoise:=Trim(FloppyDiskNoiseComboBox.Text);
-  if spCDSpeed.Enabled then begin
-    if spCDSpeed.Value<=0 then Game.CDSpeed:='' else Game.CDSpeed:=IntToStr(spCDSpeed.Value)+'x';
-  end;
+  if cbCDSpeed.Enabled and (cbCDSpeed.ItemIndex>=0) then
+    Game.CDSpeed:=Trim(cbCDSpeed.Text);
 end;
 
 procedure TModernProfileEditorDrivesFrame.SelectDiskCombo(Combo: TComboBox; const GameValue: String);
@@ -321,70 +328,75 @@ begin
   Result:=(FTempGame<>nil) and FTempGame.IsRustDOS;
 end;
 
-procedure TModernProfileEditorDrivesFrame.SelectCDSpeed(const GameValue: String);
-Var T: String;
-    N: Integer;
+function TModernProfileEditorDrivesFrame.IsGeardox: Boolean;
 begin
-  T:=Trim(ExtLowerCase(GameValue));
-  N:=0;
-  if (T<>'') and (T<>'max') and (T<>'maximum') then begin
-    if (T<>'') and (T[length(T)]='x') then SetLength(T,length(T)-1);
-    if TryStrToInt(T,N) then begin
-      if N<1 then N:=0 else if N>72 then N:=72;
-    end else N:=0;
-  end;
-  spCDSpeed.Value:=N;
+  Result:=(FTempGame<>nil) and FTempGame.IsGeardox;
 end;
 
 procedure TModernProfileEditorDrivesFrame.ApplyKindEnable;
 var
-  AllowDiskOptions, AllowCDSpeed: Boolean;
+  AllowDiskSpeed, AllowDiskNoise, AllowCDSpeed: Boolean;
   CapColor, CDCapColor: TColor;
 begin
-  AllowDiskOptions:=IsNewStaging or IsRust;
-  AllowCDSpeed:=IsRust;
-  SecureModeCheckBox.Enabled:=(FTempGame=nil) or (not FTempGame.IsRustDOS);
-  if AllowDiskOptions then CapColor:=clWindowText else CapColor:=clGrayText;
+  AllowDiskSpeed:=IsNewStaging or IsRust or IsGeardox;
+  AllowDiskNoise:=IsNewStaging or IsRust;
+  AllowCDSpeed:=IsRust or IsGeardox;
+  SecureModeCheckBox.Enabled:=(FTempGame=nil) or ((not FTempGame.IsRustDOS) and (not IsGeardox));
+  if AllowDiskSpeed then CapColor:=clWindowText else CapColor:=clGrayText;
   if AllowCDSpeed then CDCapColor:=clWindowText else CDCapColor:=clGrayText;
-  HardDiskOptionsGroupBox.Enabled:=AllowDiskOptions;
+  HardDiskOptionsGroupBox.Enabled:=AllowDiskSpeed;
   HardDiskOptionsGroupBox.Font.Color:=CapColor;
-  FloppyOptionsGroupBox.Enabled:=AllowDiskOptions;
+  FloppyOptionsGroupBox.Enabled:=AllowDiskSpeed;
   FloppyOptionsGroupBox.Font.Color:=CapColor;
   GroupBox1.Enabled:=AllowCDSpeed;
   GroupBox1.Font.Color:=CDCapColor;
-  HardDiskSpeedLabel.Enabled:=AllowDiskOptions;
-  HardDiskSpeedComboBox.Enabled:=AllowDiskOptions;
-  FloppyDiskSpeedLabel.Enabled:=AllowDiskOptions;
-  FloppyDiskSpeedComboBox.Enabled:=AllowDiskOptions;
-  HardDiskNoiseLabel.Enabled:=AllowDiskOptions;
-  HardDiskNoiseComboBox.Enabled:=AllowDiskOptions;
-  FloppyDiskNoiseLabel.Enabled:=AllowDiskOptions;
-  FloppyDiskNoiseComboBox.Enabled:=AllowDiskOptions;
-  if not AllowDiskOptions then begin
+  HardDiskSpeedLabel.Enabled:=AllowDiskSpeed;
+  HardDiskSpeedComboBox.Enabled:=AllowDiskSpeed;
+  FloppyDiskSpeedLabel.Enabled:=AllowDiskSpeed;
+  FloppyDiskSpeedComboBox.Enabled:=AllowDiskSpeed;
+  HardDiskNoiseLabel.Enabled:=AllowDiskNoise;
+  HardDiskNoiseComboBox.Enabled:=AllowDiskNoise;
+  FloppyDiskNoiseLabel.Enabled:=AllowDiskNoise;
+  FloppyDiskNoiseComboBox.Enabled:=AllowDiskNoise;
+  if not AllowDiskSpeed then begin
     SetComboNoSelect(HardDiskSpeedComboBox);
     SetComboNoSelect(FloppyDiskSpeedComboBox);
-    SetComboNoSelect(HardDiskNoiseComboBox);
-    SetComboNoSelect(FloppyDiskNoiseComboBox);
   end else if FTempGame<>nil then begin
     if HardDiskSpeedComboBox.ItemIndex<0 then
       SelectDiskCombo(HardDiskSpeedComboBox,FTempGame.HardDiskSpeed);
     if FloppyDiskSpeedComboBox.ItemIndex<0 then
       SelectDiskCombo(FloppyDiskSpeedComboBox,FTempGame.FloppyDiskSpeed);
+  end;
+  if not AllowDiskNoise then begin
+    SetComboNoSelect(HardDiskNoiseComboBox);
+    SetComboNoSelect(FloppyDiskNoiseComboBox);
+  end else if FTempGame<>nil then begin
     if HardDiskNoiseComboBox.ItemIndex<0 then
       SelectDiskCombo(HardDiskNoiseComboBox,FTempGame.HardDiskNoise);
     if FloppyDiskNoiseComboBox.ItemIndex<0 then
       SelectDiskCombo(FloppyDiskNoiseComboBox,FTempGame.FloppyDiskNoise);
   end;
   if not AllowCDSpeed then
-    spCDSpeed.Value:=0
-  else if (FTempGame<>nil) and (not spCDSpeed.Enabled) then
-    SelectCDSpeed(FTempGame.CDSpeed);
+    SetComboNoSelect(cbCDSpeed)
+  else if (FTempGame<>nil) and (cbCDSpeed.ItemIndex<0) then
+    SelectDiskCombo(cbCDSpeed,FTempGame.CDSpeed);
   lblCDSpeed.Enabled:=AllowCDSpeed;
-  spCDSpeed.Enabled:=AllowCDSpeed;
+  cbCDSpeed.Enabled:=AllowCDSpeed;
 end;
 
 procedure TModernProfileEditorDrivesFrame.ShowFrame(Sender: TObject);
 begin
+  if FTempGame<>nil then begin
+    if IsGeardox then begin
+      ReloadComboFromConfOpt(HardDiskSpeedComboBox,FDiskSpeedGeardoxConfOpt,True,FTempGame.HardDiskSpeed);
+      ReloadComboFromConfOpt(FloppyDiskSpeedComboBox,FDiskSpeedGeardoxConfOpt,True,FTempGame.FloppyDiskSpeed);
+      ReloadComboFromConfOpt(cbCDSpeed,FCDSpeedGeardoxConfOpt,True,FTempGame.CDSpeed);
+    end else begin
+      ReloadComboFromConfOpt(HardDiskSpeedComboBox,FDiskSpeedConfOpt,True,FTempGame.HardDiskSpeed);
+      ReloadComboFromConfOpt(FloppyDiskSpeedComboBox,FDiskSpeedConfOpt,True,FTempGame.FloppyDiskSpeed);
+      ReloadComboFromConfOpt(cbCDSpeed,FCDSpeedRustConfOpt,True,FTempGame.CDSpeed);
+    end;
+  end;
   ApplyKindEnable;
 end;
 

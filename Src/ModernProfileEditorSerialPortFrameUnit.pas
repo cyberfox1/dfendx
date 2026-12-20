@@ -269,7 +269,7 @@ begin
 end;
 
 procedure TModernProfileEditorSerialPortFrame.DeviceTypeClick(Sender: TObject);
-Var AllowLegacySerial : Boolean;
+Var AllowLegacySerial, IsGeardox, AllowPort : Boolean;
 Procedure SetPanel(const P : TPanel);
 begin
   P.Left:=IRQComboBox.Left-17; P.Top:=IRQComboBox.Top+IRQComboBox.Height+15;
@@ -277,23 +277,35 @@ begin
   P.Visible:=True; P.Anchors:=[akLeft,akTop,akRight,akBottom];
 end;
 begin
-  AllowLegacySerial:=(FTempGame=nil) or (not FTempGame.IsRustDOS);
-  SerialTypeDirectSerialRadioButton.Enabled:=AllowLegacySerial;
-  IRQComboBox.Enabled:=not SerialTypeDisabledRadioButton.Checked;
-  UARTLabel.Enabled:=(not AllowLegacySerial) and (not SerialTypeDisabledRadioButton.Checked);
+  IsGeardox:=(FTempGame<>nil) and FTempGame.IsGeardox;
+  AllowPort:=(not IsGeardox) or (PortNr<=2);
+  AllowLegacySerial:=(FTempGame=nil) or ((not FTempGame.IsRustDOS) and (not IsGeardox));
+
+  DeviceTypeGroupBox.Enabled:=AllowPort;
+  SerialTypeDisabledRadioButton.Enabled:=AllowPort;
+  SerialTypeDummyRadioButton.Enabled:=AllowPort and (not IsGeardox);
+  SerialTypeModemRadioButton.Enabled:=AllowPort;
+  SerialTypeNullmodemRadioButton.Enabled:=AllowPort;
+  SerialTypeDirectSerialRadioButton.Enabled:=AllowPort and AllowLegacySerial;
+
+  IRQLabel.Enabled:=AllowPort and (not IsGeardox);
+  IRQComboBox.Enabled:=AllowPort and (not IsGeardox) and (not SerialTypeDisabledRadioButton.Checked);
+  UARTLabel.Enabled:=AllowPort and (FTempGame<>nil) and FTempGame.IsRustDOS and (not SerialTypeDisabledRadioButton.Checked);
   UARTComboBox.Enabled:=UARTLabel.Enabled;
 
   ModemPanel.Visible:=False;
   NullModemPanel.Visible:=False;
   DirectSerialPanel.Visible:=False;
 
-  If SerialTypeModemRadioButton.Checked then SetPanel(ModemPanel);
-  If SerialTypeNullmodemRadioButton.Checked then SetPanel(NullModemPanel);
-  If SerialTypeDirectSerialRadioButton.Checked and AllowLegacySerial then SetPanel(DirectSerialPanel);
+  If AllowPort and (not IsGeardox) then begin
+    If SerialTypeModemRadioButton.Checked then SetPanel(ModemPanel);
+    If SerialTypeNullmodemRadioButton.Checked then SetPanel(NullModemPanel);
+    If SerialTypeDirectSerialRadioButton.Checked and AllowLegacySerial then SetPanel(DirectSerialPanel);
+  end;
 
   ModemIPEdit.Enabled:=not ModemListenCheckBox.Checked;
   ModemPortEdit.Enabled:=ModemListenCheckBox.Checked;
-  ModemTelnetCheckBox.Enabled:=(not AllowLegacySerial) and SerialTypeModemRadioButton.Checked;
+  ModemTelnetCheckBox.Enabled:=(FTempGame<>nil) and FTempGame.IsRustDOS and SerialTypeModemRadioButton.Checked;
 
   NullModemPanel.Enabled:=AllowLegacySerial;
   NullModemServerAddressEdit.Enabled:=AllowLegacySerial and NullModemClientRadioButton.Checked;
@@ -303,6 +315,7 @@ procedure TModernProfileEditorSerialPortFrame.GetGame(const Game: TGame);
 Var IRQ : String;
     S : String;
 begin
+  If (FTempGame<>nil) and FTempGame.IsGeardox and (PortNr>2) then exit;
   If IRQComboBox.Enabled and (IRQComboBox.ItemIndex>0) then IRQ:=' IRQ:'+IRQComboBox.Text else IRQ:='';
 
   If SerialTypeDisabledRadioButton.Checked then begin

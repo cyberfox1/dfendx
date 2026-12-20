@@ -20,7 +20,7 @@ type
   private
     { Private-Deklarationen }
     FTempGame : TGame;
-    FJoysticksConfOpt, FJoysticksRustConfOpt : String;
+    FJoysticksConfOpt, FJoysticksRustConfOpt, FJoysticksGeardoxConfOpt : String;
     FLoadedJoystickType : String;
     Procedure ShowFrame(Sender : TObject);
     Procedure Invalidate(Sender : TObject);
@@ -49,11 +49,13 @@ end;
 procedure TModernProfileEditorJoystickFrame.ShowFrame(Sender: TObject);
 Var AllowLegacyOptions : Boolean;
 begin
-  If FTempGame.IsRustDOS then
+  If FTempGame.IsGeardox then
+    ReloadComboFromConfOpt(TypeComboBox,FJoysticksGeardoxConfOpt,True,FLoadedJoystickType)
+  else If FTempGame.IsRustDOS then
     ReloadComboFromConfOpt(TypeComboBox,FJoysticksRustConfOpt,True,FLoadedJoystickType)
   else
     ReloadComboFromConfOpt(TypeComboBox,FJoysticksConfOpt,True,FLoadedJoystickType);
-  AllowLegacyOptions:=not FTempGame.IsRustDOS;
+  AllowLegacyOptions:=(not FTempGame.IsRustDOS) and (not FTempGame.IsGeardox);
   TimedCheckBox.Enabled:=AllowLegacyOptions;
   AutofireCheckBox.Enabled:=AllowLegacyOptions;
   Swap34CheckBox.Enabled:=AllowLegacyOptions;
@@ -79,6 +81,7 @@ begin
 
   FJoysticksConfOpt:=InitData.GameDB.ConfOpt.Joysticks;
   FJoysticksRustConfOpt:=InitData.GameDB.ConfOpt.JoysticksRust;
+  FJoysticksGeardoxConfOpt:=InitData.GameDB.ConfOpt.JoysticksGeardox;
   InitData.OnShowFrame:=ShowFrame;
   InitData.OnInvalidate:=Invalidate;
 

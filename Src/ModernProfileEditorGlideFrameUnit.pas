@@ -203,7 +203,7 @@ begin
   OnPure := Kind = dbkPure;
   OnRust := Kind = dbkRust;
   OnClassic := Kind = dbkStandard;
-  OnAny := OnClassic or OnX or (Kind = dbkStaging) or OnPure or OnRust;
+  OnAny := OnClassic or OnX or (Kind = dbkStaging) or OnPure or OnRust or (Kind = dbkGeardox);
 
   VideoCard := GetSelectedVideoCard;
   OnRustBuiltIn3dfx := OnRust and (SameText(VideoCard, 'svga_voodoo3') or SameText(VideoCard, 'svga_banshee'));

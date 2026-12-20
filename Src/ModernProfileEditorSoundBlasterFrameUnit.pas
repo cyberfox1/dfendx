@@ -45,9 +45,9 @@ type
   private
     { Private-Deklarationen }
     FTempGame : TGame;
-    FSblasterConfOpt, FSblasterStagingConfOpt, FSblasterXConfOpt, FSblasterRustConfOpt : String;
-    FSBBaseConfOpt, FSBBaseRustConfOpt, FIRQConfOpt, FIRQRustConfOpt : String;
-    FDMAConfOpt, FDMARustConfOpt, FHDMAConfOpt, FHDMARustConfOpt : String;
+    FSblasterConfOpt, FSblasterStagingConfOpt, FSblasterXConfOpt, FSblasterRustConfOpt, FSblasterGeardoxConfOpt : String;
+    FSBBaseConfOpt, FSBBaseRustConfOpt, FIRQConfOpt, FIRQRustConfOpt, FIRQGeardoxConfOpt : String;
+    FDMAConfOpt, FDMARustConfOpt, FDMAGeardoxConfOpt, FHDMAConfOpt, FHDMARustConfOpt : String;
     FOplmodeConfOpt, FOplmodeStagingConfOpt, FOplmodeXConfOpt, FOplmodeRustConfOpt : String;
     FOplEmuConfOpt, FOplEmuXConfOpt, FOplEmuPureConfOpt : String;
     FSBFilterStagingConfOpt, FSBFilterRustConfOpt, FAWE32MemSizeConfOpt, FAWE32MemSizeRustConfOpt : String;
@@ -107,12 +107,15 @@ begin
   FSblasterStagingConfOpt:=InitData.GameDB.ConfOpt.SblasterStaging;
   FSblasterXConfOpt:=InitData.GameDB.ConfOpt.SblasterX;
   FSblasterRustConfOpt:=InitData.GameDB.ConfOpt.SblasterRust;
+  FSblasterGeardoxConfOpt:=InitData.GameDB.ConfOpt.SblasterGeardox;
   FSBBaseConfOpt:=InitData.GameDB.ConfOpt.SBBase;
   FSBBaseRustConfOpt:=InitData.GameDB.ConfOpt.SBBaseRust;
   FIRQConfOpt:=InitData.GameDB.ConfOpt.IRQ;
   FIRQRustConfOpt:=InitData.GameDB.ConfOpt.IRQRust;
+  FIRQGeardoxConfOpt:=InitData.GameDB.ConfOpt.IRQGeardox;
   FDMAConfOpt:=InitData.GameDB.ConfOpt.DMA;
   FDMARustConfOpt:=InitData.GameDB.ConfOpt.DMARust;
+  FDMAGeardoxConfOpt:=InitData.GameDB.ConfOpt.DMAGeardox;
   FHDMAConfOpt:=InitData.GameDB.ConfOpt.HDMA;
   FHDMARustConfOpt:=InitData.GameDB.ConfOpt.HDMARust;
   FOplmodeConfOpt:=InitData.GameDB.ConfOpt.Oplmode;
@@ -201,6 +204,7 @@ begin
     dbkStaging: TypeList:=FSblasterStagingConfOpt;
     dbkX:       TypeList:=FSblasterXConfOpt;
     dbkRust:    TypeList:=FSblasterRustConfOpt;
+    dbkGeardox: TypeList:=FSblasterGeardoxConfOpt;
     else        TypeList:=FSblasterConfOpt;
   end;
   Case Kind of
@@ -214,7 +218,12 @@ begin
     dbkPure: EmuList:=FOplEmuPureConfOpt;
     else     EmuList:=FOplEmuConfOpt;
   end;
-  If Kind=dbkRust then begin
+  If Kind=dbkGeardox then begin
+    BaseList:=FSBBaseConfOpt;
+    IRQList:=FIRQGeardoxConfOpt;
+    DMAList:=FDMAGeardoxConfOpt;
+    HDMAList:=FHDMAConfOpt;
+  end else If Kind=dbkRust then begin
     BaseList:=FSBBaseRustConfOpt;
     IRQList:=FIRQRustConfOpt;
     DMAList:=FDMARustConfOpt;
@@ -235,11 +244,16 @@ begin
 end;
 
 procedure TModernProfileEditorSoundBlasterFrame.ApplyVisibility;
-Var Staging, DBX, Rust, ShowOplExtras, ShowCMS, ShowGoldplay, ShowFilter : Boolean;
+Var Staging, DBX, Rust, Geardox, ShowOplExtras, ShowCMS, ShowGoldplay, ShowFilter : Boolean;
 begin
   Staging:=FTempGame.IsStaging;
   DBX:=FTempGame.IsDBX;
   Rust:=FTempGame.IsRustDOS;
+  Geardox:=FTempGame.IsGeardox;
+  AddressLabel.Enabled:=not Geardox;
+  AddressComboBox.Enabled:=not Geardox;
+  HDMALabel.Enabled:=not Geardox;
+  HDMAComboBox.Enabled:=not Geardox;
   ShowOplExtras:=(not Staging) and (not Rust);
   ShowCMS:=Staging or DBX or Rust;
   ShowGoldplay:=DBX;

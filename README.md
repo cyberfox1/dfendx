@@ -12,9 +12,17 @@ A D-Fend Reloaded fork and modernization effort.
 
 ## New Features
 
-### DOSBox-X, DOSBox Staging, DOSBox Pure Unleashed and RUST-DOS support
+### Support for modern DOS emulators
 
-DFendX has first level support for these modern DOSBox forks. This includes:
+DFendX has first level support for these modern DOSBox forks and alternatives:
+
+* DOSBox-X
+* DOSBox Staging
+* DOSBox Pure Unleashed
+* RUST-DOS
+* Geardox (Preview)
+
+This includes:
 
 * Inbuilt MT32, SC55 and SoundFont MIDI emulation configuration.
 * VSync options.

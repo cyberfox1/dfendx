@@ -66,8 +66,13 @@ type
     FMIDIDeviceXConfOpt: String;
     FMIDIDevicePureConfOpt: String;
     FMIDIDeviceRustConfOpt: String;
+    FMIDIDeviceGeardoxConfOpt: String;
     FMT32ModelStagingConfOpt: String;
     FMT32ModelXConfOpt: String;
+    FMT32ModelGeardoxConfOpt: String;
+    FMPU401ConfOpt: String;
+    FMPU401GeardoxConfOpt: String;
+    FLoadedMIDIType: String;
     FSoundCanvasModelStagingConfOpt: String;
     FSoundCanvasModelRustConfOpt: String;
     FFluidChorusStagingConfOpt, FFluidReverbStagingConfOpt, FFluidFilterStagingConfOpt: String;
@@ -137,6 +142,8 @@ begin
       ListSrc:=FMIDIDevicePureConfOpt;
     dbkRust:
       ListSrc:=FMIDIDeviceRustConfOpt;
+    dbkGeardox:
+      ListSrc:=FMIDIDeviceGeardoxConfOpt;
     else
       ListSrc:=FMIDIDeviceConfOpt;
   end;
@@ -177,7 +184,7 @@ begin
   IsSC:=SameText(Trim(LastMIDIDevice),'soundcanvas') or SameText(Trim(LastMIDIDevice),'sc55') or
         SameText(Trim(DeviceComboBox.Text),'soundcanvas') or SameText(Trim(DeviceComboBox.Text),'sc55');
   ReverbOK:=(not IsSC) and (Kind in [dbkStandard,dbkX]);
-  ModelOK:=Kind in [dbkStaging,dbkX,dbkPure,dbkRust];
+  ModelOK:=Kind in [dbkStaging,dbkX,dbkPure,dbkRust,dbkGeardox];
   If IsSC and (Kind=dbkPure) then
     S:=''
   else If IsSC and (Kind=dbkRust) then
@@ -187,6 +194,7 @@ begin
   else Case Kind of
     dbkStaging:      S:=FMT32ModelStagingConfOpt;
     dbkX, dbkRust:   S:=FMT32ModelXConfOpt;
+    dbkGeardox:      S:=FMT32ModelGeardoxConfOpt;
     else             S:='';
   end;
 
@@ -315,10 +323,14 @@ procedure TModernProfileEditorMIDIFrame.ShowFrame(Sender: TObject);
 Var Kind: TDOSBoxKind;
     GainStr: String;
 begin
+  Kind:=GetSelectedDosBoxKind;
+  If Kind=dbkGeardox then
+    ReloadComboFromConfOpt(TypeComboBox,FMPU401GeardoxConfOpt,True,FLoadedMIDIType)
+  else
+    ReloadComboFromConfOpt(TypeComboBox,FMPU401ConfOpt,True,FLoadedMIDIType);
   if DeviceComboBox.ItemIndex>=0 then
     LastMIDIDevice:=DeviceComboBox.Text;
   ApplyMIDIDeviceList;
-  Kind:=GetSelectedDosBoxKind;
   If Kind=dbkStaging then begin
     ReloadComboFromConfOpt(FluidChorusComboBox,FFluidChorusStagingConfOpt,True,FLoadedFluidChorus);
     ReloadComboFromConfOpt(FluidReverbComboBox,FFluidReverbStagingConfOpt,True,FLoadedFluidReverb);
@@ -364,9 +376,9 @@ procedure TModernProfileEditorMIDIFrame.LoadFluidGainUI(const GainStr: String);
 Var N: Integer;
 begin
   Case GetSelectedDosBoxKind of
-    dbkPure: tbFluidSynthGainSlider.Max:=500;
-    dbkRust: tbFluidSynthGainSlider.Max:=200;
-    else     tbFluidSynthGainSlider.Max:=800;
+    dbkPure:             tbFluidSynthGainSlider.Max:=500;
+    dbkRust, dbkGeardox: tbFluidSynthGainSlider.Max:=200;
+    else                 tbFluidSynthGainSlider.Max:=800;
   end;
   FUpdatingFluidGainUI:=True;
   try
@@ -384,26 +396,32 @@ begin
 end;
 
 procedure TModernProfileEditorMIDIFrame.ApplyFluidSynthPathVisibility;
-Var IsFS, IsMT, IsSC: Boolean;
+Var IsFS, IsMT, IsSC, ShowPath: Boolean;
     Kind: TDOSBoxKind;
 begin
   Kind:=GetSelectedDosBoxKind;
   IsFS:=SameText(Trim(DeviceComboBox.Text),'soundfont');
   IsMT:=SameText(Trim(DeviceComboBox.Text),'mt32');
   IsSC:=SameText(Trim(DeviceComboBox.Text),'soundcanvas') or SameText(Trim(DeviceComboBox.Text),'sc55');
-  FluidSynthGroupBox.Visible:=(Kind in [dbkStaging,dbkX,dbkPure,dbkRust]) and (IsFS or IsMT or IsSC);
+  FluidSynthGroupBox.Visible:=(Kind in [dbkStaging,dbkX,dbkPure,dbkRust,dbkGeardox]) and (IsFS or IsMT or IsSC);
   SoundCanvasFilterCheckBox.Visible:=IsSC and (Kind=dbkStaging) and (FTempGame<>nil) and (not FTempGame.IsOldStaging);
   If not FluidSynthGroupBox.Visible then exit;
 
   FluidSynthGroupBox.Caption:=LanguageSetup.ProfileEditorSoundMIDIFluidSynth;
+  ShowPath:=(Kind<>dbkGeardox) or IsFS or IsMT;
+  FluidSynthPathBox.Enabled:=ShowPath;
+  FluidSynthPathBox.EditLabel.Enabled:=ShowPath;
+  BtnFluidSynthPath.Enabled:=ShowPath;
   If IsFS then begin
     FluidSynthPathBox.EditLabel.Caption:=LanguageSetup.ProfileEditorSoundMIDIFluidSynthSoundfont;
     BtnFluidSynthPath.Hint:=LanguageSetup.ChooseFile;
   end else begin
     FluidSynthPathBox.EditLabel.Caption:=LanguageSetup.ProfileEditorSoundMIDIMT32RomDir;
     BtnFluidSynthPath.Hint:=LanguageSetup.ChooseFolder;
-    If IsMT and (Kind=dbkPure) then PopulatePureMT32Models;
-    If IsSC and (Kind=dbkPure) then PopulatePureSC55Models;
+    If ShowPath then begin
+      If IsMT and (Kind=dbkPure) then PopulatePureMT32Models;
+      If IsSC and (Kind=dbkPure) then PopulatePureSC55Models;
+    end;
   end;
   tbFluidSynthGainSlider.Enabled:=True;
   lbFluidSynthGainValue.Enabled:=True;
@@ -456,8 +474,12 @@ begin
   FMIDIDeviceXConfOpt:=InitData.GameDB.ConfOpt.MIDIDeviceX;
   FMIDIDevicePureConfOpt:=InitData.GameDB.ConfOpt.MIDIDevicePure;
   FMIDIDeviceRustConfOpt:=InitData.GameDB.ConfOpt.MIDIDeviceRust;
+  FMIDIDeviceGeardoxConfOpt:=InitData.GameDB.ConfOpt.MIDIDeviceGeardox;
   FMT32ModelStagingConfOpt:=InitData.GameDB.ConfOpt.MT32ModelStaging;
   FMT32ModelXConfOpt:=InitData.GameDB.ConfOpt.MT32ModelX;
+  FMT32ModelGeardoxConfOpt:=InitData.GameDB.ConfOpt.MT32ModelGeardox;
+  FMPU401ConfOpt:=InitData.GameDB.ConfOpt.MPU401;
+  FMPU401GeardoxConfOpt:=InitData.GameDB.ConfOpt.MPU401Geardox;
   FSoundCanvasModelStagingConfOpt:=InitData.GameDB.ConfOpt.SoundCanvasModelStaging;
   FSoundCanvasModelRustConfOpt:=InitData.GameDB.ConfOpt.SoundCanvasModelRust;
   FFluidChorusStagingConfOpt:=InitData.GameDB.ConfOpt.FluidChorusStaging;
@@ -473,7 +495,7 @@ begin
   InitData.OnInvalidate:=Invalidate;
 
   TypeLabel.Caption:=LanguageSetup.ProfileEditorSoundMIDIType;
-  St:=ValueToList(InitData.GameDB.ConfOpt.MPU401,';,'); try TypeComboBox.Items.AddStrings(St); finally St.Free; end;
+  St:=ValueToList(FMPU401ConfOpt,';,'); try TypeComboBox.Items.AddStrings(St); finally St.Free; end;
   DeviceLabel.Caption:=LanguageSetup.ProfileEditorSoundMIDIDevice;
   LastMIDIDevice:='';
   AdditionalSettingsEdit.EditLabel.Caption:=LanguageSetup.ProfileEditorSoundMIDIConfigInfo;
@@ -583,7 +605,11 @@ end;
 procedure TModernProfileEditorMIDIFrame.SetGame(const Game: TGame; const LoadFromTemplate: Boolean);
 begin
   FGame:=Game;
-  SetComboBox(TypeComboBox,Game.MIDIType,'intelligent');
+  FLoadedMIDIType:=Trim(Game.MIDIType);
+  If Game.IsGeardox then
+    ReloadComboFromConfOpt(TypeComboBox,FMPU401GeardoxConfOpt,False,FLoadedMIDIType)
+  else
+    SetComboBox(TypeComboBox,Game.MIDIType,'intelligent');
   LastMIDIDevice:=Game.MIDIDevice;
 
   FLoadedMT32Model:=Trim(Game.MIDIMT32Model);
@@ -758,7 +784,7 @@ begin
   If (IsFS or IsMT or IsSC) and (Trim(FTempGame.MIDIDeviceGainValue)<>'') then
     Game.MIDIDeviceGainValue:=IntToStr(tbFluidSynthGainSlider.Position);
 
-  If (Kind in [dbkStaging,dbkX,dbkPure,dbkRust]) and IsFS then
+  If (Kind in [dbkStaging,dbkX,dbkPure,dbkRust,dbkGeardox]) and IsFS then
     Game.FluidSoundFont:=PathNow;
   If IsFS and (Kind in [dbkStaging,dbkX]) then begin
     If FluidChorusComboBox.ItemIndex>=0 then
@@ -802,13 +828,13 @@ begin
       Game.MIDIMT32Time:=MT32TimeComboBox.Text;
       Game.MIDIMT32Level:=MT32LevelComboBox.Text;
     end;
-    If Kind in [dbkStaging,dbkX,dbkPure,dbkRust] then begin
+    If Kind in [dbkStaging,dbkX,dbkPure,dbkRust,dbkGeardox] then begin
       If MT32ModelComboBox.ItemIndex>=0 then begin
         Game.MIDIMT32Model:=MT32ModelComboBox.Text;
         FLoadedMT32Model:=Game.MIDIMT32Model;
       end;
     end;
-    If Kind in [dbkStaging,dbkX,dbkPure,dbkRust] then
+    If Kind in [dbkStaging,dbkX,dbkPure,dbkRust,dbkGeardox] then
       Game.MIDIMT32RomDir:=PathNow;
   end;
 end;
@@ -839,7 +865,10 @@ procedure TModernProfileEditorMIDIFrame.MIDISelectListBoxClick(Sender: TObject);
 begin
   If MIDISelectListBox.ItemIndex<0 then exit;
   { Store numeric WinMM/DOSBox device id in the profile, not the display name. }
-  AdditionalSettingsEdit.Text:=IntToStr(Integer(MIDISelectListBox.Items.Objects[MIDISelectListBox.ItemIndex]));
+  If GetSelectedDosBoxKind=dbkGeardox then
+    AdditionalSettingsEdit.Text:=ExtractDeviceNameFromListEntry(MIDISelectListBox.Items[MIDISelectListBox.ItemIndex])
+  else
+    AdditionalSettingsEdit.Text:=IntToStr(Integer(MIDISelectListBox.Items.Objects[MIDISelectListBox.ItemIndex]));
 end;
 
 end.

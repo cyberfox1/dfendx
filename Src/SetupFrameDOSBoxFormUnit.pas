@@ -235,9 +235,9 @@ end;
 procedure TSetupFrameDOSBoxForm.UpdateKindControls(const Kind: TDOSBoxKind; const Version: String);
 Var AllowDOSBoxOnly: Boolean;
 begin
-  WebserverCheckBox.Enabled:=(Kind=dbkRust) or ((Kind=dbkStaging) and (Trim(Version)<>'') and (CompareDOSBoxVersion(Version,'0.83.0.0')>=0));
+  WebserverCheckBox.Enabled:=(Kind in [dbkRust,dbkGeardox]) or ((Kind=dbkStaging) and (Trim(Version)<>'') and (CompareDOSBoxVersion(Version,'0.83.0.0')>=0));
   MonitorPortCheckBox.Enabled:=(Kind=dbkX);
-  AllowDOSBoxOnly:=Kind<>dbkRust;
+  AllowDOSBoxOnly:=not (Kind in [dbkRust,dbkGeardox]);
   DosBoxLangLabel.Enabled:=AllowDOSBoxOnly;
   DosBoxLangEditComboBox.Enabled:=AllowDOSBoxOnly;
   DOSBoxCodepageLabel.Enabled:=AllowDOSBoxOnly;
@@ -302,7 +302,7 @@ begin
     AbsDir:=IncludeTrailingPathDelimiter(AbsDir);
     Kind:=DetermineDosBoxKind(AbsDir, Version);
   end;
-  WarningButton.Visible:=(Kind<>dbkRust) and OldDOSBoxVersion(Version);
+  WarningButton.Visible:=(not (Kind in [dbkRust,dbkGeardox])) and OldDOSBoxVersion(Version);
   DosBoxDirEdit.Width:=IfThen(WarningButton.Visible,WarningButton.Left-4,WarningButton.Left+WarningButton.Width)-DosBoxDirEdit.Left;
   UpdateKindControls(Kind,Version);
 end;

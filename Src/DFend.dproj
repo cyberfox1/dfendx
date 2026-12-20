@@ -182,6 +182,7 @@
         </DCCReference>
         <DCCReference Include="DosBoxConfUnit.pas"/>
         <DCCReference Include="RustDosConfUnit.pas"/>
+        <DCCReference Include="GeardoxConfUnit.pas"/>
         <DCCReference Include="DosBoxUnit.pas"/>
         <DCCReference Include="HistoryFormUnit.pas">
             <Form>HistoryForm</Form>

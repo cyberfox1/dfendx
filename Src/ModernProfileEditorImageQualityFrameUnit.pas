@@ -52,6 +52,7 @@ type
     FIntegerScalingConfOpt: String;
     FColorTemperatureConfOpt: String;
     FCompositeEraConfOpt: String;
+    FCompositeGeardoxConfOpt: String;
     FMonochromeConfOpt: String;
     FMonitorEffectsConfOpt: String;
     FLoadedDeinterlacing: String;
@@ -66,7 +67,6 @@ type
     FLoadedMonitorEffects: String;
     function GetSelectedDosBoxKind: TDOSBoxKind;
     function IsNewStaging: Boolean;
-    procedure SelectQualityCombo(Combo: TComboBox; const GameValue: String);
     procedure ApplyKindEnable;
     procedure ApplyAdjustEnable;
     procedure ShowFrame(Sender: TObject);
@@ -142,7 +142,7 @@ var
 begin
   OnNew := IsNewStaging;
   OnRust := GetSelectedDosBoxKind = dbkRust;
-  AllowComposite := GetSelectedDosBoxKind in [dbkX, dbkRust];
+  AllowComposite := GetSelectedDosBoxKind in [dbkX, dbkRust, dbkGeardox];
   DeinterlacingLabel.Enabled := OnNew;
   DeinterlacingComboBox.Enabled := OnNew;
   DeditheringLabel.Enabled := OnNew;
@@ -183,8 +183,10 @@ begin
   end;
   if not AllowComposite then
     SetComboNoSelect(CompositeComboBox)
+  else if GetSelectedDosBoxKind = dbkGeardox then
+    ReloadComboFromConfOpt(CompositeComboBox, FCompositeGeardoxConfOpt, True, FLoadedVideoComposite)
   else
-    SelectQualityCombo(CompositeComboBox, FLoadedVideoComposite);
+    ReloadComboFromConfOpt(CompositeComboBox, 'default,auto,on,off', True, FLoadedVideoComposite);
   if not OnRust then begin
     SetComboNoSelect(CompositeEraComboBox);
     SetComboNoSelect(MonochromeComboBox);
@@ -236,6 +238,7 @@ begin
   FIntegerScalingConfOpt := InitData.GameDB.ConfOpt.IntegerScalingStaging;
   FColorTemperatureConfOpt := InitData.GameDB.ConfOpt.ColorTemperatureStaging;
   FCompositeEraConfOpt := InitData.GameDB.ConfOpt.CompositeEraRust;
+  FCompositeGeardoxConfOpt := InitData.GameDB.ConfOpt.CompositeGeardox;
   FMonochromeConfOpt := InitData.GameDB.ConfOpt.MonochromeRust;
   FMonitorEffectsConfOpt := InitData.GameDB.ConfOpt.MonitorEffectsRust;
 
@@ -278,14 +281,6 @@ begin
   HelpContext := ID_ProfileEditImageQuality;
 end;
 
-procedure TModernProfileEditorImageQualityFrame.SelectQualityCombo(Combo: TComboBox; const GameValue: String);
-begin
-  if ComboHasValue(Combo, GameValue) then
-    SelectComboValue(Combo, GameValue)
-  else
-    SetComboNoSelect(Combo);
-end;
-
 procedure TModernProfileEditorImageQualityFrame.SetGame(const Game: TGame; const LoadFromTemplate: Boolean);
 var
   I: Integer;
@@ -311,7 +306,10 @@ begin
   ContrastEdit.Value := Min(100, Max(0, Game.ImageContrast));
   SaturationEdit.Value := Min(50, Max(-50, Game.ImageSaturation));
   ReloadComboFromConfOpt(ColorTemperatureComboBox, FColorTemperatureConfOpt, False, FLoadedColorTemperature);
-  SelectQualityCombo(CompositeComboBox, FLoadedVideoComposite);
+  if Game.IsGeardox then
+    ReloadComboFromConfOpt(CompositeComboBox, FCompositeGeardoxConfOpt, False, FLoadedVideoComposite)
+  else
+    ReloadComboFromConfOpt(CompositeComboBox, 'default,auto,on,off', False, FLoadedVideoComposite);
   ReloadComboFromConfOpt(CompositeEraComboBox, FCompositeEraConfOpt, False, FLoadedCompositeEra);
   ReloadComboFromConfOpt(MonochromeComboBox, FMonochromeConfOpt, False, FLoadedMonochrome);
   ReloadComboFromConfOpt(MonitorEffectsComboBox, FMonitorEffectsConfOpt, False, FLoadedMonitorEffects);
@@ -346,7 +344,7 @@ begin
   Game.ImageSaturation := Min(50, Max(-50, SaturationEdit.Value));
   if ColorTemperatureComboBox.ItemIndex >= 0 then
     Game.ImageColorTemperature := Trim(ColorTemperatureComboBox.Text);
-  if (GetSelectedDosBoxKind in [dbkX, dbkRust]) and (CompositeComboBox.ItemIndex >= 0) then
+  if (GetSelectedDosBoxKind in [dbkX, dbkRust, dbkGeardox]) and (CompositeComboBox.ItemIndex >= 0) then
     Game.VideoComposite := Trim(CompositeComboBox.Text);
   if GetSelectedDosBoxKind = dbkRust then begin
     if CompositeEraComboBox.ItemIndex >= 0 then

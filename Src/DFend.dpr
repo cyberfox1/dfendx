@@ -21,6 +21,7 @@ uses
   ProfileMountEditorFormUnit in 'ProfileMountEditorFormUnit.pas' {ProfileMountEditorForm},
   DosBoxConfUnit in 'DosBoxConfUnit.pas',
   RustDosConfUnit in 'RustDosConfUnit.pas',
+  GeardoxConfUnit in 'GeardoxConfUnit.pas',
   DosBoxUnit in 'DosBoxUnit.pas',
   HistoryFormUnit in 'HistoryFormUnit.pas' {HistoryForm},
   TemplateFormUnit in 'TemplateFormUnit.pas' {TemplateForm},

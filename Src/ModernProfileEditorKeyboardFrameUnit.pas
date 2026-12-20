@@ -32,6 +32,7 @@ type
   private
     { Private-Deklarationen }
     FTempGame : TGame;
+    FKeyboardLayoutConfOpt, FKeyboardLayoutGeardoxConfOpt : String;
     Function CheckIsDOSBOXDefaultMapperFile(const MapperFile : String) : Boolean;
     procedure ApplyEnabled;
     procedure ShowFrame(Sender : TObject);
@@ -76,7 +77,9 @@ begin
   NoFlicker(CustomKeyMapperEdit);
 
   KeyboardLayoutLabel.Caption:=LanguageSetup.GameKeyboardLayout;
-  St:=ValueToList(InitData.GameDB.ConfOpt.KeyboardLayout,';,'); try KeyboardLayoutComboBox.Items.AddStrings(St); finally St.Free; end;
+  FKeyboardLayoutConfOpt:=InitData.GameDB.ConfOpt.KeyboardLayout;
+  FKeyboardLayoutGeardoxConfOpt:=InitData.GameDB.ConfOpt.KeyboardLayoutGeardox;
+  St:=ValueToList(FKeyboardLayoutConfOpt,';,'); try KeyboardLayoutComboBox.Items.AddStrings(St); finally St.Free; end;
   CodepageLabel.Caption:=LanguageSetup.GameKeyboardCodepage;
   St:=ValueToList(InitData.GameDB.ConfOpt.Codepage,';,'); try CodepageComboBox.Items.AddStrings(St); finally St.Free; end;
   LocalePeriodGroupBox.Caption:=LanguageSetup.GameLocalePeriod;
@@ -153,6 +156,10 @@ end;
 
 procedure TModernProfileEditorKeyboardFrame.ShowFrame(Sender : TObject);
 begin
+  If FTempGame.IsGeardox then
+    ReloadComboFromConfOpt(KeyboardLayoutComboBox,FKeyboardLayoutGeardoxConfOpt,True,FTempGame.KeyboardLayout)
+  else
+    ReloadComboFromConfOpt(KeyboardLayoutComboBox,FKeyboardLayoutConfOpt,True,FTempGame.KeyboardLayout);
   ApplyEnabled;
 end;
 

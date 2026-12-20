@@ -4064,6 +4064,7 @@ begin
     dbkStaging:  Result := 'DBKIND_STAGING';
     dbkPure:     Result := 'DBKIND_PURE';
     dbkRust:     Result := 'DBKIND_RUST';
+    dbkGeardox:  Result := 'DBKIND_GEARDOX';
   else
     Result := 'DBKIND_UNKNOWN';
   end;

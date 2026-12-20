@@ -252,6 +252,28 @@ Const DefaultValuesResolutionFullscreen='original,320x200,320x240,640x400,640x43
       DefaultValuesToadForceRendererRust='auto,opengl,software';
       DefaultValuesToadForceIdentityRust='geforce4_mx,toadforce';
       DefaultValuesWin32FontsRust='auto,liberation,custom';
+      DefaultValuesCPUTypeGeardox='386sx_20,386dx_33,486sx_33,486dx_33,486dx2_66,486dx4_100,pentium_75,pentium_90,pentium_100,pentium_133,pentium_166,pentium_200';
+      DefaultValueCyclesGeardox='16,20,25,33,40,50,60,66,75,90,100,120,133,166,200';
+      DefaultValuesVideoGeardox='cga,ega,vga,gd5428,gd5428_vlb,gd5446';
+      DefaultValuesMemoryGeardox='1,2,4,8,16,32,64,128';
+      DefaultValuesSBlasterGeardox='none,adlib,sb15,sb20,sbpro,sbpro2,sb16';
+      DefaultValuesIRQGeardox='5,7';
+      DefaultValuesDMAGeardox='1,3';
+      DefaultValuesMPU401Geardox='on,uart,off';
+      DefaultValuesMIDIDeviceGeardox='soundfont,mt32';
+      DefaultValuesMT32ModelGeardox='auto,mt32_old,mt32_new,cm32l';
+      DefaultValuesJoysticksGeardox='none,standard,gamepad,flightstick';
+      DefaultValuesNE2000BaseGeardox='300,320,340,360';
+      DefaultValuesNE2000IRQGeardox='3,4,5,9,10,11,12,15';
+      DefaultValuesKeyboardLayoutGeardox='United States (us),Belgium (be),Brazil (br),Finland (su),France (fr),Germany (gr),Italy (it),Latin America (la),Netherlands (nl),Spain (sp),Sweden (sv),Switzerland - French (sf),Switzerland - German (sg),United Kingdom (uk)';
+      DefaultValuesReportedDOSVersionGeardox='3.30,4.00,5.00,6.00,6.20,6.22,7.00,7.10';
+      DefaultValuesDiskSpeedGeardox='real,fast';
+      DefaultValuesFPUGeardox='none,80387';
+      DefaultValuesMouseDriverModelGeardox='none,ps2,serial';
+      DefaultValuesCDSpeedRust='1x,2x,4x,6x,8x,12x,16x,24x,32x,40x,48x,52x,72x';
+      DefaultValuesCDSpeedGeardox='1x,2x,4x,8x';
+      DefaultValuesCompositeGeardox='auto,rgb,composite';
+      DefaultValuesWin32Indeo3DitherRust='codec,smooth';
 
 implementation
 end.

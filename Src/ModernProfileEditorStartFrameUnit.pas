@@ -39,8 +39,11 @@ type
     procedure AutoexecBootHDImageComboBoxChange(Sender: TObject);
   private
     { Private-Deklarationen }
+    FTempGame : TGame;
+    Procedure ShowFrame(Sender : TObject);
   public
     { Public-Deklarationen }
+    Constructor Create(AOwner : TComponent); override;
     Procedure InitGUI(var InitData : TModernProfileEditorInitData);
     Procedure SetGame(const Game : TGame; const LoadFromTemplate : Boolean);
     Procedure GetGame(const Game : TGame);
@@ -54,6 +57,24 @@ uses VistaToolsUnit, LanguageSetupUnit, CommonHelpers, PrgSetupUnit, HelpConsts,
 {$R *.dfm}
 
 { TModernProfileEditorStartFrame }
+
+constructor TModernProfileEditorStartFrame.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  FTempGame:=TModernProfileEditorForm(AOwner).TempGame;
+end;
+
+procedure TModernProfileEditorStartFrame.ShowFrame(Sender: TObject);
+Var AllowNonGeardox : Boolean;
+begin
+  AllowNonGeardox:=(FTempGame=nil) or (not FTempGame.IsGeardox);
+  AutoexecOverrideMountingCheckBox.Enabled:=AllowNonGeardox;
+  AutoexecSheet2.Enabled:=AllowNonGeardox;
+  FinalizationMemo.Enabled:=AllowNonGeardox;
+  FinalizationClearButton.Enabled:=AllowNonGeardox;
+  FinalizationLoadButton.Enabled:=AllowNonGeardox;
+  FinalizationSaveButton.Enabled:=AllowNonGeardox;
+end;
 
 procedure TModernProfileEditorStartFrame.InitGUI(var InitData : TModernProfileEditorInitData);
 Var S : String;
@@ -107,6 +128,7 @@ begin
   UserIconLoader.DialogImage(DI_Delete,AutoexecBootFloppyImageDelButton);
 
   AutoexecBootFloppyImageTab.ColWidths[0]:=AutoexecBootFloppyImageTab.ClientWidth-25;
+  InitData.OnShowFrame:=ShowFrame;
 
   HelpContext:=ID_ProfileEditStarting;
 end;
@@ -138,6 +160,7 @@ begin
       St2.Free;
     end;
   end;
+  ShowFrame(nil);
 end;
 
 procedure TModernProfileEditorStartFrame.AutoexecBootHDImageComboBoxChange(Sender: TObject);
@@ -238,9 +261,11 @@ Var S : String;
     I : Integer;
 begin
   Game.AutoexecOverridegamestart:=AutoexecOverrideGameStartCheckBox.Checked;
-  Game.AutoexecOverrideMount:=AutoexecOverrideMountingCheckBox.Checked;
+  If AutoexecOverrideMountingCheckBox.Enabled then
+    Game.AutoexecOverrideMount:=AutoexecOverrideMountingCheckBox.Checked;
   Game.Autoexec:=StringListToString(AutoexecMemo.Lines);
-  Game.AutoexecFinalization:=StringListToString(FinalizationMemo.Lines);
+  If FinalizationMemo.Enabled then
+    Game.AutoexecFinalization:=StringListToString(FinalizationMemo.Lines);
   If AutoexecBootNormal.Checked then Game.AutoexecBootImage:='';
   If AutoexecBootHDImage.Checked then begin
     If AutoexecBootHDImageComboBox.ItemIndex=0 then Game.AutoexecBootImage:='2' else Game.AutoexecBootImage:='3';

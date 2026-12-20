@@ -27,6 +27,7 @@ Type TGameDB=class;
     function GetIsPure: Boolean;
     function GetIsDBX: Boolean;
     function GetIsRustDOS: Boolean;
+    function GetIsGeardox: Boolean;
     function GetIsOldStaging: Boolean;
     function GetIsNewStaging: Boolean;
   public
@@ -47,6 +48,7 @@ Type TGameDB=class;
     property IsPure: Boolean read GetIsPure;
     property IsDBX: Boolean read GetIsDBX;
     property IsRustDOS: Boolean read GetIsRustDOS;
+    property IsGeardox: Boolean read GetIsGeardox;
     property IsOldStaging: Boolean read GetIsOldStaging;
     property IsNewStaging: Boolean read GetIsNewStaging;
 end;
@@ -155,6 +157,8 @@ begin
       List := GameDB.ConfOpt.MIDIDevicePure;
     dbkRust:
       List := GameDB.ConfOpt.MIDIDeviceRust;
+    dbkGeardox:
+      List := GameDB.ConfOpt.MIDIDeviceGeardox;
   else
     List := GameDB.ConfOpt.MIDIDevice;
   end;
@@ -212,6 +216,11 @@ end;
 function TGame.GetIsRustDOS: Boolean;
 begin
   Result := DosBoxKind = dbkRust;
+end;
+
+function TGame.GetIsGeardox: Boolean;
+begin
+  Result := DosBoxKind = dbkGeardox;
 end;
 
 function TGame.GetIsOldStaging: Boolean;

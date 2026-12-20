@@ -389,11 +389,27 @@ end;
 function BuildEmulatorCommandLine(const Kind: TDOSBoxKind; const DOSBoxVersion, ConfFile: String; const ShowConsole: Integer; const HideDosBoxConsole, WebserverEnabled: Boolean; const InstallParams, ExtraParams: String): String;
 var
   Add, TrimInstall, TrimExtra: String;
-  WantConsole, HasDebugServer: Boolean;
+  WantConsole, HasDebugServer, HasMcpFlag: Boolean;
 begin
   TrimInstall := Trim(InstallParams);
   TrimExtra := Trim(ExtraParams);
   Add := '';
+  if Kind = dbkGeardox then begin
+    if WebserverEnabled then begin
+      HasMcpFlag := (Pos(' --MCP-HTTP ', ' ' + ExtUpperCase(TrimInstall) + ' ') > 0) or
+        (Pos(' --MCP-HTTP ', ' ' + ExtUpperCase(TrimExtra) + ' ') > 0) or
+        (Pos(' --MCP-STDIO ', ' ' + ExtUpperCase(TrimInstall) + ' ') > 0) or
+        (Pos(' --MCP-STDIO ', ' ' + ExtUpperCase(TrimExtra) + ' ') > 0);
+      if not HasMcpFlag then
+        Add := Add + ' --mcp-http';
+    end;
+    if TrimInstall <> '' then
+      Add := Add + ' ' + TrimInstall;
+    if ExtraParams <> '' then
+      Add := Add + ' ' + ExtraParams;
+    Result := '"' + ConfFile + '"' + Add;
+    Exit;
+  end;
   if Kind = dbkRust then begin
     if WebserverEnabled then begin
       HasDebugServer := (Pos('--DEBUG-SERVER', ExtUpperCase(TrimInstall)) > 0) or

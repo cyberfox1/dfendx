@@ -4153,6 +4153,8 @@ Function TDFendReloadedMainForm.GetPrimaryDOSBoxExeFile : String;
 begin
   If PrgSetup.DOSBoxSettings[0].DosBoxKind=dbkRust then
     result:=IncludeTrailingPathDelimiter(PrgSetup.DOSBoxSettings[0].DosBoxDir)+RustDosFileName
+  else If PrgSetup.DOSBoxSettings[0].DosBoxKind=dbkGeardox then
+    result:=IncludeTrailingPathDelimiter(PrgSetup.DOSBoxSettings[0].DosBoxDir)+GeardoxFileName
   else
     result:=IncludeTrailingPathDelimiter(PrgSetup.DOSBoxSettings[0].DosBoxDir)+DosBoxFileName;
 end;
@@ -4168,7 +4170,7 @@ begin
     exit;
   end;
 
-  If PrgSetup.DOSBoxSettings[0].DosBoxKind=dbkRust then begin
+  If PrgSetup.DOSBoxSettings[0].DosBoxKind in [dbkRust,dbkGeardox] then begin
     ShellExecute(Handle,'open',PChar(DOSBoxFile),nil,PChar(ExtractFilePath(DOSBoxFile)),SW_SHOW);
     exit;
   end;
@@ -4197,6 +4199,13 @@ Var D : Double;
     VerString,S : String;
     I : Integer;
 begin
+  If PrgSetup.DOSBoxSettings[0].DosBoxKind=dbkGeardox then begin
+    S:=IncludeTrailingPathDelimiter(PrgSetup.DOSBoxSettings[0].DosBoxDir)+GeardoxConfFileName;
+    If FileExists(S)
+      then OpenFileInEditor(S)
+      else MessageDlg(Format(LanguageSetup.MessageCouldNotFindFile,[S]),mtError,[mbOK],0);
+    exit;
+  end;
   If PrgSetup.DOSBoxSettings[0].DosBoxKind=dbkRust then begin
     S:=IncludeTrailingPathDelimiter(PrgSetup.DOSBoxSettings[0].DosBoxDir)+RustDosConfFileName;
     If FileExists(S)

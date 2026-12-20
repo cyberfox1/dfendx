@@ -28,8 +28,8 @@ type
   private
     { Private-Deklarationen }
     FTempGame : TGame;
-    FNE2000BaseConfOpt, FNE2000BaseRustConfOpt : String;
-    FNE2000IRQConfOpt, FNE2000IRQRustConfOpt : String;
+    FNE2000BaseConfOpt, FNE2000BaseRustConfOpt, FNE2000BaseGeardoxConfOpt : String;
+    FNE2000IRQConfOpt, FNE2000IRQRustConfOpt, FNE2000IRQGeardoxConfOpt : String;
     FLoadedNE2000Base, FLoadedNE2000IRQ : String;
     procedure ApplyKindControls;
     procedure ShowFrame(Sender : TObject);
@@ -92,8 +92,10 @@ begin
 
   FNE2000BaseConfOpt:=InitData.GameDB.ConfOpt.NE2000EmulationBaseAddress;
   FNE2000BaseRustConfOpt:=InitData.GameDB.ConfOpt.NE2000BaseRust;
+  FNE2000BaseGeardoxConfOpt:=InitData.GameDB.ConfOpt.NE2000BaseGeardox;
   FNE2000IRQConfOpt:=InitData.GameDB.ConfOpt.NE2000EmulationInterrupt;
   FNE2000IRQRustConfOpt:=InitData.GameDB.ConfOpt.NE2000IRQRust;
+  FNE2000IRQGeardoxConfOpt:=InitData.GameDB.ConfOpt.NE2000IRQGeardox;
 
   RebuildComboFromConfOpt(NE2000BaseAddressComboBox,FNE2000BaseConfOpt,'');
   RebuildComboFromConfOpt(NE2000InterruptComboBox,FNE2000IRQConfOpt,'');
@@ -109,12 +111,16 @@ begin
   AllowRealNIC:=PrgSetup.AllowNe2000 and (not FTempGame.IsRustDOS);
   NE2000RealNICEdit.Enabled:=AllowRealNIC;
   ListNICButton.Enabled:=PrgSetup.AllowNe2000 and (FTempGame.DosBoxKind in [dbkStandard,dbkX]);
+  ActivateCheckBox.Enabled:=not FTempGame.IsGeardox;
   ActivateCheckBoxClick(Self);
 end;
 
 procedure TModernProfileEditorNetworkFrame.ShowFrame(Sender : TObject);
 begin
-  If FTempGame.IsRustDOS then begin
+  If FTempGame.IsGeardox then begin
+    ReloadComboFromConfOpt(NE2000BaseAddressComboBox,FNE2000BaseGeardoxConfOpt,True,FLoadedNE2000Base);
+    ReloadComboFromConfOpt(NE2000InterruptComboBox,FNE2000IRQGeardoxConfOpt,True,FLoadedNE2000IRQ);
+  end else If FTempGame.IsRustDOS then begin
     ReloadComboFromConfOpt(NE2000BaseAddressComboBox,FNE2000BaseRustConfOpt,True,FLoadedNE2000Base);
     ReloadComboFromConfOpt(NE2000InterruptComboBox,FNE2000IRQRustConfOpt,True,FLoadedNE2000IRQ);
   end else begin
@@ -154,7 +160,7 @@ end;
 procedure TModernProfileEditorNetworkFrame.ActivateCheckBoxClick(Sender: TObject);
 Var AllowIPXNet : Boolean;
 begin
-  AllowIPXNet:=ActivateCheckBox.Checked and (not FTempGame.IsRustDOS);
+  AllowIPXNet:=ActivateCheckBox.Checked and ActivateCheckBox.Enabled and (not FTempGame.IsRustDOS);
   ConnectionsRadioGroup.Enabled:=AllowIPXNet;
   ServerAddressEdit.Enabled:=AllowIPXNet and (ConnectionsRadioGroup.ItemIndex=1);
   PortLabel.Enabled:=AllowIPXNet;

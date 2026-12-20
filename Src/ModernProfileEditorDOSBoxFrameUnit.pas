@@ -450,7 +450,7 @@ end;
 procedure TModernProfileEditorDOSBoxFrame.ApplyKindControls(const Kind: TDOSBoxKind);
 Var AllowDOSBoxOnly: Boolean;
 begin
-  AllowDOSBoxOnly:=Kind<>dbkRust;
+  AllowDOSBoxOnly:=not (Kind in [dbkRust,dbkGeardox]);
   DOSBoxForegroundPriorityLabel.Enabled:=AllowDOSBoxOnly;
   DOSBoxForegroundPriorityComboBox.Enabled:=AllowDOSBoxOnly;
   DOSBoxBackgroundPriorityLabel.Enabled:=AllowDOSBoxOnly;

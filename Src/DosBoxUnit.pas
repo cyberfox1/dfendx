@@ -29,7 +29,7 @@ uses Winapi.Windows, SysUtils, ShellAPI, Forms, Dialogs, ShlObj, Math, System.IO
      SelectCDDriveToMountFormUnit, SelectCDDriveToMountByDataFormUnit, System.UITypes,
      FileNameConvertor, DOSBoxTempUnit, WindowsFileWarningFormUnit, MIDITools,
      HistoryUnit, DOSBoxUnitHelpers, DosBoxHelpers, BassMedia, ExoDOSHelpers,
-     DOSBoxShadersHelpers, LoggingUnit, DosBoxConfUnit, RustDosConfUnit;
+     DOSBoxShadersHelpers, LoggingUnit, DosBoxConfUnit, RustDosConfUnit, GeardoxConfUnit;
 
 Procedure AppendCustomSettingsToConf(const Dest: TStrings; const Custom: String); forward;
 Procedure AppendPureCustomSettingsToCfg(const Cfg: TStrings; const Custom: String); forward;
@@ -1291,6 +1291,13 @@ begin
   SpeedTestInfo('Build [sdl] section of DOSBox conf file');
   result:=TStringList.Create;
 
+  If Game.IsGeardox then begin
+    GenerateGeardoxConf(Game,result,DOSBoxNr,BuildForArchivePackage);
+    MergeGeardoxCustomSettings(result,PrgSetup.DOSBoxSettings[DOSBoxNr].CustomSettings);
+    MergeGeardoxCustomSettings(result,Game.CustomSettings);
+    exit;
+  end;
+
   If Game.IsRustDOS then begin
     GenerateRustDosConf(Game,result,DOSBoxNr,BuildForArchivePackage);
     if not BuildAutoexec(Game,RunSetup,result,WarnIfNotReachable,RunExtraFile,True,True,BuildForArchivePackage) then begin result.Free; result:=nil; exit; end;
@@ -1541,6 +1548,8 @@ begin
     Kind:=dbkStandard;
   If Kind=dbkRust then
     ExeName:=RustDosFileName
+  else If Kind=dbkGeardox then
+    ExeName:=GeardoxFileName
   else
     ExeName:=DosBoxFileName;
 
@@ -1555,7 +1564,7 @@ begin
       PrgFile:='';
   end else If ExtUpperCase(ExtractFileExt(PrgFile))<>'.EXE' then
     PrgFile:=IncludeTrailingPathDelimiter(MakeAbsPath(PrgFile,PrgSetup.BaseDir))+ExeName;
-  If (Kind<>dbkRust) and (not FileExists(PrgFile)) then FindAlternativeDOSBoxFile(PrgFile);
+  If (not (Kind in [dbkRust,dbkGeardox])) and (not FileExists(PrgFile)) then FindAlternativeDOSBoxFile(PrgFile);
   if not FileExists(PrgFile) then begin
     LogInfo('DOSBox exe not found: '+PrgFile);
     Application.Restore;
@@ -1577,7 +1586,7 @@ begin
 
   if asAdmin then begin
     Env:='';
-    If Kind<>dbkRust then begin
+    If not (Kind in [dbkRust,dbkGeardox]) then begin
       S:=Trim(ExtUpperCase(PrgSetup.DOSBoxSettings[DOSBoxNr].SDLVideodriver));
       If S='WINDIB' then Env:='windib';
       { DirectX env only for standard DOSBox on XP or earlier (Win32 major < 6). }
@@ -1601,7 +1610,7 @@ begin
   end;
 
   Env:='';
-  If Kind<>dbkRust then begin
+  If not (Kind in [dbkRust,dbkGeardox]) then begin
     S:=Trim(ExtUpperCase(PrgSetup.DOSBoxSettings[DOSBoxNr].SDLVideodriver));
     If S='WINDIB' then Env:='windib';
     { DirectX env only for standard DOSBox on XP or earlier (Win32 major < 6). }
@@ -1640,7 +1649,7 @@ begin
   { Post-launch Win32 center: standard DOSBox only. Staging/X use conf
     window_position / windowposition instead. }
   If PrgSetup.DOSBoxSettings[DOSBoxNr].CenterDOSBoxWindow and (not FullScreen) and
-     not (Kind in [dbkX,dbkStaging,dbkRust]) then begin
+     not (Kind in [dbkX,dbkStaging,dbkRust,dbkGeardox]) then begin
     SpeedTestInfo('Center DOSBox window');
     Sleep(1000); Waited:=True;
     CenterWindowFromProcessID(ProcessId);
@@ -1992,6 +2001,16 @@ begin
     ScheduleDeletePureWorkDir(result,WorkDir);
 end;
 
+Procedure WriteGeardoxConfFile(const ConfLines : TStrings; out TempWorkDir, ConfPath : String);
+begin
+  TempWorkDir:=IncludeTrailingPathDelimiter(TPath.GetTempPath)+
+    'DFendX-Geardox-'+IntToStr(GetTickCount64)+PathDelim;
+  ForceDirectories(TempWorkDir);
+  ConfPath:=TempWorkDir+GeardoxConfFileName;
+  ConfLines.WriteBOM:=False;
+  ConfLines.SaveToFile(ConfPath,TEncoding.UTF8);
+end;
+
 Procedure WriteRustDosConfFile(const Game : TGame; const ConfLines : TStrings; out TempWorkDir, ConfPath : String);
 Var DataDir, StateDir : String;
 begin
@@ -2013,7 +2032,7 @@ end;
 
 Function RunGameInt(const Game : TGame; const RunSetup : Boolean; const DosBoxCommandLine : String; const DeleteOnExit : TStringList; const RunExtraFile : Integer = -1) : THandle;
 Var St,St2 : TStringList;
-    T, ConfPath, PureWorkDir, RustTempWorkDir, ExtraCmd, XSaveArg : String;
+    T, ConfPath, PureWorkDir, RustTempWorkDir, ExtraCmd, XSaveArg, DataDir, StateDir : String;
     ZipRecNr : Integer;
     Error : Boolean;
     DOSBoxNr : Integer;
@@ -2061,6 +2080,8 @@ begin
         SpeedTestInfo('Storing conf file');
         if Game.DosBoxKind=dbkPure then
           WritePureWorkDirFiles(Game,St,PureWorkDir,ConfPath)
+        else if Game.IsGeardox then
+          WriteGeardoxConfFile(St,RustTempWorkDir,ConfPath)
         else if Game.IsRustDOS then
           WriteRustDosConfFile(Game,St,RustTempWorkDir,ConfPath)
         else begin
@@ -2102,6 +2123,34 @@ begin
         if ZipRecNr<0 then RunAsAdmin:=True else MessageDlg(LanguageSetup.ProfileMountingZipAdminError,mtError,[mbOK],0);
       end;
 
+      if RunAsAdmin and Game.IsGeardox and (RustTempWorkDir<>'') then begin
+        DataDir:=Game.ResolveDataDir;
+        if DataDir<>'' then begin
+          StateDir:=IncludeTrailingPathDelimiter(DataDir)+'.geardox'+PathDelim;
+          if ForceDirectories(StateDir) then begin
+            ConfPath:=StateDir+GeardoxConfFileName;
+            try
+              St.WriteBOM:=False;
+              St.SaveToFile(ConfPath,TEncoding.UTF8);
+              try
+                if TDirectory.Exists(RustTempWorkDir) then
+                  TDirectory.Delete(RustTempWorkDir,True);
+              except
+              end;
+              RustTempWorkDir:='';
+            except
+              ConfPath:=RustTempWorkDir+GeardoxConfFileName;
+            end;
+          end;
+        end;
+      end;
+
+      if Game.IsGeardox then begin
+        if RunSetup then ExtraCmd:=Trim('--target setup '+ExtraCmd);
+        if Game.StartFullscreen then ExtraCmd:=Trim('--fullscreen '+ExtraCmd)
+        else ExtraCmd:=Trim('--windowed '+ExtraCmd);
+      end;
+
       if Game.DosBoxKind=dbkPure then
         result:=InvokeDOSBoxPure(T,ConfPath,PureWorkDir,Game.StartFullscreen,ExtraCmd)
       else begin
@@ -2111,8 +2160,12 @@ begin
           ExtraCmd:=ExtraCmd+XSaveArg;
         end;
         result:=RunDosBox(T,DOSBoxNr,ConfPath,Game.StartFullscreen,Game.ShowConsoleWindow,RunAsAdmin,ExtraCmd);
-        if (result<>INVALID_HANDLE_VALUE) and (RustTempWorkDir<>'') then
-          ScheduleDeletePureWorkDir(result,RustTempWorkDir);
+        if RustTempWorkDir<>'' then begin
+          if result<>INVALID_HANDLE_VALUE then
+            ScheduleDeletePureWorkDir(result,RustTempWorkDir)
+          else if not RunAsAdmin then
+            TDirectory.Delete(RustTempWorkDir,True);
+        end;
       end;
       { asAdmin uses ShellExecute and intentionally returns INVALID_HANDLE_VALUE }
       DOSBoxStartedOk:=(result<>INVALID_HANDLE_VALUE) or RunAsAdmin;

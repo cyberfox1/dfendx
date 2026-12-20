@@ -210,6 +210,28 @@ Type TConfOptH=class(TBasePrgSetup)
     property ToadForceRendererRust : String index 196 read GetString write SetString;
     property ToadForceIdentityRust : String index 197 read GetString write SetString;
     property WindowViewportStaging : String index 198 read GetString write SetString;
+    property CPUTypeGeardox : String index 199 read GetString write SetString;
+    property CyclesGeardox : String index 200 read GetString write SetString;
+    property VideoGeardox : String index 201 read GetString write SetString;
+    property MemoryGeardox : String index 202 read GetString write SetString;
+    property SblasterGeardox : String index 203 read GetString write SetString;
+    property IRQGeardox : String index 204 read GetString write SetString;
+    property DMAGeardox : String index 205 read GetString write SetString;
+    property MPU401Geardox : String index 206 read GetString write SetString;
+    property MIDIDeviceGeardox : String index 207 read GetString write SetString;
+    property MT32ModelGeardox : String index 208 read GetString write SetString;
+    property JoysticksGeardox : String index 209 read GetString write SetString;
+    property NE2000BaseGeardox : String index 210 read GetString write SetString;
+    property NE2000IRQGeardox : String index 211 read GetString write SetString;
+    property KeyboardLayoutGeardox : String index 212 read GetString write SetString;
+    property ReportedDOSVersionGeardox : String index 213 read GetString write SetString;
+    property DiskSpeedGeardox : String index 214 read GetString write SetString;
+    property FPUGeardox : String index 215 read GetString write SetString;
+    property MouseDriverModelGeardox : String index 216 read GetString write SetString;
+    property CDSpeedRust : String index 217 read GetString write SetString;
+    property CDSpeedGeardox : String index 218 read GetString write SetString;
+    property CompositeGeardox : String index 219 read GetString write SetString;
+    property Win32Indeo3DitherRust : String index 220 read GetString write SetString;
 end;
 
 const NR_Name=1;
@@ -628,6 +650,7 @@ const NR_Name=1;
       NR_PrinterDevice=563;
       NR_PrinterFontPath=564;
       NR_CDSpeed=565;
+      NR_Win32Indeo3Dither=566;
 
 
 const ScummVMSettings : Array[0..45] of Integer =(
@@ -1105,6 +1128,7 @@ Type TGameDBH=class;
     property WindowViewportRelativeHeight : String index NR_WindowViewportRelativeHeight read GetString write SetString;
     property PrinterDevice : String index NR_PrinterDevice read GetString write SetString;
     property PrinterFontPath : String index NR_PrinterFontPath read GetString write SetString;
+    property Win32Indeo3Dither : String index NR_Win32Indeo3Dither read GetString write SetString;
 end;
 
      TGameDBH=class
@@ -1397,6 +1421,28 @@ begin
   AddStringRec(196,'ToadForceRendererRust','value',DefaultValuesToadForceRendererRust);
   AddStringRec(197,'ToadForceIdentityRust','value',DefaultValuesToadForceIdentityRust);
   AddStringRec(198,'WindowViewportStaging','value',DefaultValuesWindowViewportStaging);
+  AddStringRec(199,'CPUTypeGeardox','value',DefaultValuesCPUTypeGeardox);
+  AddStringRec(200,'cyclesGeardox','value',DefaultValueCyclesGeardox);
+  AddStringRec(201,'videoGeardox','value',DefaultValuesVideoGeardox);
+  AddStringRec(202,'memoryGeardox','value',DefaultValuesMemoryGeardox);
+  AddStringRec(203,'sblasterGeardox','value',DefaultValuesSBlasterGeardox);
+  AddStringRec(204,'IRQGeardox','value',DefaultValuesIRQGeardox);
+  AddStringRec(205,'DMAGeardox','value',DefaultValuesDMAGeardox);
+  AddStringRec(206,'MPU401Geardox','value',DefaultValuesMPU401Geardox);
+  AddStringRec(207,'MIDIDeviceGeardox','value',DefaultValuesMIDIDeviceGeardox);
+  AddStringRec(208,'MT32ModelGeardox','value',DefaultValuesMT32ModelGeardox);
+  AddStringRec(209,'joysticksGeardox','value',DefaultValuesJoysticksGeardox);
+  AddStringRec(210,'NE2000BaseGeardox','value',DefaultValuesNE2000BaseGeardox);
+  AddStringRec(211,'NE2000IRQGeardox','value',DefaultValuesNE2000IRQGeardox);
+  AddStringRec(212,'keyboardlayoutGeardox','value',DefaultValuesKeyboardLayoutGeardox);
+  AddStringRec(213,'ReportedDOSVersionGeardox','value',DefaultValuesReportedDOSVersionGeardox);
+  AddStringRec(214,'DiskSpeedGeardox','value',DefaultValuesDiskSpeedGeardox);
+  AddStringRec(215,'FPUGeardox','value',DefaultValuesFPUGeardox);
+  AddStringRec(216,'MouseDriverModelGeardox','value',DefaultValuesMouseDriverModelGeardox);
+  AddStringRec(217,'CDSpeedRust','value',DefaultValuesCDSpeedRust);
+  AddStringRec(218,'CDSpeedGeardox','value',DefaultValuesCDSpeedGeardox);
+  AddStringRec(219,'CompositeGeardox','value',DefaultValuesCompositeGeardox);
+  AddStringRec(220,'Win32Indeo3DitherRust','value',DefaultValuesWin32Indeo3DitherRust);
 
   CacheAllStrings;
 end;
@@ -1872,6 +1918,7 @@ begin
   AddStringRec(NR_WindowViewportRelativeHeight,'render','windowviewportrelativeheight','');
   AddStringRec(NR_PrinterDevice,'printer','device','');
   AddStringRec(NR_PrinterFontPath,'printer','fontpath','');
+  AddStringRec(NR_Win32Indeo3Dither,'emulator','win32_indeo3_dither','');
 
   FastAddRecDone;
 end;

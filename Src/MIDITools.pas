@@ -4,6 +4,7 @@ interface
 uses Classes;
 
 Function GetMIDIDevices : TStringList;
+Function ExtractDeviceNameFromListEntry(const Display : String) : String;
 Function MakeDOSBoxMIDIString(const ProfileString : String) : String;
 Procedure ProcessMIDIInfoLine(const Line : String; const List : TStringList);
 

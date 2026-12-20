@@ -719,6 +719,8 @@ const NR_Author=1;
       NR_ProfileEditorVideoReelMagicMode=40971;
       NR_ProfileEditorVideoReelMagicKey=40972;
       NR_ProfileEditorVideoReelMagicFCode=40973;
+      NR_ProfileEditorVideoVFW=41247;
+      NR_ProfileEditorVideoIndeo3Dither=41248;
       NR_ProfileEditorMountingHardDiskSpeed=41204;
       NR_ProfileEditorMountingFloppyDiskSpeed=41205;
       NR_ProfileEditorMountingHardDiskNoise=41206;
@@ -3166,6 +3168,8 @@ Type TLanguageSetup=class(TBasePrgSetup)
     property ProfileEditorVideoReelMagicMode : String index NR_ProfileEditorVideoReelMagicMode read GetString write SetString;
     property ProfileEditorVideoReelMagicKey : String index NR_ProfileEditorVideoReelMagicKey read GetString write SetString;
     property ProfileEditorVideoReelMagicFCode : String index NR_ProfileEditorVideoReelMagicFCode read GetString write SetString;
+    property ProfileEditorVideoVFW : String index NR_ProfileEditorVideoVFW read GetString write SetString;
+    property ProfileEditorVideoIndeo3Dither : String index NR_ProfileEditorVideoIndeo3Dither read GetString write SetString;
     property ProfileEditorKeyboardSheet : String index NR_ProfileEditorKeyboardSheet read GetString write SetString;
     property ProfileEditorMouseSheet : String index NR_ProfileEditorMouseSheet read GetString write SetString;
     property ProfileEditorSerialPortsSheet : String index NR_ProfileEditorSerialPortsSheet read GetString write SetString;
@@ -5679,6 +5683,8 @@ begin
   AddStringRec(NR_ProfileEditorVideoReelMagicMode,'ProfileEditorForm','Video.ReelMagic.Mode','Mode');
   AddStringRec(NR_ProfileEditorVideoReelMagicKey,'ProfileEditorForm','Video.ReelMagic.Key','Key');
   AddStringRec(NR_ProfileEditorVideoReelMagicFCode,'ProfileEditorForm','Video.ReelMagic.FCode','Frame rate');
+  AddStringRec(NR_ProfileEditorVideoVFW,'ProfileEditorForm','Video.VFW','Video for Windows');
+  AddStringRec(NR_ProfileEditorVideoIndeo3Dither,'ProfileEditorForm','Video.Indeo3Dither','Indeo 3 dither');
   AddStringRec(NR_ProfileEditorKeyboardSheet,'ProfileEditorForm','KeyboardSheet','Keyboard');
   AddStringRec(NR_ProfileEditorMouseSheet,'ProfileEditorForm','MouseSheet','Mouse');
   AddStringRec(NR_ProfileEditorSerialPortsSheet,'ProfileEditorForm','SerialPortsSheet','Serial ports');
