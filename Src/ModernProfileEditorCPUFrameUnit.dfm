@@ -2,14 +2,14 @@ object ModernProfileEditorCPUFrame: TModernProfileEditorCPUFrame
   Left = 0
   Top = 0
   Width = 601
-  Height = 559
+  Height = 615
   TabOrder = 0
   DesignSize = (
     601
-    559)
+    615)
   object CyclesInfoLabel: TLabel
     Left = 32
-    Top = 439
+    Top = 495
     Width = 513
     Height = 97
     Anchors = [akLeft, akTop, akRight]
@@ -28,7 +28,7 @@ object ModernProfileEditorCPUFrame: TModernProfileEditorCPUFrame
     Left = 312
     Top = 72
     Width = 233
-    Height = 217
+    Height = 259
     Anchors = [akLeft, akTop, akRight]
     AutoSize = False
     Caption = 'InfoLabel'
@@ -46,121 +46,137 @@ object ModernProfileEditorCPUFrame: TModernProfileEditorCPUFrame
     Left = 24
     Top = 176
     Width = 273
-    Height = 247
+    Height = 303
     Caption = 'CPUCyclesGroupBox'
     TabOrder = 2
+    object CyclesModeLabel: TLabel
+      Left = 16
+      Top = 27
+      Width = 93
+      Height = 15
+      Caption = 'CyclesModeLabel'
+    end
     object CyclesUpLabel: TLabel
       Left = 16
-      Top = 121
+      Top = 177
       Width = 77
       Height = 15
       Caption = 'CyclesUpLabel'
     end
     object CyclesDownLabel: TLabel
       Left = 16
-      Top = 180
+      Top = 236
       Width = 93
       Height = 15
       Caption = 'CyclesDownLabel'
     end
+    object CyclesModeComboBox: TComboBox
+      Left = 112
+      Top = 24
+      Width = 145
+      Height = 23
+      Style = csDropDownList
+      TabOrder = 0
+      OnChange = CyclesModeComboBoxChange
+    end
     object CyclesAutoRadioButton: TRadioButton
       Left = 16
-      Top = 32
+      Top = 64
       Width = 77
       Height = 17
       Caption = 'Auto'
-      TabOrder = 0
+      TabOrder = 1
       OnClick = CPUCyclesChange
     end
     object CyclesMaxRadioButton: TRadioButton
       Left = 16
-      Top = 56
+      Top = 100
       Width = 77
       Height = 17
       Caption = 'Max'
-      TabOrder = 1
+      TabOrder = 2
       OnClick = CPUCyclesChange
     end
     object CyclesValueRadioButton: TRadioButton
       Left = 16
-      Top = 80
+      Top = 136
       Width = 77
       Height = 17
       Caption = 'Value'
-      TabOrder = 3
+      TabOrder = 4
       OnClick = CPUCyclesChange
     end
     object CyclesComboBox: TComboBox
       Left = 112
-      Top = 76
+      Top = 132
       Width = 104
       Height = 23
-      TabOrder = 4
+      TabOrder = 5
     end
     object CyclesMaxLimitCheckBox: TCheckBox
       Left = 112
-      Top = 57
+      Top = 101
       Width = 97
       Height = 17
       Caption = 'Limit value'
-      TabOrder = 2
+      TabOrder = 3
       OnClick = CPUCyclesChange
     end
     object CyclesDownEdit: TSpinEdit
       Left = 16
-      Top = 201
+      Top = 257
       Width = 69
       Height = 24
       MaxValue = 50000
       MinValue = 1
-      TabOrder = 7
+      TabOrder = 8
       Value = 20
     end
     object CyclesUpComboBox: TComboBox
       Left = 112
-      Top = 143
+      Top = 199
       Width = 145
       Height = 23
       Style = csDropDownList
-      TabOrder = 6
+      TabOrder = 7
       OnChange = CyclesUpComboBoxChange
     end
     object CyclesUpEdit: TSpinEdit
       Left = 16
-      Top = 142
+      Top = 198
       Width = 69
       Height = 24
       MaxValue = 50000
       MinValue = 1
-      TabOrder = 5
+      TabOrder = 6
       Value = 500
     end
     object CyclesDownComboBox: TComboBox
       Left = 112
-      Top = 201
+      Top = 257
       Width = 145
       Height = 23
       Style = csDropDownList
-      TabOrder = 8
+      TabOrder = 9
       OnChange = CyclesDownComboBoxChange
     end
     object SpinEditTargetFPS: TSpinEdit
       Left = 112
-      Top = 27
+      Top = 59
       Width = 57
       Height = 24
       MaxValue = 120
       MinValue = 10
-      TabOrder = 9
+      TabOrder = 10
       Value = 120
     end
     object CheckBoxTargetFPS: TCheckBox
       Left = 175
-      Top = 30
+      Top = 62
       Width = 95
       Height = 17
       Caption = 'Target FPS'
-      TabOrder = 10
+      TabOrder = 11
       OnClick = CPUCyclesChange
     end
   end
@@ -174,7 +190,7 @@ object ModernProfileEditorCPUFrame: TModernProfileEditorCPUFrame
   end
   object GroupBox1: TGroupBox
     Left = 303
-    Top = 295
+    Top = 351
     Width = 242
     Height = 128
     Caption = 'CPU Features'

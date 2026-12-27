@@ -127,7 +127,8 @@ Procedure RebuildComboFromConfOpt(Combo: TComboBox; const ConfOptList: String; c
 Procedure SetComboNoSelect(Combo: TComboBox);
 Procedure ApplyComboFromConfOpt(Combo: TComboBox; const ConfOptList: String; const PreferredValue: String = '');
 Procedure ReloadComboFromConfOpt(Combo: TComboBox; const ConfOptList: String;
-  const KeepState: Boolean; const GameValue: String = '');
+  const KeepState: Boolean; const GameValue: String = '';
+  const CheckValid: Boolean = True);
 Procedure SelectComboValue(Combo: TComboBox; const Value: String);
 Function ComboHasValue(Combo: TComboBox; const Value: String): Boolean;
 
@@ -1098,6 +1099,7 @@ begin
   OldChange := Combo.OnChange;
   Combo.OnChange := nil;
   Combo.ItemIndex := -1;
+  if Combo.Style <> csDropDownList then Combo.Text := '';
   Combo.OnChange := OldChange;
 end;
 
@@ -1111,23 +1113,44 @@ begin
 end;
 
 Procedure ReloadComboFromConfOpt(Combo: TComboBox; const ConfOptList: String;
-  const KeepState: Boolean; const GameValue: String);
-Var Saved: String;
+  const KeepState: Boolean; const GameValue: String;
+  const CheckValid: Boolean);
+Var Saved, Want: String;
+    OldChange: TNotifyEvent;
 begin
   if Combo = nil then Exit;
-  if KeepState and (Combo.ItemIndex >= 0) then
-    Saved := Combo.Items[Combo.ItemIndex]
-  else
+  if KeepState then begin
+    if Combo.ItemIndex >= 0 then
+      Saved := Combo.Items[Combo.ItemIndex]
+    else if not CheckValid then
+      Saved := Trim(Combo.Text)
+    else
+      Saved := '';
+  end else
     Saved := '';
 
   SetComboNoSelect(Combo);
   RebuildComboFromConfOpt(Combo, ConfOptList, '');
   SetComboNoSelect(Combo);
 
-  if (Saved <> '') and ComboHasValue(Combo, Saved) then
-    SelectComboValue(Combo, Saved);
-  if (Combo.ItemIndex < 0) and (Trim(GameValue) <> '') and ComboHasValue(Combo, GameValue) then
-    SelectComboValue(Combo, GameValue);
+  if CheckValid then begin
+    if (Saved <> '') and ComboHasValue(Combo, Saved) then
+      SelectComboValue(Combo, Saved);
+    if (Combo.ItemIndex < 0) and (Trim(GameValue) <> '') and ComboHasValue(Combo, GameValue) then
+      SelectComboValue(Combo, GameValue);
+  end else begin
+    if Saved <> '' then Want := Saved else Want := Trim(GameValue);
+    if Want <> '' then begin
+      if ComboHasValue(Combo, Want) then
+        SelectComboValue(Combo, Want)
+      else begin
+        OldChange := Combo.OnChange;
+        Combo.OnChange := nil;
+        Combo.Text := Want;
+        Combo.OnChange := OldChange;
+      end;
+    end;
+  end;
 end;
 
 Function ComboHasValue(Combo: TComboBox; const Value: String): Boolean;

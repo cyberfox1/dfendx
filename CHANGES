@@ -1,5 +1,18 @@
 DFendX Changelog
 
+Version 2.7.4 (12/27/2026)
+==========================
+- Geardox: save state directory
+- Geardox: shader discovery
+- Geardox: window scale options
+- Geardox: mouse sensitivity
+- Rust: upscaling options
+- Rust: conf key renames
+- Rust: rewind interval option
+- Staging: cpu cycles for real/protected modes
+- Japanese language translation (Scordem)
+
+
 Version 2.7.3 (12/20/2026)
 ==========================
 - (Preview) Geardox emulator support

@@ -54,7 +54,7 @@ object ModernProfileEditorMiscSettingsFrame: TModernProfileEditorMiscSettingsFra
     Left = 12
     Top = 162
     Width = 597
-    Height = 64
+    Height = 96
     Anchors = [akLeft, akTop, akRight]
     Caption = 'Rewind'
     TabOrder = 1
@@ -83,6 +83,23 @@ object ModernProfileEditorMiscSettingsFrame: TModernProfileEditorMiscSettingsFra
       MinValue = 16
       TabOrder = 1
       Value = 16
+    end
+    object RewindIntervalLabel: TLabel
+      Left = 176
+      Top = 58
+      Width = 110
+      Height = 15
+      Caption = 'Rewind interval (s):'
+    end
+    object RewindIntervalEdit: TSpinEdit
+      Left = 296
+      Top = 54
+      Width = 80
+      Height = 24
+      MaxValue = 60
+      MinValue = 1
+      TabOrder = 2
+      Value = 2
     end
   end
 end

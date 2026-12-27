@@ -114,22 +114,22 @@ begin
     Dest.Add('keyboard_layout='+ExtLowerCase(T));
 
   If Game.Win32 then begin
-    Dest.Add('win32=true');
+    Dest.Add('builtin_windows=true');
     S:=Trim(Game.Win32Version);
-    If S<>'' then Dest.Add('win32_version='+ExtLowerCase(S));
+    If S<>'' then Dest.Add('windows_version='+ExtLowerCase(S));
     S:=Trim(Game.Win32Depth);
-    If S<>'' then Dest.Add('win32_depth='+ExtLowerCase(S));
+    If S<>'' then Dest.Add('windows_color_depth='+ExtLowerCase(S));
     S:=Trim(Game.Win32Desktop);
-    If S<>'' then Dest.Add('win32_desktop='+ExtLowerCase(S));
+    If S<>'' then Dest.Add('windows_resolution='+ExtLowerCase(S));
     S:=Trim(Game.Win32Shims);
-    If S<>'' then Dest.Add('win32_shims='+ExtLowerCase(S));
+    If S<>'' then Dest.Add('windows_shims='+ExtLowerCase(S));
     S:=Trim(Game.Win32DLLs);
     If S<>'' then begin
       S:=MakeAbsPath(S,PrgSetup.BaseDir);
       If BuildForArchivePackage then S:=MakeRelPath(S,PrgDataDir);
-      Dest.Add('win32_dlls='+S);
+      Dest.Add('windows_dll_folder='+S);
       S:=Trim(Game.Win32DLLsReplace);
-      If S<>'' then Dest.Add('win32_dlls_replace='+S);
+      If S<>'' then Dest.Add('windows_replaced_dlls='+S);
     end;
     S:=Trim(Game.Win32Fonts);
     If SameText(S,'custom') then begin
@@ -137,16 +137,16 @@ begin
       If S<>'' then begin
         S:=MakeAbsPath(S,PrgSetup.BaseDir);
         If BuildForArchivePackage then S:=MakeRelPath(S,PrgDataDir);
-        Dest.Add('win32_fonts='+S);
+        Dest.Add('windows_fonts='+S);
       end;
     end else If S<>'' then
-      Dest.Add('win32_fonts='+ExtLowerCase(S));
+      Dest.Add('windows_fonts='+ExtLowerCase(S));
     S:=RustDosWin32LocaleFromKeyboardLayout(T);
-    If S<>'' then Dest.Add('win32_locale='+S);
+    If S<>'' then Dest.Add('windows_locale='+S);
     S:=Trim(Game.Win32Indeo3Dither);
-    If S<>'' then Dest.Add('win32_indeo3_dither='+ExtLowerCase(S));
+    If S<>'' then Dest.Add('windows_indeo3_dither='+ExtLowerCase(S));
   end else
-    Dest.Add('win32=false');
+    Dest.Add('builtin_windows=false');
 
   Dest.Add('fullscreen='+BoolToStr(Game.StartFullscreen));
   S:=Trim(Game.WindowResolution);
@@ -157,9 +157,11 @@ begin
   else
     Dest.Add('aspect=none');
   S:=Trim(Game.Scale);
-  If S<>'' then Dest.Add('filter='+ExtLowerCase(S));
+  If (S<>'') and not SameText(S,'none') then Dest.Add('filter='+ExtLowerCase(S));
+  S:=Trim(Game.Upscaler);
+  If (S<>'') and not SameText(S,'none') then Dest.Add('upscaler='+ExtLowerCase(S));
   S:=Trim(Game.PixelShader);
-  If S<>'' then Dest.Add('shader='+ExtLowerCase(S));
+  If (S<>'') and not SameText(S,'none') then Dest.Add('shader='+ExtLowerCase(S));
   S:=Trim(Game.PresentationMode);
   If SameText(S,'vrr') then
     Dest.Add('vrr=true')
@@ -251,7 +253,11 @@ begin
     Dest.Add('game_fixes=false')
   else If SameText(S,'All') then
     Dest.Add('game_fixes=true')
-  else If SameText(S,'Select Off') then begin
+  else If SameText(S,'Select On') then begin
+    T:=Trim(Game.GameFixesOff);
+    If T<>'' then Dest.Add('game_fixes='+T)
+    else Dest.Add('game_fixes=none');
+  end else If SameText(S,'Select Off') then begin
     Dest.Add('game_fixes=true');
     T:=Trim(Game.GameFixesOff);
     If T<>'' then Dest.Add('game_fixes_off='+T);
@@ -260,6 +266,8 @@ begin
   Dest.Add('rewind='+BoolToStr(Game.Rewind));
   If Game.Rewind and (Trim(Game.RewindMemory)<>'') then
     Dest.Add('rewind_memory='+Trim(Game.RewindMemory));
+  If Game.Rewind and (Trim(Game.RewindInterval)<>'') then
+    Dest.Add('rewind_interval='+Trim(Game.RewindInterval));
 
   CapturePath:=UnmapDrive(MakeAbsPath(Game.CaptureFolder,PrgSetup.BaseDir),ptScreenshot);
   If BuildForArchivePackage then CapturePath:=MakeRelPath(CapturePath,PrgDataDir);

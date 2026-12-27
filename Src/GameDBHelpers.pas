@@ -232,6 +232,10 @@ Type TConfOptH=class(TBasePrgSetup)
     property CDSpeedGeardox : String index 218 read GetString write SetString;
     property CompositeGeardox : String index 219 read GetString write SetString;
     property Win32Indeo3DitherRust : String index 220 read GetString write SetString;
+    property CyclesModeStaging : String index 221 read GetString write SetString;
+    property ScaleGeardox : String index 222 read GetString write SetString;
+    property ResolutionWindowGeardox : String index 223 read GetString write SetString;
+    property UpscalerRust : String index 224 read GetString write SetString;
 end;
 
 const NR_Name=1;
@@ -651,6 +655,9 @@ const NR_Name=1;
       NR_PrinterFontPath=564;
       NR_CDSpeed=565;
       NR_Win32Indeo3Dither=566;
+      NR_CyclesProtected=567;
+      NR_Upscaler=568;
+      NR_RewindInterval=569;
 
 
 const ScummVMSettings : Array[0..45] of Integer =(
@@ -799,6 +806,7 @@ Type TGameDBH=class;
     property UMB : Boolean index NR_UMB read GetBoolean write SetBoolean;
     property Core : String index NR_Core read GetString write SetString;
     property Cycles : String index NR_Cycles read GetString write SetString;
+    property CyclesProtected : String index NR_CyclesProtected read GetString write SetString;
     property CyclesUp : Integer index NR_CyclesUp read GetInteger write SetInteger;
     property CyclesDown : Integer index NR_CyclesDown read GetInteger write SetInteger;
     property CPUType : String index NR_CPUType read GetString write SetString;
@@ -1120,6 +1128,7 @@ Type TGameDBH=class;
     property CrtGlow : String index NR_CrtGlow read GetString write SetString;
     property Rewind : Boolean index NR_Rewind read GetBoolean write SetBoolean;
     property RewindMemory : String index NR_RewindMemory read GetString write SetString;
+    property RewindInterval : String index NR_RewindInterval read GetString write SetString;
     property WindowViewport : String index NR_WindowViewport read GetString write SetString;
     property WindowViewportFixedWidth : String index NR_WindowViewportFixedWidth read GetString write SetString;
     property WindowViewportFixedHeight : String index NR_WindowViewportFixedHeight read GetString write SetString;
@@ -1129,6 +1138,7 @@ Type TGameDBH=class;
     property PrinterDevice : String index NR_PrinterDevice read GetString write SetString;
     property PrinterFontPath : String index NR_PrinterFontPath read GetString write SetString;
     property Win32Indeo3Dither : String index NR_Win32Indeo3Dither read GetString write SetString;
+    property Upscaler : String index NR_Upscaler read GetString write SetString;
 end;
 
      TGameDBH=class
@@ -1443,6 +1453,10 @@ begin
   AddStringRec(218,'CDSpeedGeardox','value',DefaultValuesCDSpeedGeardox);
   AddStringRec(219,'CompositeGeardox','value',DefaultValuesCompositeGeardox);
   AddStringRec(220,'Win32Indeo3DitherRust','value',DefaultValuesWin32Indeo3DitherRust);
+  AddStringRec(221,'CyclesModeStaging','value',DefaultValuesCyclesModeStaging);
+  AddStringRec(222,'scaleGeardox','value',DefaultValueScaleGeardox);
+  AddStringRec(223,'resolutionwindowGeardox','value',DefaultValuesResolutionWindowGeardox);
+  AddStringRec(224,'upscalerRust','value',DefaultValueUpscalerRust);
 
   CacheAllStrings;
 end;
@@ -1597,6 +1611,7 @@ begin
   AddBooleanRec(NR_UMB,'dos','umb',True);
   AddStringRec(NR_Core,'cpu','core','auto');
   AddStringRec(NR_Cycles,'cpu','cycles','auto');
+  AddStringRec(NR_CyclesProtected,'cpu','cyclesprotected','');
   AddIntegerRec(NR_CyclesUp,'cpu','cyclesup',10);
   AddIntegerRec(NR_CyclesDown,'cpu','cyclesdown',20);
   AddStringRec(NR_CPUType,'cpu','type','auto');
@@ -1910,6 +1925,7 @@ begin
   AddStringRec(NR_CrtGlow,'video','crt_glow','');
   AddBooleanRec(NR_Rewind,'emulator','rewind',False);
   AddStringRec(NR_RewindMemory,'emulator','rewind_memory','');
+  AddStringRec(NR_RewindInterval,'emulator','rewind_interval','');
   AddStringRec(NR_WindowViewport,'render','windowviewport','');
   AddStringRec(NR_WindowViewportFixedWidth,'render','windowviewportfixedwidth','');
   AddStringRec(NR_WindowViewportFixedHeight,'render','windowviewportfixedheight','');
@@ -1919,6 +1935,7 @@ begin
   AddStringRec(NR_PrinterDevice,'printer','device','');
   AddStringRec(NR_PrinterFontPath,'printer','fontpath','');
   AddStringRec(NR_Win32Indeo3Dither,'emulator','win32_indeo3_dither','');
+  AddStringRec(NR_Upscaler,'emulator','upscaler','');
 
   FastAddRecDone;
 end;

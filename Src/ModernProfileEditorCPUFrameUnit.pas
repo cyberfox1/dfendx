@@ -10,6 +10,8 @@ type
   TModernProfileEditorCPUFrame = class(TFrame, IModernProfileEditorFrame)
     CPUCoreRadioGroup: TRadioGroup;
     CPUCyclesGroupBox: TGroupBox;
+    CyclesModeLabel: TLabel;
+    CyclesModeComboBox: TComboBox;
     CyclesAutoRadioButton: TRadioButton;
     CyclesMaxRadioButton: TRadioButton;
     CyclesValueRadioButton: TRadioButton;
@@ -34,15 +36,17 @@ type
     SpinEditTargetFPS: TSpinEdit;
     CheckBoxTargetFPS: TCheckBox;
     procedure CPUCyclesChange(Sender: TObject);
+    procedure CyclesModeComboBoxChange(Sender: TObject);
     procedure CyclesUpComboBoxChange(Sender: TObject);
     procedure CyclesDownComboBoxChange(Sender: TObject);
     procedure CPUTypeComboBoxChange(Sender: TObject);
   private
     { Private-Deklarationen }
-    SaveCycles : String;
+    SaveCycles, FCyclesMode : String;
+    FUpdatingCyclesMode : Boolean;
     FTempGame : TGame;
     FCoreConfOpt, FCoreRustConfOpt : String;
-    FCyclesConfOpt, FCyclesGeardoxConfOpt : String;
+    FCyclesConfOpt, FCyclesGeardoxConfOpt, FCyclesModeConfOpt : String;
     FCPUTypeConfOpt, FCPUTypeStagingConfOpt, FCPUTypeXConfOpt, FCPUTypePureConfOpt, FCPUTypeRustConfOpt, FCPUTypeGeardoxConfOpt : String;
     FLoadedCore, FLoadedCPUType, FLoadedFPU, FLoadedBIOSPost : String;
     FFPURustConfOpt, FFPUGeardoxConfOpt, FBIOSPostRustConfOpt : String;
@@ -53,6 +57,9 @@ type
     Procedure ApplyBIOSPostEnabled;
     Procedure ShowFrame(Sender : TObject);
     Procedure Invalidate(Sender : TObject);
+    Procedure LoadCyclesUI(const CyclesValue : String);
+    Function ReadCyclesUI : String;
+    Procedure ReloadCyclesCombo(const WantVal : String; const KeepState : Boolean);
   public
     { Public-Deklarationen }
     Constructor Create(AOwner : TComponent); override;
@@ -77,13 +84,12 @@ end;
 
 procedure TModernProfileEditorCPUFrame.InitGUI(var InitData : TModernProfileEditorInitData);
 Var St : TStringList;
-    I : Integer;
-    S : String;
 begin
   InitData.OnCheckValue:=CheckValue;
 
   NoFlicker(CPUCoreRadioGroup);
   NoFlicker(CPUCyclesGroupBox);
+  NoFlicker(CyclesModeComboBox);
   NoFlicker(CyclesAutoRadioButton);
   NoFlicker(CyclesMaxRadioButton);
   NoFlicker(CyclesValueRadioButton);
@@ -102,6 +108,7 @@ begin
 
   CPUCoreRadioGroup.Caption:=LanguageSetup.GameCore;
   CPUCyclesGroupBox.Caption:=LanguageSetup.GameCycles;
+  CyclesModeLabel.Caption:=LanguageSetup.GameCyclesMode;
   CyclesAutoRadioButton.Caption:=LanguageSetup.GameCyclesAuto;
   CyclesMaxRadioButton.Caption:=LanguageSetup.GameCyclesMax;
   CyclesValueRadioButton.Caption:=LanguageSetup.Value;
@@ -111,20 +118,14 @@ begin
   FCoreRustConfOpt:=InitData.GameDB.ConfOpt.CoreRust;
   FCyclesConfOpt:=InitData.GameDB.ConfOpt.Cycles;
   FCyclesGeardoxConfOpt:=InitData.GameDB.ConfOpt.CyclesGeardox;
+  FCyclesModeConfOpt:=InitData.GameDB.ConfOpt.CyclesModeStaging;
+  RebuildComboFromConfOpt(CyclesModeComboBox,FCyclesModeConfOpt,'');
+  SetComboNoSelect(CyclesModeComboBox);
   St:=ValueToList(FCoreConfOpt,';,'); try CPUCoreRadioGroup.Items.AddStrings(St); finally St.Free; end;
   CPUCoreRadioGroup.ItemIndex:=0;
 
-  St:=ValueToList(FCyclesConfOpt,';,');
-  try
-    For I:=0 to St.Count-1 do begin
-      S:=Trim(ExtUpperCase(St[I]));
-      If (S='AUTO') or (S='MAX') then continue;
-      CyclesComboBox.Items.Add(St[I]);
-    end;
-    CyclesComboBox.Text:='3000';
-  finally
-    St.Free;
-  end;
+  RebuildComboFromConfOpt(CyclesComboBox,FCyclesConfOpt,'');
+  CyclesComboBox.Text:='3000';
 
   CyclesUpLabel.Caption:=LanguageSetup.GameCyclesUp;
   with CyclesUpComboBox.Items do begin
@@ -168,32 +169,14 @@ begin
 end;
 
 procedure TModernProfileEditorCPUFrame.SetGame(const Game: TGame; const LoadFromTemplate: Boolean);
-Var S,T : String;
+Var S : String;
     I : Integer;
 begin
   FLoadedCore:=Trim(Game.Core);
   CPUCoreRadioGroup.ItemIndex:=-1;
 
-  SaveCycles:=Game.Cycles;
-  S:=Trim(ExtUpperCase(Game.Cycles));
-  CyclesAutoRadioButton.Checked:=(S='AUTO');
-  If Copy(S,1,3)='MAX' then begin
-    CyclesMaxRadioButton.Checked:=True;
-    CyclesMaxLimitCheckBox.Visible:=True;
-    T:=Trim(Copy(S,4,MaxInt));
-    if (T<>'') and (Copy(T,1,5)='LIMIT') then T:=Trim(Copy(T,6,MaxInt));
-    if T<>'' then begin
-      CyclesMaxLimitCheckBox.Checked:=True;
-      CyclesComboBox.Text:=T;
-    end else begin
-      CyclesMaxLimitCheckBox.Checked:=False;
-    end;
-  end;
-  If (S<>'AUTO') and (Copy(S,1,3)<>'MAX') then begin
-    CyclesMaxLimitCheckBox.Visible:=False;
-    CyclesValueRadioButton.Checked:=True;
-    CyclesComboBox.Text:=Game.Cycles;
-  end;
+  FTempGame.Cycles:=Game.Cycles;
+  FTempGame.CyclesProtected:=Trim(Game.CyclesProtected);
   S:=Trim(Game.AutoFPS);
   If TryStrToInt(S,I) and (I>=SpinEditTargetFPS.MinValue) and (I<=SpinEditTargetFPS.MaxValue) then begin
     CheckBoxTargetFPS.Checked:=True;
@@ -202,7 +185,6 @@ begin
     CheckBoxTargetFPS.Checked:=False;
     SpinEditTargetFPS.Text:='';
   end;
-  CPUCyclesChange(self);
 
   If Game.CyclesUp<100 then CyclesUpComboBox.ItemIndex:=1 else CyclesUpComboBox.ItemIndex:=0;
   CyclesUpComboBoxChange(self);
@@ -215,12 +197,14 @@ begin
   FLoadedFPU:=Trim(Game.FPU);
   FLoadedBIOSPost:=Trim(Game.BIOSPost);
   cbEnableSSE2.Checked:=Game.EnableSSE2;
+  SetComboNoSelect(CyclesModeComboBox);
   ShowFrame(nil);
+  LoadCyclesUI(FTempGame.Cycles);
 end;
 
 procedure TModernProfileEditorCPUFrame.ApplyLists;
 Var Kind : TDOSBoxKind;
-    TypeList, CoreList, SavedCore, CycleList, SavedCycle, S : String;
+    TypeList, CoreList, SavedCore : String;
     St : TStringList;
     I : Integer;
 begin
@@ -234,28 +218,6 @@ begin
     else        TypeList:=FCPUTypeConfOpt;
   end;
   ReloadComboFromConfOpt(CPUTypeComboBox,TypeList,True,FLoadedCPUType);
-
-  if Kind=dbkGeardox then CycleList:=FCyclesGeardoxConfOpt else CycleList:=FCyclesConfOpt;
-  if CyclesComboBox.ItemIndex>=0 then SavedCycle:=Trim(CyclesComboBox.Text)
-  else SavedCycle:=Trim(SaveCycles);
-  CyclesComboBox.Items.Clear;
-  St:=ValueToList(CycleList,';,');
-  try
-    For I:=0 to St.Count-1 do begin
-      S:=Trim(ExtUpperCase(St[I]));
-      If (S='AUTO') or (S='MAX') then continue;
-      CyclesComboBox.Items.Add(St[I]);
-    end;
-  finally
-    St.Free;
-  end;
-  if SavedCycle<>'' then
-    For I:=0 to CyclesComboBox.Items.Count-1 do
-      If SameText(Trim(CyclesComboBox.Items[I]),SavedCycle) then begin
-        CyclesComboBox.ItemIndex:=I;
-        CyclesComboBox.Text:=CyclesComboBox.Items[I];
-        break;
-      end;
 
   if Kind=dbkRust then CoreList:=FCoreRustConfOpt else CoreList:=FCoreConfOpt;
   if (CPUCoreRadioGroup.ItemIndex>=0) and (CPUCoreRadioGroup.ItemIndex<CPUCoreRadioGroup.Items.Count) then
@@ -314,20 +276,133 @@ begin
     ReloadComboFromConfOpt(cbBIOSPost,FBIOSPostRustConfOpt,True,FLoadedBIOSPost);
 end;
 
+procedure TModernProfileEditorCPUFrame.LoadCyclesUI(const CyclesValue : String);
+Var S, T, WantVal : String;
+    N : Integer;
+    LockProtected : Boolean;
+begin
+  SaveCycles:='';
+  S:=Trim(ExtUpperCase(CyclesValue));
+  WantVal:='';
+  CyclesAutoRadioButton.Checked:=False;
+  CyclesMaxRadioButton.Checked:=False;
+  CyclesValueRadioButton.Checked:=False;
+  CyclesMaxLimitCheckBox.Checked:=False;
+  If (S='') and SameText(FCyclesMode,'protected') then begin
+    WantVal:='';
+  end else If (S='AUTO') or (S='') then begin
+    CyclesAutoRadioButton.Checked:=True;
+    WantVal:='';
+  end else If ((S='MAX') or (Copy(S,1,4)='MAX ')) and (not FTempGame.IsGeardox) then begin
+    T:=Trim(Copy(S,4,MaxInt));
+    if T='' then begin
+      CyclesMaxRadioButton.Checked:=True;
+    end else begin
+      if Copy(T,1,6)='LIMIT ' then T:=Trim(Copy(T,7,MaxInt));
+      if (T<>'') and TryStrToInt(T,N) then begin
+        CyclesMaxRadioButton.Checked:=True;
+        if (not FTempGame.IsStaging) and (not FTempGame.IsRustDOS) then begin
+          CyclesMaxLimitCheckBox.Checked:=True;
+          WantVal:=T;
+        end;
+      end;
+    end;
+  end else If TryStrToInt(S,N) then begin
+    CyclesValueRadioButton.Checked:=True;
+    WantVal:=Trim(CyclesValue);
+  end;
+  if FTempGame.IsGeardox then begin
+    if CyclesComboBox.Style<>csDropDownList then CyclesComboBox.Style:=csDropDownList;
+  end else begin
+    if CyclesComboBox.Style<>csDropDown then CyclesComboBox.Style:=csDropDown;
+  end;
+  ReloadCyclesCombo(WantVal,False);
+  if (CyclesComboBox.ItemIndex>=0) or (Trim(CyclesComboBox.Text)<>'') then SaveCycles:=Trim(CyclesComboBox.Text);
+  T:=Trim(ExtUpperCase(FTempGame.Cycles));
+  LockProtected:=SameText(FCyclesMode,'protected') and ((T='MAX') or (Copy(T,1,4)='MAX '));
+  CyclesAutoRadioButton.Enabled:=not LockProtected;
+  CyclesMaxRadioButton.Enabled:=(not FTempGame.IsGeardox) and (not LockProtected);
+  CyclesValueRadioButton.Enabled:=not LockProtected;
+  CPUCyclesChange(nil);
+end;
+
+Function TModernProfileEditorCPUFrame.ReadCyclesUI : String;
+Var S : String;
+    V : Integer;
+begin
+  Result:='';
+  If CyclesAutoRadioButton.Checked then Result:='auto';
+  If CyclesMaxRadioButton.Checked then begin
+    Result:='max';
+    S:=Trim(CyclesComboBox.Text);
+    if CyclesMaxLimitCheckBox.Enabled and CyclesMaxLimitCheckBox.Checked and TryStrToInt(S,V) and (V>=1) then
+      Result:=Result+' limit '+S;
+  end;
+  If CyclesValueRadioButton.Checked then begin
+    S:=Trim(CyclesComboBox.Text);
+    if S<>'' then Result:=S
+    else if SameText(FCyclesMode,'protected') then Result:=FTempGame.CyclesProtected
+    else Result:=FTempGame.Cycles;
+  end;
+end;
+
+Procedure TModernProfileEditorCPUFrame.ReloadCyclesCombo(const WantVal : String; const KeepState : Boolean);
+Var V : Integer;
+begin
+  if FTempGame.IsGeardox then
+    ReloadComboFromConfOpt(CyclesComboBox,FCyclesGeardoxConfOpt,KeepState,WantVal,True)
+  else begin
+    ReloadComboFromConfOpt(CyclesComboBox,FCyclesConfOpt,KeepState,WantVal,False);
+    if not (TryStrToInt(Trim(CyclesComboBox.Text),V) and (V>=1)) then
+      SetComboNoSelect(CyclesComboBox);
+  end;
+end;
+
+procedure TModernProfileEditorCPUFrame.CyclesModeComboBoxChange(Sender: TObject);
+Var OK : Boolean;
+begin
+  If FUpdatingCyclesMode then exit;
+  If SameText(Trim(CyclesModeComboBox.Text),FCyclesMode) then exit;
+  CheckValue(Sender,OK);
+  If not OK then begin
+    FUpdatingCyclesMode:=True;
+    try
+      SelectComboValue(CyclesModeComboBox,FCyclesMode);
+    finally
+      FUpdatingCyclesMode:=False;
+    end;
+    exit;
+  end;
+  If SameText(FCyclesMode,'protected') then FTempGame.CyclesProtected:=ReadCyclesUI
+  else FTempGame.Cycles:=ReadCyclesUI;
+  FCyclesMode:=Trim(CyclesModeComboBox.Text);
+  If SameText(FCyclesMode,'protected') then LoadCyclesUI(FTempGame.CyclesProtected)
+  else LoadCyclesUI(FTempGame.Cycles);
+end;
+
 procedure TModernProfileEditorCPUFrame.ShowFrame(Sender: TObject);
 Var AllowCycleStep : Boolean;
 begin
   ApplyLists;
+  FUpdatingCyclesMode:=True;
+  try
+    If FTempGame.IsStaging then begin
+      CyclesModeLabel.Enabled:=True;
+      CyclesModeComboBox.Enabled:=True;
+      ReloadComboFromConfOpt(CyclesModeComboBox,FCyclesModeConfOpt,True,'real');
+      FCyclesMode:=Trim(CyclesModeComboBox.Text);
+    end else begin
+      CyclesModeLabel.Enabled:=False;
+      CyclesModeComboBox.Enabled:=False;
+      SetComboNoSelect(CyclesModeComboBox);
+      FCyclesMode:='real';
+    end;
+  finally
+    FUpdatingCyclesMode:=False;
+  end;
   ApplySSE2Enabled;
   ApplyFPUEnabled;
   ApplyBIOSPostEnabled;
-  CPUCyclesChange(nil);
-  CyclesMaxRadioButton.Enabled:=not FTempGame.IsGeardox;
-  if FTempGame.IsGeardox then begin
-    CyclesMaxLimitCheckBox.Visible:=False;
-    if CyclesMaxRadioButton.Checked then
-      CyclesValueRadioButton.Checked:=True;
-  end;
   AllowCycleStep:=not FTempGame.IsRustDOS and not FTempGame.IsGeardox;
   CyclesUpLabel.Enabled:=AllowCycleStep;
   CyclesUpComboBox.Enabled:=AllowCycleStep;
@@ -346,21 +421,19 @@ procedure TModernProfileEditorCPUFrame.Invalidate(Sender: TObject);
 begin
   CPUCoreRadioGroup.ItemIndex:=-1;
   CPUTypeComboBox.ItemIndex:=-1;
+  SetComboNoSelect(CyclesModeComboBox);
+  FCyclesMode:='real';
+  LoadCyclesUI(FTempGame.Cycles);
 end;
 
 Procedure TModernProfileEditorCPUFrame.CheckValue(Sender : TObject; var OK : Boolean);
 Var I : Integer;
     B : Boolean;
-    S : String;
 begin
   Ok:=True;
 
-  If CyclesValueRadioButton.Checked then begin
-    B:=TryStrToInt(CyclesComboBox.Text,I);
-    If not B then begin
-      S:=Trim(ExtUpperCase(CyclesComboBox.Text));
-      For I:=0 to CyclesComboBox.Items.Count-1 do If Trim(ExtUpperCase(CyclesComboBox.Items[I]))=S then begin B:=True; break; end;
-    end;
+  If (CyclesValueRadioButton.Enabled and CyclesValueRadioButton.Checked) or (CyclesMaxRadioButton.Enabled and CyclesMaxRadioButton.Checked and CyclesMaxLimitCheckBox.Enabled and CyclesMaxLimitCheckBox.Checked) then begin
+    B:=TryStrToInt(Trim(CyclesComboBox.Text),I) and (I>=1);
     if not B then begin
       If MessageDlg(Format(LanguageSetup.MessageInvalidValue,[CyclesComboBox.Text,LanguageSetup.GameCycles,SaveCycles]),mtWarning,[mbYes,mbNo],0)<>mrYes then begin
         Ok:=False;
@@ -375,9 +448,10 @@ end;
 procedure TModernProfileEditorCPUFrame.CPUCyclesChange(Sender: TObject);
 Var CyclesAuto : Boolean;
 begin
-  CyclesMaxLimitCheckBox.Visible:=CyclesMaxRadioButton.Checked;
-  CyclesMaxLimitCheckBox.Enabled:=not FTempGame.IsRustDOS and not FTempGame.IsGeardox;
-  CyclesComboBox.Enabled:=CyclesValueRadioButton.Checked or (CyclesMaxLimitCheckBox.Visible and CyclesMaxLimitCheckBox.Enabled and CyclesMaxLimitCheckBox.Checked);
+  CyclesMaxLimitCheckBox.Enabled:=CyclesMaxRadioButton.Enabled and CyclesMaxRadioButton.Checked and not FTempGame.IsStaging and not FTempGame.IsRustDOS and not FTempGame.IsGeardox;
+  if (not CyclesMaxLimitCheckBox.Enabled) and CyclesMaxLimitCheckBox.Checked then
+    CyclesMaxLimitCheckBox.Checked:=False;
+  CyclesComboBox.Enabled:=(CyclesValueRadioButton.Enabled and CyclesValueRadioButton.Checked) or (CyclesMaxLimitCheckBox.Enabled and CyclesMaxLimitCheckBox.Checked);
   CyclesAuto:=CyclesAutoRadioButton.Checked and FTempGame.IsRustDOS;
   CheckBoxTargetFPS.Enabled:=CyclesAuto;
   SpinEditTargetFPS.Enabled:=CyclesAuto and CheckBoxTargetFPS.Checked;
@@ -407,12 +481,17 @@ begin
   If (CPUCoreRadioGroup.ItemIndex>=0) and (CPUCoreRadioGroup.ItemIndex<CPUCoreRadioGroup.Items.Count) then
     Game.Core:=CPUCoreRadioGroup.Items[CPUCoreRadioGroup.ItemIndex];
 
-  If CyclesAutoRadioButton.Checked then Game.Cycles:='auto';
-  If CyclesMaxRadioButton.Checked then begin
-    Game.Cycles:='max';
-    if CyclesMaxLimitCheckBox.Enabled and CyclesMaxLimitCheckBox.Checked then Game.Cycles:=Game.Cycles+' limit '+CyclesComboBox.Text;
-  end;
-  If CyclesValueRadioButton.Checked then Game.Cycles:=CyclesComboBox.Text;
+  If CyclesAutoRadioButton.Checked or CyclesMaxRadioButton.Checked or CyclesValueRadioButton.Checked or (FTempGame.IsStaging and SameText(Trim(CyclesModeComboBox.Text),'protected')) then
+  If FTempGame.IsStaging then begin
+    If SameText(FCyclesMode,'protected') then begin
+      Game.CyclesProtected:=ReadCyclesUI;
+      Game.Cycles:=FTempGame.Cycles;
+    end else begin
+      Game.Cycles:=ReadCyclesUI;
+      Game.CyclesProtected:=FTempGame.CyclesProtected;
+    end;
+  end else
+    Game.Cycles:=ReadCyclesUI;
   If CyclesUpEdit.Enabled then
     Game.CyclesUp:=Min(30000,Max(1,CyclesUpEdit.Value));
   If CyclesDownEdit.Enabled then

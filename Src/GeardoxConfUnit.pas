@@ -8,7 +8,7 @@ Procedure MergeGeardoxCustomSettings(const Dest: TStrings; const Custom: String)
 
 implementation
 
-uses SysUtils, PrgSetupUnit, CommonHelpers, CommonTools;
+uses SysUtils, Math, PrgSetupUnit, CommonHelpers, CommonTools;
 
 Function OnOff(const B: Boolean): String;
 begin
@@ -85,6 +85,42 @@ begin
   else If S='MODEM' then Result:='modem'
   else If (S='DISABLED') or (S='NONE') then Result:='none'
   else Result:='';
+end;
+
+Function GeardoxScaleValue(const Game: TGame): String;
+Var S: String;
+    V: Integer;
+begin
+  Result:='';
+  S:=ExtLowerCase(Trim(Game.Scale));
+  If (S='auto') or (S='height') or (S='stretch') then
+    Result:=S
+  else If S='window' then begin
+    If TryStrToInt(Trim(Game.WindowResolution),V) and (V>=1) and (V<=20) then
+      Result:=IntToStr(V);
+  end;
+end;
+
+Function GeardoxShaderValue(const Raw: String): String;
+Var S: String;
+begin
+  Result:='';
+  S:=Trim(Raw);
+  If SameText(S,'off') then
+    Result:='off'
+  else If SameText(ExtractFileExt(S),'.gshader') then
+    Result:=S;
+end;
+
+Function GeardoxMouseSensitivity(const Sens: Integer): String;
+Var V: Integer;
+begin
+  Result:='';
+  If (Sens<=0) or (Sens=100) then exit;
+  V:=Round(7.0+4.0*Log2(Sens/100.0));
+  If V<1 then V:=1
+  else If V>15 then V:=15;
+  Result:=IntToStr(V);
 end;
 
 Function IsMountCmdLine(const Line: String): Boolean;
@@ -233,6 +269,19 @@ begin
     AddKV(Dest,'source',Source);
     If not SourceIsImage then Dest.Add('folder=C:\');
     AddKV(Dest,'free_mb',FreeMb);
+    S:=Trim(Game.CaptureFolder);
+    If S<>'' then begin
+      S:=UnmapDrive(MakeAbsPath(S,PrgSetup.BaseDir),ptScreenshot);
+      If BuildForArchivePackage then S:=MakeRelPath(S,PrgDataDir);
+      AddKV(Dest,'screenshots_dir',S);
+      AddKV(Dest,'video_recording_dir',S);
+    end;
+    S:=Game.ResolveDataDir;
+    If (S<>'') and DirectoryExists(S) then begin
+      S:=UnmapDrive(IncludeTrailingPathDelimiter(S)+'.geardox',ptMount);
+      If BuildForArchivePackage then S:=MakeRelPath(S,PrgDataDir);
+      AddKV(Dest,'save_states_dir',S);
+    end;
 
     Dest.Add('');
     Dest.Add('[machine]');
@@ -253,6 +302,15 @@ begin
     S:=Trim(Game.HardDiskSpeed);
     If S='' then S:=Trim(Game.FloppyDiskSpeed);
     AddKV(Dest,'drive_timing',S);
+
+    S:=GeardoxScaleValue(Game);
+    T:=GeardoxShaderValue(Game.PixelShader);
+    If (S<>'') or (T<>'') then begin
+      Dest.Add('');
+      Dest.Add('[video]');
+      AddKV(Dest,'scale',S);
+      AddKV(Dest,'shader',T);
+    end;
 
     Dest.Add('');
     Dest.Add('[sound]');
@@ -311,6 +369,7 @@ begin
     Dest.Add('');
     Dest.Add('[input]');
     AddKV(Dest,'mouse',Game.MouseDriverModel);
+    AddKV(Dest,'mouse_sensitivity',GeardoxMouseSensitivity(Game.MouseSensitivity));
     AddKV(Dest,'joystick',Game.JoystickType);
 
     Dest.Add('');

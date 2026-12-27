@@ -2001,8 +2001,12 @@ begin
     ScheduleDeletePureWorkDir(result,WorkDir);
 end;
 
-Procedure WriteGeardoxConfFile(const ConfLines : TStrings; out TempWorkDir, ConfPath : String);
+Procedure WriteGeardoxConfFile(const Game : TGame; const ConfLines : TStrings; out TempWorkDir, ConfPath : String);
+Var DataDir : String;
 begin
+  DataDir:=Game.ResolveDataDir;
+  if (DataDir<>'') and DirectoryExists(DataDir) then
+    ForceDirectories(IncludeTrailingPathDelimiter(DataDir)+'.geardox');
   TempWorkDir:=IncludeTrailingPathDelimiter(TPath.GetTempPath)+
     'DFendX-Geardox-'+IntToStr(GetTickCount64)+PathDelim;
   ForceDirectories(TempWorkDir);
@@ -2081,7 +2085,7 @@ begin
         if Game.DosBoxKind=dbkPure then
           WritePureWorkDirFiles(Game,St,PureWorkDir,ConfPath)
         else if Game.IsGeardox then
-          WriteGeardoxConfFile(St,RustTempWorkDir,ConfPath)
+          WriteGeardoxConfFile(Game,St,RustTempWorkDir,ConfPath)
         else if Game.IsRustDOS then
           WriteRustDosConfFile(Game,St,RustTempWorkDir,ConfPath)
         else begin

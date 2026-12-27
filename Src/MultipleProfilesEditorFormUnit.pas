@@ -441,7 +441,7 @@ begin
   AddCaption(LanguageSetup.ProfileEditorGeneralSheet+' - '+LanguageSetup.ProfileEditorCPUSheet);
   AddSetting(3001,LanguageSetup.GameCore,ValueToList(GameDB.ConfOpt.Core,';,'),False,ValueWidth,True);
   AddSetting(3002,LanguageSetup.GameCPUType,ValueToList(GameDB.ConfOpt.CPUType,';,'),False,ValueWidth,True);
-  AddSetting(3003,LanguageSetup.GameCycles,ValueToList(GameDB.ConfOpt.Cycles,';,'),False,ValueWidth,True);
+  AddSetting(3003,LanguageSetup.GameCycles,ValueToList('auto,max,'+GameDB.ConfOpt.Cycles,';,'),False,ValueWidth,True);
 
   {Memory}
   AddCaption(LanguageSetup.ProfileEditorGeneralSheet+' - '+LanguageSetup.ProfileEditorMemorySheet);

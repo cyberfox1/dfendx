@@ -30,7 +30,7 @@ Const DefaultValuesResolutionFullscreen='original,320x200,320x240,640x400,640x43
       DefaultValuesDiskNoiseStaging='off,seek-only,on';
       DefaultValueScalePure='default,nearest,bilinear,integer';
       DefaultValueShaderPure='scanline,blur,mask,curvature,corner';
-      DefaultValueCycles='auto,max,500,1000,1500,2000,2500,3000,3500,4000,4500,5000,6000,7000,8000,9000,10000,11000,12000,12000,13000,14000,15000,16000,17000,18000,19000,20000';
+      DefaultValueCycles='500,1000,1500,2000,2500,3000,3500,4000,4500,5000,6000,7000,8000,9000,10000,11000,12000,13000,14000,15000,16000,17000,18000,19000,20000';
       DefaultValuesVideo='hercules (Hercules Graphics Card),cga (Color Graphics Adapter),tandy (Tandy),pcjr (IBM PCjr),'+
                          'PC98,DOS/V,olivetti (Olivetti M24 / AT&T 6300),pc3270 (IBM 3270 PC),'+
                          'ega (Enhanced Graphics Adapter),'+
@@ -186,8 +186,9 @@ Const DefaultValuesResolutionFullscreen='original,320x200,320x240,640x400,640x43
       DefaultValuesMT32ReverbMode='0,1,2,3,auto';
       DefaultValuesMT32ReverbTime='0,1,2,3,4,5,6,7';
       DefaultValuesMT32ReverbLevel='0,1,2,3,4,5,6,7';
-      DefaultValueScaleRust='sharp,hard,linear';
-      DefaultValueShaderRust='none,scanlines,aperture,crt,xbrz';
+      DefaultValueScaleRust='none,sharp,hard,linear';
+      DefaultValueShaderRust='none,scanlines,aperture,crt';
+      DefaultValueUpscalerRust='none,xbrz,2xsai';
       DefaultValuesVideoRust='hercules (Hercules Graphics Card),cga (Color Graphics Adapter),tandy (Tandy),pcjr (IBM PCjr),'+
                              'ega (Enhanced Graphics Adapter),svga_s3 (VESA 2.0 compatible S3 SuperVGA card),'+
                              'svga_et4000 (Tseng ET4000 SuperVGA card),vga (Video Graphics Array),svga (VESA 2.0 SuperVGA card),'+
@@ -245,7 +246,7 @@ Const DefaultValuesResolutionFullscreen='original,320x200,320x240,640x400,640x43
       DefaultValuesMonitorEffectsRust='off,picture,sound,on';
       DefaultValuesFPURust='default,exact,fast';
       DefaultValuesBIOSPostRust='off,quick,full';
-      DefaultValuesGameFixesRust='None,All,Select Off';
+      DefaultValuesGameFixesRust='None,All,Select On,Select Off';
       DefaultValuesSerialUARTRust='16550,8250';
       DefaultValuesVeriteRiscRust='lle,hle';
       DefaultValuesToadForceMemRust='32,64,128';
@@ -273,7 +274,10 @@ Const DefaultValuesResolutionFullscreen='original,320x200,320x240,640x400,640x43
       DefaultValuesCDSpeedRust='1x,2x,4x,6x,8x,12x,16x,24x,32x,40x,48x,52x,72x';
       DefaultValuesCDSpeedGeardox='1x,2x,4x,8x';
       DefaultValuesCompositeGeardox='auto,rgb,composite';
+      DefaultValueScaleGeardox='none,auto,height,stretch,window';
+      DefaultValuesResolutionWindowGeardox='1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20';
       DefaultValuesWin32Indeo3DitherRust='codec,smooth';
+      DefaultValuesCyclesModeStaging='real,protected';
 
 implementation
 end.

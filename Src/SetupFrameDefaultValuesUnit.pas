@@ -130,9 +130,11 @@ begin
   AddString(P1+LanguageSetup.GameFrameskip,GameDB.ConfOpt.Frameskip);
   AddString(P1+LanguageSetup.GameWindowResolution,GameDB.ConfOpt.ResolutionWindow);
   AddString(P1+LanguageSetup.GameWindowResolutionScale+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.ResolutionWindowRust);
+  AddString(P1+LanguageSetup.GameWindowResolutionScale+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.ResolutionWindowGeardox);
   AddString(P1+LanguageSetup.GameFullscreenResolution,GameDB.ConfOpt.ResolutionFullscreen);
   AddString(P1+LanguageSetup.GameScale,GameDB.ConfOpt.Scale);
   AddString(P1+LanguageSetup.GameScale+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.ScaleRust);
+  AddString(P1+LanguageSetup.GameScale+' ('+DosBoxKindDisplayGeardox+')',GameDB.ConfOpt.ScaleGeardox);
   AddString(P1+LanguageSetup.GamePresentationMode+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.PresentationModeRust);
   AddString(P1+LanguageSetup.GameHostRate+' ('+DosBoxKindDisplayRust+')',GameDB.ConfOpt.DosRateRust);
   AddString(P1+LanguageSetup.GameRender,GameDB.ConfOpt.Render);
@@ -328,9 +330,11 @@ begin
   GameDB.ConfOpt.Frameskip:=GetString;
   GameDB.ConfOpt.ResolutionWindow:=GetString;
   GameDB.ConfOpt.ResolutionWindowRust:=GetString;
+  GameDB.ConfOpt.ResolutionWindowGeardox:=GetString;
   GameDB.ConfOpt.ResolutionFullscreen:=GetString;
   GameDB.ConfOpt.Scale:=GetString;
   GameDB.ConfOpt.ScaleRust:=GetString;
+  GameDB.ConfOpt.ScaleGeardox:=GetString;
   GameDB.ConfOpt.PresentationModeRust:=GetString;
   GameDB.ConfOpt.DosRateRust:=GetString;
   GameDB.ConfOpt.Render:=GetString;
@@ -542,9 +546,11 @@ begin
   Work(DefaultValuesFrameSkip);
   Work(DefaultValuesResolutionWindow);
   Work(DefaultValuesResolutionWindowRust);
+  Work(DefaultValuesResolutionWindowGeardox);
   Work(DefaultValuesResolutionFullscreen);
   Work(DefaultValuesScale);
   Work(DefaultValueScaleRust);
+  Work(DefaultValueScaleGeardox);
   Work(DefaultValuePresentationModeRust);
   Work(DefaultValueDosRateRust);
   Work(DefaultValueRender);

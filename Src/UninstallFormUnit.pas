@@ -52,7 +52,7 @@ Procedure UnusedFileAndFoldersFromDrives(const GameDB : TGameDB; const Game : TG
 implementation
 
 uses VistaToolsUnit, LanguageSetupUnit, PrgSetupUnit, PrgConsts,
-     GameDBToolsUnit, HelpConsts, IconLoaderUnit;
+     GameDBToolsUnit, HelpConsts, IconLoaderUnit, ExoDOSHelpers;
 
 {$R *.dfm}
 
@@ -92,8 +92,10 @@ begin
     S:=Trim(Game.ScummVMPath);
     If (S<>'') and (not UsedByOtherGame(GameDB,Game,IncludeTrailingPathDelimiter(S))) then begin
       S:=ExtractFilePath(MakeAbsPath(IncludeTrailingPathDelimiter(S),PrgSetup.BaseDir));
-      ListBox.Items.Add(LanguageSetup.UninstallFormProgramDir+': '+S);
-      DirList.Add(S);
+      If not GameExeIsUnderExoDOS(S,PrgSetup.ExoDOSDir) then begin
+        ListBox.Items.Add(LanguageSetup.UninstallFormProgramDir+': '+S);
+        DirList.Add(S);
+      end;
     end;
     S:=Trim(Game.ScummVMZip);
     If (S<>'') and (not ExtraFileUsedByOtherGame(GameDB,Game,S)) then begin
@@ -113,7 +115,7 @@ begin
     If S='' then S:=Trim(Game.SetupExe);
     If ExtUpperCase(Copy(S,1,7))='DOSBOX:' then S:='';
     S:=ExtractFilePath(MakeAbsPath(S,PrgSetup.BaseDir));
-    If S<>'' then begin
+    If (S<>'') and (not GameExeIsUnderExoDOS(S,PrgSetup.ExoDOSDir)) then begin
       if not UsedByOtherGame(GameDB,Game,S) then begin
         ListBox.Items.Add(LanguageSetup.UninstallFormProgramDir+': '+S);
         DirList.Add(S);

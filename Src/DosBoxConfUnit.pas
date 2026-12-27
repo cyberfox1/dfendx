@@ -1102,10 +1102,18 @@ begin
 
   If Game.IsStaging then begin
     S:=Trim(Game.Cycles);
+    If Copy(ExtLowerCase(S),1,4)='max ' then S:='max';
     If SameText(S,'auto') or (S='') then
       Dest.Add('# cycles=auto')
     else
       Dest.Add('cpu_cycles='+S);
+    If SameText(S,'max') then
+      Dest.Add('cpu_cycles_protected=auto')
+    else begin
+      S:=Trim(Game.CyclesProtected);
+      If Copy(ExtLowerCase(S),1,4)='max ' then S:='max';
+      If S<>'' then Dest.Add('cpu_cycles_protected='+S);
+    end;
   end else If DOSBoxVersion>0.72 then begin
     If TryStrToInt(Game.Cycles,I) then Dest.Add('cycles=fixed '+Game.Cycles) else Dest.Add('cycles='+Game.Cycles);
   end else begin

@@ -187,19 +187,42 @@ begin
     AGame.Scale:=Ini.ReadString('render','scaler','normal2x');
 
     AGame.Core:=Ini.ReadString('cpu','core','auto');
-    AGame.Cycles:=Ini.ReadString('cpu','cycles','auto');
+    S:=Trim(Ini.ReadString('cpu','cycles',''));
+    If S='' then S:=Trim(Ini.ReadString('cpu','cpu_cycles','auto'));
+    If S='' then S:='auto';
+    AGame.Cycles:=S;
 
     B:=TryStrToInt(AGame.Cycles,I);
     If not B then begin
       S:=Trim(ExtUpperCase(AGame.Cycles));
-      St:=ValueToList(AGameDB.ConfOpt.Cycles,';,');
-      try
-        For I:=0 to St.Count-1 do If Trim(ExtUpperCase(St[I]))=S then begin B:=True; break; end;
-      finally
-        St.Free;
+      If (S='AUTO') or (S='MAX') then B:=True
+      else begin
+        St:=ValueToList(AGameDB.ConfOpt.Cycles,';,');
+        try
+          For I:=0 to St.Count-1 do If Trim(ExtUpperCase(St[I]))=S then begin B:=True; break; end;
+        finally
+          St.Free;
+        end;
       end;
     end;
     If not B then AGame.Cycles:='auto';
+
+    S:=Trim(Ini.ReadString('cpu','cpu_cycles_protected',''));
+    If S<>'' then begin
+      B:=TryStrToInt(S,I);
+      If not B then begin
+        If SameText(S,'auto') or SameText(S,'max') then B:=True
+        else begin
+          St:=ValueToList(AGameDB.ConfOpt.Cycles,';,');
+          try
+            For I:=0 to St.Count-1 do If SameText(Trim(St[I]),S) then begin B:=True; break; end;
+          finally
+            St.Free;
+          end;
+        end;
+      end;
+      If B then AGame.CyclesProtected:=S else AGame.CyclesProtected:='';
+    end;
 
     AGame.CyclesUp:=INI.ReadInteger('cpu','cycleup',500);
     AGame.CyclesDown:=INI.ReadInteger('cpu','cycledown',20);

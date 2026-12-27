@@ -76,6 +76,7 @@ const
   MaxShaderDirDepth = 3;
   ShaderFileExt = '.glsl';
   FxFileExt = '.fx';
+  GShaderFileExt = '.gshader';
   PresetFileExt = '.preset';
   InternalShaderDirName = '_internal';
   { DOSBox-X default res root on Win32 (Cross::GetPlatformResDir). }
@@ -530,6 +531,50 @@ begin
   Result.OpenGL := CloneShaderMap(Ids);
 end;
 
+function IsGShaderFileName(const FileName: string): Boolean;
+begin
+  Result := SameText(ExtractFileExt(FileName), GShaderFileExt);
+end;
+
+function GatherGeardoxShaderIds(const DosBoxPath: string): TStringList;
+var
+  Root: string;
+  Rec: TSearchRec;
+  I: Integer;
+begin
+  Result := TStringList.Create;
+  Result.CaseSensitive := False;
+  Result.Duplicates := dupIgnore;
+  EnsureShaderEntry(Result, 'off');
+
+  if Trim(DosBoxPath) = '' then
+    Exit;
+
+  Root := IncludeTrailingPathDelimiter(Trim(DosBoxPath)) + 'shaders' + PathDelim;
+  if not DirectoryExists(Root) then
+    Exit;
+
+  I := FindFirst(Root + '*.*', faAnyFile, Rec);
+  try
+    while I = 0 do begin
+      if (Rec.Name <> '.') and (Rec.Name <> '..') and
+         ((Rec.Attr and faDirectory) = 0) and
+         IsGShaderFileName(Rec.Name) then
+        EnsureShaderEntry(Result, Rec.Name);
+      I := FindNext(Rec);
+    end;
+  finally
+    SysUtils.FindClose(Rec);
+  end;
+end;
+
+function GetGeardoxShaders(const DosBoxPath: string): TDOSBoxShaderBackendMaps;
+begin
+  Result := CreateEmptyShaderBackendMaps;
+  FreeShaderMap(Result.OpenGL);
+  Result.OpenGL := GatherGeardoxShaderIds(DosBoxPath);
+end;
+
 function GetDOSBoxShaders(const DosBoxPath: string; Kind: TDOSBoxKind;
   IsOldStaging: Boolean): TDOSBoxShaderBackendMaps;
 begin
@@ -538,6 +583,8 @@ begin
       Result := GetDOSBoxStagingShaders(DosBoxPath, IsOldStaging);
     dbkX:
       Result := GetDOSBoxXShaders(DosBoxPath);
+    dbkGeardox:
+      Result := GetGeardoxShaders(DosBoxPath);
   else
     { dbkStandard, dbkNone, dbkUnknown — old Shaders\*.fx discovery }
     Result := GetDOSBoxStandardShaders(DosBoxPath);
